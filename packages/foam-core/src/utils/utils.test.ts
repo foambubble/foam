@@ -1,4 +1,4 @@
-import { extractHashtags } from './index';
+import { extractHashtags, extractTagsFromProp } from './index';
 import { Logger } from './log';
 
 Logger.setLevel('error');
@@ -117,5 +117,39 @@ describe('hashtag extraction', () => {
       this is a [link](#section3) to a section
       `)
     ).toEqual([]);
+  });
+});
+
+describe('tags from the tags property', () => {
+  it('reads tags separated by spaces, by commas, or by both', () => {
+    expect(extractTagsFromProp('hello world')).toEqual(['hello', 'world']);
+    expect(extractTagsFromProp('hello, world')).toEqual(['hello', 'world']);
+    expect(extractTagsFromProp('hello,world')).toEqual(['hello', 'world']);
+    expect(extractTagsFromProp('hello ,world,, again')).toEqual([
+      'hello',
+      'world',
+      'again',
+    ]);
+  });
+
+  it('reads the tags of each item of a list', () => {
+    expect(extractTagsFromProp(['hello', 'big world', 'a,b'])).toEqual([
+      'hello',
+      'big',
+      'world',
+      'a',
+      'b',
+    ]);
+  });
+
+  it('reads no tag from a value that is not text, and keeps the others', () => {
+    expect(extractTagsFromProp(2024)).toEqual([]);
+    expect(extractTagsFromProp(true)).toEqual([]);
+    expect(extractTagsFromProp({ nested: 'value' })).toEqual([]);
+    expect(extractTagsFromProp(null)).toEqual([]);
+    expect(extractTagsFromProp([2024, 'year', null, 'review'])).toEqual([
+      'year',
+      'review',
+    ]);
   });
 });

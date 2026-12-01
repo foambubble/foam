@@ -15,6 +15,7 @@ import {
   closeEditors,
   createFile,
   deleteFile,
+  foundByTyping,
   getFoamFromVSCode,
   getUriInWorkspace,
   showInEditor,
@@ -739,14 +740,6 @@ describe('Link completion typed without accents', () => {
   afterAll(async () => {
     await cleanWorkspace();
   });
-
-  // VS Code, not Foam, filters the items by what was typed. Its filter
-  // ignores case but not accents, and by default only matches what was
-  // typed from the start of a word of the filter text.
-  const foundByTyping = (item: vscode.CompletionItem, typed: string) => {
-    const text = ` ${item.filterText ?? String(item.label)}`.toLowerCase();
-    return text.includes(` ${typed}`) || text.includes(`/${typed}`);
-  };
 
   // Every test completes after the same `[[`: the items Foam offers there
   // do not depend on what is typed next

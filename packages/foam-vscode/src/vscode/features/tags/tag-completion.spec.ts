@@ -8,6 +8,7 @@ import {
   cleanWorkspace,
   closeEditors,
   createFile,
+  foundByTyping,
   showInEditor,
 } from '../../../test/test-utils-vscode';
 import { fromVsCodeUri } from '../../utils/vsc-utils';
@@ -385,13 +386,6 @@ tags: prim`);
 });
 
 describe('Tag completion typed without accents', () => {
-  // VS Code's suggest filter ignores case but not accents, and by default
-  // only matches what was typed from the start of a word of the filter text
-  const foundByTyping = (item: vscode.CompletionItem, typed: string) => {
-    const text = ` ${item.filterText ?? String(item.label)}`.toLowerCase();
-    return text.includes(` ${typed}`) || text.includes(`/${typed}`);
-  };
-
   it('finds a tag typed without accents and inserts it with its accents', async () => {
     const workspace = new FoamWorkspace().set(
       createTestNote({ uri: '/note.md', tags: ['café', 'projets/été'] })

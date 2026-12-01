@@ -9,11 +9,12 @@
  * relative to `process.cwd()` rather than the workspace root only show
  * up when the CLI is actually spawned.
  *
- * One Inspector invocation per tool call (~1–2s each), so we use a
- * single shared fixture workspace per `describe` to keep total runtime
- * sane.
+ * One Inspector invocation per tool call (~1–2s each), so the tests share
+ * one fixture workspace and run concurrently. That is safe only because
+ * every test here is read-only — see the note on write tools at the end.
  */
-import { spawnSync } from 'node:child_process';
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
 import path from 'node:path';
 import { writeFileSync } from 'node:fs';
 import { createTmpDir } from '../test/test-utils';
@@ -23,6 +24,8 @@ const INSPECTOR_PATH = path.resolve(
   __dirname,
   '../../../../node_modules/@modelcontextprotocol/inspector/cli/build/cli.js'
 );
+
+const execFileAsync = promisify(execFile);
 
 interface ToolResult {
   isError?: boolean;
@@ -35,11 +38,11 @@ interface ToolResult {
  * for transport-level reasons (the `isError` flag for tool-level errors is
  * surfaced as a normal return value).
  */
-function callTool(
+async function callTool(
   workspaceDir: string,
   toolName: string,
   toolArgs: Record<string, string> = {}
-): ToolResult {
+): Promise<ToolResult> {
   const args = [
     INSPECTOR_PATH,
     '--cli',
@@ -56,20 +59,27 @@ function callTool(
   for (const [k, v] of Object.entries(toolArgs)) {
     args.push('--tool-arg', `${k}=${v}`);
   }
-  const result = spawnSync(process.execPath, args, {
-    encoding: 'utf8',
-    timeout: 30000,
-    // Disable telemetry: this spec spawns the real CLI binary, which would
-    // otherwise POST to App Insights on every test run.
-    env: { ...process.env, FOAM_TELEMETRY: '0' },
-  });
-  if (result.status !== 0) {
+  let stdout: string;
+  try {
+    ({ stdout } = await execFileAsync(process.execPath, args, {
+      encoding: 'utf8',
+      timeout: 30000,
+      // Disable telemetry: this spec spawns the real CLI binary, which would
+      // otherwise POST to App Insights on every test run.
+      env: { ...process.env, FOAM_TELEMETRY: '0' },
+    }));
+  } catch (err) {
+    const { code, stdout, stderr } = err as {
+      code?: number | string;
+      stdout?: string;
+      stderr?: string;
+    };
     throw new Error(
-      `Inspector exited ${result.status} for ${toolName}\n` +
-        `stdout: ${result.stdout}\nstderr: ${result.stderr}`
+      `Inspector exited ${code} for ${toolName}\n` +
+        `stdout: ${stdout}\nstderr: ${stderr}`
     );
   }
-  return JSON.parse(result.stdout) as ToolResult;
+  return JSON.parse(stdout) as ToolResult;
 }
 
 /** Parses the JSON in the first text content. Throws on tool-level error. */
@@ -82,7 +92,7 @@ function parseJson<T>(result: ToolResult): T {
   return JSON.parse(text) as T;
 }
 
-describe('foam mcp tools (Inspector integration)', () => {
+describe.concurrent('foam mcp tools (Inspector integration)', () => {
   let workspaceDir: string;
   let cleanup: () => void;
 
@@ -108,14 +118,16 @@ describe('foam mcp tools (Inspector integration)', () => {
   });
 
   describe('graph tools', () => {
-    it('get_workspace_info reports the right counts and read_only=true (CLI default)', () => {
+    it('get_workspace_info reports the right counts and read_only=true (CLI default)', async ({
+      expect,
+    }) => {
       const info = parseJson<{
         note_count: number;
         orphan_count: number;
         placeholder_count: number;
         connection_count: number;
         read_only: boolean;
-      }>(callTool(workspaceDir, 'get_workspace_info'));
+      }>(await callTool(workspaceDir, 'get_workspace_info'));
       expect(info.note_count).toBe(4);
       expect(info.orphan_count).toBe(1);
       expect(info.placeholder_count).toBe(1);
@@ -123,14 +135,16 @@ describe('foam mcp tools (Inspector integration)', () => {
       expect(info.read_only).toBe(true);
     });
 
-    it('get_orphans returns the orphan note', () => {
+    it('get_orphans returns the orphan note', async ({ expect }) => {
       const orphans = parseJson<Array<{ uri: string }>>(
-        callTool(workspaceDir, 'get_orphans')
+        await callTool(workspaceDir, 'get_orphans')
       );
       expect(orphans.map(o => o.uri)).toEqual(['orphan.md']);
     });
 
-    it('get_placeholders emits a `placeholder:<id>` wire-format URI', () => {
+    it('get_placeholders emits a `placeholder:<id>` wire-format URI', async ({
+      expect,
+    }) => {
       // Regression test: placeholder URIs are virtual — they don't point
       // at any real file. Earlier the serializer ran them through
       // `relativeTo(rootUri)` which (because the placeholder path has no
@@ -140,7 +154,7 @@ describe('foam mcp tools (Inspector integration)', () => {
       // explicit and unambiguous.
       const placeholders = parseJson<
         Array<{ placeholder_id: string; uri: string }>
-      >(callTool(workspaceDir, 'get_placeholders'));
+      >(await callTool(workspaceDir, 'get_placeholders'));
       const missing = placeholders.find(
         p => p.placeholder_id === 'missing-note'
       );
@@ -148,12 +162,14 @@ describe('foam mcp tools (Inspector integration)', () => {
       expect(missing!.uri).toBe('placeholder:missing-note');
     });
 
-    it('get_connections reports outgoing and incoming wikilinks', () => {
+    it('get_connections reports outgoing and incoming wikilinks', async ({
+      expect,
+    }) => {
       const result = parseJson<{
         links: Array<{ uri: string }>;
         backlinks: Array<{ uri: string }>;
       }>(
-        callTool(workspaceDir, 'get_connections', {
+        await callTool(workspaceDir, 'get_connections', {
           uri: 'project-plan.md',
         })
       );
@@ -167,11 +183,13 @@ describe('foam mcp tools (Inspector integration)', () => {
       ]);
     });
 
-    it('traverse_graph walks both directions to the requested depth', () => {
+    it('traverse_graph walks both directions to the requested depth', async ({
+      expect,
+    }) => {
       const result = parseJson<{
         nodes: Array<{ uri: string; distance: number }>;
       }>(
-        callTool(workspaceDir, 'traverse_graph', {
+        await callTool(workspaceDir, 'traverse_graph', {
           uri: 'project-plan.md',
           depth: '2',
           direction: 'both',
@@ -187,9 +205,9 @@ describe('foam mcp tools (Inspector integration)', () => {
   });
 
   describe('resource read tools', () => {
-    it('list_resources returns workspace-relative URIs', () => {
+    it('list_resources returns workspace-relative URIs', async ({ expect }) => {
       const items = parseJson<Array<{ uri: string }>>(
-        callTool(workspaceDir, 'list_resources')
+        await callTool(workspaceDir, 'list_resources')
       );
       // All URIs should be workspace-relative — no leading slash, no
       // `..` traversal.
@@ -203,24 +221,30 @@ describe('foam mcp tools (Inspector integration)', () => {
       }
     });
 
-    it('get_resource includes outgoing/incoming link identifiers', () => {
+    it('get_resource includes outgoing/incoming link identifiers', async ({
+      expect,
+    }) => {
       const detail = parseJson<{
         title: string;
         links?: { outgoing: string[]; incoming: string[] };
-      }>(callTool(workspaceDir, 'get_resource', { uri: 'project-plan.md' }));
+      }>(
+        await callTool(workspaceDir, 'get_resource', { uri: 'project-plan.md' })
+      );
       expect(detail.title).toBe('Project Plan');
       expect(detail.links?.outgoing.sort()).toEqual(['ideas', 'meeting-notes']);
     });
 
-    it('read_resource returns the raw markdown', () => {
+    it('read_resource returns the raw markdown', async ({ expect }) => {
       const result = parseJson<{ content: string }>(
-        callTool(workspaceDir, 'read_resource', { uri: 'orphan.md' })
+        await callTool(workspaceDir, 'read_resource', { uri: 'orphan.md' })
       );
       expect(result.content).toContain('# Orphan');
     });
 
-    it('read_resource on a missing file returns a structured resource_not_found', () => {
-      const raw = callTool(workspaceDir, 'read_resource', {
+    it('read_resource on a missing file returns a structured resource_not_found', async ({
+      expect,
+    }) => {
+      const raw = await callTool(workspaceDir, 'read_resource', {
         uri: 'does-not-exist.md',
       });
       expect(raw.isError).toBe(true);
@@ -230,35 +254,37 @@ describe('foam mcp tools (Inspector integration)', () => {
   });
 
   describe('tag tools', () => {
-    it('list_tags reports counts', () => {
+    it('list_tags reports counts', async ({ expect }) => {
       const tags = parseJson<Array<{ tag: string; count: number }>>(
-        callTool(workspaceDir, 'list_tags')
+        await callTool(workspaceDir, 'list_tags')
       );
       expect(tags.find(t => t.tag === 'project')?.count).toBe(1);
     });
 
-    it('search_by_tag returns notes with that tag', () => {
+    it('search_by_tag returns notes with that tag', async ({ expect }) => {
       const matches = parseJson<Array<{ uri: string }>>(
-        callTool(workspaceDir, 'search_by_tag', { tag: 'project' })
+        await callTool(workspaceDir, 'search_by_tag', { tag: 'project' })
       );
       expect(matches.map(m => m.uri)).toEqual(['project-plan.md']);
     });
   });
 
   describe('search tools', () => {
-    it('search_resources matches by title substring', () => {
+    it('search_resources matches by title substring', async ({ expect }) => {
       const matches = parseJson<Array<{ uri: string }>>(
-        callTool(workspaceDir, 'search_resources', { query: 'Meeting' })
+        await callTool(workspaceDir, 'search_resources', { query: 'Meeting' })
       );
       expect(matches.map(m => m.uri)).toEqual(['meeting-notes.md']);
     });
   });
 
   describe('structure tools', () => {
-    it('get_outline returns sections', () => {
+    it('get_outline returns sections', async ({ expect }) => {
       const outline = parseJson<{
         sections: Array<{ label: string; level: number }>;
-      }>(callTool(workspaceDir, 'get_outline', { uri: 'project-plan.md' }));
+      }>(
+        await callTool(workspaceDir, 'get_outline', { uri: 'project-plan.md' })
+      );
       const labels = outline.sections.map(s => s.label);
       expect(labels).toContain('Project Plan');
       expect(labels).toContain('Goals');
@@ -266,8 +292,8 @@ describe('foam mcp tools (Inspector integration)', () => {
   });
 
   // Note: write tools (create/update/delete/move/add_tags/remove_tags/rename_tag)
-  // mutate the shared fixture, so they would interfere with read-tool
-  // expectations if run in the same describe. They're already covered by
+  // mutate the shared fixture, so they would interfere with the read-tool
+  // expectations running concurrently against it. They're already covered by
   // the in-process tests in foam-mcp/src/tools/resources.test.ts and
   // tags.test.ts; the fast-feedback Inspector smoke for writes is in
   // mcp.spec.ts (`--allow-writes`). If we want full Inspector

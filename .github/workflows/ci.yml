@@ -48,24 +48,35 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version: '22'
-      - name: Restore Dependencies and VS Code test instance
+      - name: Restore Dependencies
         uses: actions/cache@v6
         with:
           path: |
             node_modules
             */*/node_modules
-            packages/foam-vscode/.vscode-test
-          key: ${{ runner.os }}-${{ hashFiles('**/yarn.lock', 'packages/foam-vscode/src/test/support/vscode-version.ts') }}-${{ secrets.CACHE_VERSION }}
+          key: ${{ runner.os }}-${{ hashFiles('**/yarn.lock') }}-${{ secrets.CACHE_VERSION }}
+      # Its own cache, saved only by jobs that launch VS Code. Sharing one key
+      # with the dependencies let a faster job that never downloads VS Code
+      # save the entry first, so VS Code was downloaded again on every run.
+      - name: Restore VS Code test instance
+        uses: actions/cache@v6
+        with:
+          path: packages/foam-vscode/.vscode-test
+          key: ${{ runner.os }}-vscode-${{ hashFiles('packages/foam-vscode/src/test/support/vscode-version.ts') }}-${{ secrets.CACHE_VERSION }}
       - name: Install Dependencies
         run: yarn
       - name: Build Packages
         run: yarn build
+      # Unit tests only: core's test:e2e is its benchmarks, which the
+      # Performance Benchmark job already runs and compares.
       - name: Test @foam/core
-        run: yarn workspace @foam/core test
+        run: yarn workspace @foam/core test:unit
       - name: Test @foam/graph-view
         run: yarn workspace @foam/graph-view test
       - name: Test @foam/cli
         run: yarn workspace @foam/cli test
+      - name: Test @foam/mcp
+        run: yarn workspace @foam/mcp test
       - name: Test @foam/agent-loop
         run: yarn workspace @foam/agent-loop test
       - name: Test foam-vscode
@@ -92,14 +103,13 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version: '22'
-      - name: Restore Dependencies and VS Code test instance
+      - name: Restore Dependencies
         uses: actions/cache@v6
         with:
           path: |
             node_modules
             */*/node_modules
-            packages/foam-vscode/.vscode-test
-          key: ${{ runner.os }}-${{ hashFiles('**/yarn.lock', 'packages/foam-vscode/src/test/support/vscode-version.ts') }}-${{ secrets.CACHE_VERSION }}
+          key: ${{ runner.os }}-${{ hashFiles('**/yarn.lock') }}-${{ secrets.CACHE_VERSION }}
       - name: Install Dependencies
         run: yarn
       - name: Build
@@ -148,14 +158,13 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version: '22'
-      - name: Restore Dependencies and VS Code test instance
+      - name: Restore Dependencies
         uses: actions/cache@v6
         with:
           path: |
             node_modules
             */*/node_modules
-            packages/foam-vscode/.vscode-test
-          key: ${{ runner.os }}-${{ hashFiles('**/yarn.lock', 'packages/foam-vscode/src/test/support/vscode-version.ts') }}-${{ secrets.CACHE_VERSION }}
+          key: ${{ runner.os }}-${{ hashFiles('**/yarn.lock') }}-${{ secrets.CACHE_VERSION }}
       - name: Install Dependencies
         run: yarn
       - name: Build @foam/core

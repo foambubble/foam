@@ -76,7 +76,7 @@ export function checkForUpdateNotice(): string | null {
 
   if (shouldFetch) {
     // Fire-and-forget background refresh — never awaited
-    fetchLatestVersion({ unref: true })
+    fetchLatestVersion({ allowProcessExit: true })
       .then(latestVersion => {
         State.writeUpdateCheck({
           ...cache,

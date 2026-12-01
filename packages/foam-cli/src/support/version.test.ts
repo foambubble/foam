@@ -222,6 +222,19 @@ describe('checkForUpdateNotice', () => {
     expect(checkForUpdateNotice()).toBeNull();
   });
 
+  it('does not keep the process alive for the background refresh', () => {
+    const { EventEmitter } = require('node:events');
+    const req = new EventEmitter() as any;
+    req.destroy = vi.fn();
+    vi.mocked(https.get).mockImplementation(() => req);
+    const socket = { unref: vi.fn() };
+
+    checkForUpdateNotice();
+    req.emit('socket', socket);
+
+    expect(socket.unref).toHaveBeenCalled();
+  });
+
   it('returns null when cache says current version is latest', () => {
     State.writeUpdateCheck({
       lastChecked: new Date().toISOString(),

@@ -7,11 +7,16 @@ import {
   languages,
   Range,
   TextDocument,
+  TextEdit,
   window,
   workspace,
   Position,
 } from 'vscode';
-import { isMdEditor, getFoamDocSelectors } from '../../services/editor';
+import {
+  getDocumentEOL,
+  getFoamDocSelectors,
+  isMdDocument,
+} from '../../services/editor';
 import { Foam } from '@foam/core';
 import { FoamWorkspace } from '@foam/core';
 import {
@@ -20,7 +25,6 @@ import {
   generateLinkReferences,
 } from '@foam/core';
 import { fromVsCodeUri, toVsCodeRange } from '../../utils/vsc-utils';
-import { getEditorEOL } from '../../services/editor';
 import { ResourceParser } from '@foam/core';
 import { IMatcher } from '@foam/core';
 
@@ -31,16 +35,32 @@ export default async function activate(
   const foam = await foamPromise;
 
   context.subscriptions.push(
-    commands.registerCommand('foam-vscode.update-wikilink-definitions', () => {
-      return updateWikilinkDefinitions(
-        foam.workspace,
-        foam.services.parser,
-        foam.services.matcher
-      );
-    }),
+    commands.registerCommand(
+      'foam-vscode.update-wikilink-definitions',
+      async () => {
+        const editor = window.activeTextEditor;
+        if (!editor) {
+          return;
+        }
+        const edits = await getWikilinkDefinitionEdits(
+          editor.document,
+          foam.workspace,
+          foam.services.parser,
+          foam.services.matcher
+        );
+        if (edits.length > 0) {
+          await editor.edit(editBuilder => {
+            edits.forEach(edit =>
+              editBuilder.replace(edit.range, edit.newText)
+            );
+          });
+        }
+      }
+    ),
     workspace.onWillSaveTextDocument(e => {
       e.waitUntil(
-        updateWikilinkDefinitions(
+        getWikilinkDefinitionEdits(
+          e.document,
           foam.workspace,
           foam.services.parser,
           foam.services.matcher
@@ -66,48 +86,39 @@ export function getWikilinkDefinitionSetting():
     .get('linkReferenceDefinitions', 'withoutExtensions');
 }
 
-async function updateWikilinkDefinitions(
+/**
+ * The edits that bring the document's link reference definitions up to date.
+ */
+async function getWikilinkDefinitionEdits(
+  doc: TextDocument,
   fWorkspace: FoamWorkspace,
   fParser: ResourceParser,
   fMatcher: IMatcher
-) {
-  const editor = window.activeTextEditor;
-  const doc = editor.document;
-
-  if (!isMdEditor(editor) || !fMatcher.isMatch(fromVsCodeUri(doc.uri))) {
-    return;
+): Promise<TextEdit[]> {
+  if (!isMdDocument(doc) || !fMatcher.isMatch(fromVsCodeUri(doc.uri))) {
+    return [];
   }
 
   const setting = getWikilinkDefinitionSetting();
-  const eol = getEditorEOL();
+  const eol = getDocumentEOL(doc);
   const text = doc.getText();
 
   if (setting === 'off') {
     const { range } = detectDocumentWikilinkDefinitions(text, eol);
-    if (range) {
-      await editor.edit(editBuilder => {
-        editBuilder.delete(toVsCodeRange(range));
-      });
-    }
-    return;
+    return range ? [TextEdit.delete(toVsCodeRange(range))] : [];
   }
 
   const resource = fParser.parse(fromVsCodeUri(doc.uri), text);
-  const updates = await generateLinkReferences(
+  const updates = generateLinkReferences(
     resource,
     text,
     eol,
     fWorkspace,
     setting === 'withExtensions'
   );
-
-  if (updates.length > 0) {
-    await editor.edit(editBuilder => {
-      updates.forEach(update => {
-        editBuilder.replace(toVsCodeRange(update.range), update.newText);
-      });
-    });
-  }
+  return updates.map(update =>
+    TextEdit.replace(toVsCodeRange(update.range), update.newText)
+  );
 }
 
 /**
@@ -149,7 +160,7 @@ class WikilinkReferenceCodeLensProvider implements CodeLensProvider {
     document: TextDocument,
     _: CancellationToken
   ): Promise<CodeLens[]> {
-    const eol = getEditorEOL();
+    const eol = getDocumentEOL(document);
     const text = document.getText();
 
     const { range } = detectDocumentWikilinkDefinitions(text, eol);

@@ -18,8 +18,6 @@ const buildContext = (overrides: Partial<ExportContext> = {}): ExportContext => 
     resources: [],
     notes: [],
     assets: [],
-    exportedRoutes: [],
-    exportedAssets: [],
     locations: new Map(),
     assetResolutions: new Map(),
     ...overrides,

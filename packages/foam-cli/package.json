@@ -12,7 +12,7 @@
     "foam": "./out/index.js"
   },
   "scripts": {
-    "build": "node esbuild.js",
+    "build": "tsc --noEmit -p tsconfig.json && node esbuild.js",
     "foam": "node out/index.js",
     "release": "node release.js",
     "tag-release": "node ../../scripts/tag-release.js cli",

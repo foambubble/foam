@@ -13,6 +13,7 @@ function makeLogger() {
     error: vi.fn(),
     debug: vi.fn(),
     log: vi.fn(),
+    getLevel: vi.fn(),
     setLevel: vi.fn(),
     isLogLevelEnabled: () => true,
   };

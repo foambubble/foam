@@ -111,7 +111,7 @@ describe('noteIdData', () => {
 describe('noteCreate', () => {
   it('creates a note file with title as H1', () =>
     withTmpWorkspace({}, async ({ foam, dataStore }) => {
-      const result = await noteCreate(foam, dataStore, { title: 'My Note' });
+      const result = await noteCreate(foam, dataStore, { title: 'My Note' }, false);
       expect(result.id).toBe('my-note');
       expect(fs.existsSync(result.uri.toFsPath())).toBe(true);
       expect(fs.readFileSync(result.uri.toFsPath(), 'utf8')).toContain(
@@ -124,7 +124,7 @@ describe('noteCreate', () => {
       const result = await noteCreate(foam, dataStore, {
         title: 'Sub Note',
         dir: 'notes',
-      });
+      }, false);
       expect(path.relative(rootDir, result.uri.toFsPath())).toBe(
         path.join('notes', 'sub-note.md')
       );
@@ -136,7 +136,7 @@ describe('noteCreate', () => {
       const result = await noteCreate(foam, dataStore, {
         title: 'Prop Note',
         properties: { status: 'active', priority: '1' },
-      });
+      }, false);
       const content = fs.readFileSync(result.uri.toFsPath(), 'utf8');
       expect(content).toContain('status: active');
       expect(content).toContain('priority: 1');
@@ -144,8 +144,8 @@ describe('noteCreate', () => {
 
   it('errors if file already exists', () =>
     withTmpWorkspace({}, async ({ rootUri, foam, dataStore }) => {
-      await noteCreate(foam, dataStore, { title: 'Dup' });
-      await expect(noteCreate(foam, dataStore, { title: 'Dup' })).rejects.toThrow('already exists');
+      await noteCreate(foam, dataStore, { title: 'Dup' }, false);
+      await expect(noteCreate(foam, dataStore, { title: 'Dup' }, false)).rejects.toThrow('already exists');
     }, 'foam-note-test-'));
 });
 

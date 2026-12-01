@@ -57,8 +57,14 @@ export const generateLinkReferences = (
   }
 
   if (toAddWikilinkDefinitions.length > 0) {
+    // Every line of a definition, as its title can sit on the next line
     const deletedLines = new Set(
-      toRemovedWikilinkDefinitions.map(d => d.range.start.line)
+      toRemovedWikilinkDefinitions.flatMap(d =>
+        Array.from(
+          { length: d.range.end.line - d.range.start.line + 1 },
+          (_, i) => d.range.start.line + i
+        )
+      )
     );
     const lastLineIndex = nLines - 1;
     let insertLineIndex = lastLineIndex;
@@ -89,15 +95,22 @@ export const generateLinkReferences = (
     // The generated edit owns its surrounding EOLs; callers apply it verbatim.
     const text = prefix + definitions.join(eol) + eol;
 
-    edits.push({
-      range: Range.create(
-        insertLineIndex,
-        lines[insertLineIndex].length,
-        lastLineIndex,
-        lines[lastLineIndex].length
-      ),
-      newText: text,
-    });
+    // This edit replaces everything after the insertion line, where only
+    // blank lines and stale definitions are left. Deleting those definitions
+    // as well would overlap it, and editors such as VS Code refuse
+    // overlapping edits.
+    return [
+      ...edits.filter(edit => edit.range.start.line < insertLineIndex),
+      {
+        range: Range.create(
+          insertLineIndex,
+          lines[insertLineIndex].length,
+          lastLineIndex,
+          lines[lastLineIndex].length
+        ),
+        newText: text,
+      },
+    ];
   }
 
   return edits;

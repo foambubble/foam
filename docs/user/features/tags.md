@@ -39,7 +39,7 @@ Create tag hierarchies using forward slashes:
 
 ## Autocompletion
 
-Typing `#` shows existing tags. In front matter, use `Ctrl+Space` for tag suggestions.
+Typing `#` shows existing tags, and accents are optional: `#ete` suggests `#été`. In front matter, use `Ctrl+Space` for tag suggestions.
 
 ## Tag Explorer
 

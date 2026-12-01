@@ -8,6 +8,7 @@ import {
 } from '../../utils/tree-views/tree-view-utils';
 import { Resource } from '@foam/core';
 import { FoamGraph } from '@foam/core';
+import { foldForMatching } from '@foam/core';
 import { ContextMemento, toVsCodeUri } from '../../utils/vsc-utils';
 import {
   getActiveTabUri,
@@ -278,12 +279,12 @@ export class NotesProvider extends FolderTreeProvider<
       return showFilter;
     }
 
-    const needle = this.filterText.toLowerCase();
+    const needle = foldForMatching(this.filterText);
     return (res: Resource) => {
       if (!showFilter(res)) return false;
       return (
-        res.title.toLowerCase().includes(needle) ||
-        res.uri.path.toLowerCase().includes(needle)
+        foldForMatching(res.title).includes(needle) ||
+        foldForMatching(res.uri.path).includes(needle)
       );
     };
   }

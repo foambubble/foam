@@ -3,6 +3,7 @@
 import * as vscode from 'vscode';
 import { createMarkdownParser } from '@foam/core';
 import { FoamGraph } from '@foam/core';
+import { FoamWorkspace } from '@foam/core';
 import { URI } from '@foam/core';
 import {
   createTestNote,
@@ -14,7 +15,9 @@ import {
   closeEditors,
   createFile,
   deleteFile,
+  foundByTyping,
   getFoamFromVSCode,
+  getUriInWorkspace,
   showInEditor,
   waitForNoteInFoamWorkspace,
   withModifiedFoamConfiguration,
@@ -725,6 +728,168 @@ alias: test-alias
         expect(placeholderItem.insertText).toBe('placeholder text');
       }
     );
+  });
+});
+
+describe('Link completion typed without accents', () => {
+  // Notes resolve against the folder of the root, so their paths are
+  // relative to the workspace folder
+  const root = getUriInWorkspace('just-a-ref.md');
+  const labelStyles = ['identifier', 'title', 'path'];
+
+  afterAll(async () => {
+    await cleanWorkspace();
+  });
+
+  // Every test completes after the same `[[`: the items Foam offers there
+  // do not depend on what is typed next
+  let afterBrackets: vscode.TextDocument;
+  beforeAll(async () => {
+    const { uri } = await createFile('[[');
+    afterBrackets = (await showInEditor(uri)).doc;
+  });
+
+  const completeWikilink = async (workspace: FoamWorkspace) => {
+    const provider = new WikilinkCompletionProvider(
+      workspace,
+      FoamGraph.fromWorkspace(workspace)
+    );
+    const links = await provider.provideCompletionItems(
+      afterBrackets,
+      new vscode.Position(0, 2)
+    );
+    return links.items;
+  };
+
+  it('finds a note typed without accents, whatever the completion label', async () => {
+    const workspace = createTestWorkspace().set(
+      createTestNote({ root, uri: 'Café crème.md', title: 'Café crème' })
+    );
+
+    for (const labelStyle of labelStyles) {
+      await withModifiedFoamConfiguration(
+        'completion.label',
+        labelStyle,
+        async () => {
+          const [item] = await completeWikilink(workspace);
+
+          expect(foundByTyping(item, 'cafe')).toBe(true);
+          expect(foundByTyping(item, 'creme')).toBe(true);
+          expect(foundByTyping(item, 'cafe creme')).toBe(true);
+        }
+      );
+    }
+  });
+
+  it('follows each part of the filter text with its form without accents', async () => {
+    const workspace = createTestWorkspace().set(
+      createTestNote({ root, uri: 'Été/Café crème.md', title: 'Crème brûlée' })
+    );
+    const filterTexts: Record<string, string | undefined> = {};
+
+    for (const labelStyle of labelStyles) {
+      await withModifiedFoamConfiguration(
+        'completion.label',
+        labelStyle,
+        async () => {
+          const [item] = await completeWikilink(workspace);
+          filterTexts[labelStyle] = item.filterText;
+        }
+      );
+    }
+
+    expect(filterTexts).toEqual({
+      identifier: 'Café crème cafe creme',
+      title: 'Crème brûlée creme brulee',
+      path: 'Café crème cafe creme Été/Café crème.md ete/cafe creme.md',
+    });
+  });
+
+  it('leaves the filter text of a note without accents as it was', async () => {
+    const workspace = createTestWorkspace().set(
+      createTestNote({ root, uri: 'Plain Note.md', title: 'Plain Note' })
+    );
+    const filterTexts: Record<string, string | undefined> = {};
+
+    for (const labelStyle of labelStyles) {
+      await withModifiedFoamConfiguration(
+        'completion.label',
+        labelStyle,
+        async () => {
+          const [item] = await completeWikilink(workspace);
+          filterTexts[labelStyle] = item.filterText;
+        }
+      );
+    }
+
+    expect(filterTexts).toEqual({
+      identifier: undefined,
+      title: undefined,
+      path: 'Plain Note Plain Note.md',
+    });
+  });
+
+  it('inserts and sorts a note with accents as before', async () => {
+    const workspace = createTestWorkspace().set(
+      createTestNote({ root, uri: 'Café crème.md', title: 'Café crème' })
+    );
+
+    for (const labelStyle of labelStyles) {
+      await withModifiedFoamConfiguration(
+        'completion.label',
+        labelStyle,
+        async () => {
+          const [item] = await completeWikilink(workspace);
+
+          expect(item.insertText).toBe('Café crème');
+          expect(item.sortText).toBe(`0-${item.label}`);
+        }
+      );
+    }
+  });
+
+  it('finds an alias typed without accents', async () => {
+    const workspace = createTestWorkspace().set(
+      createTestNote({ root, uri: 'dessert.md', aliases: ['Crème brûlée'] })
+    );
+
+    const items = await completeWikilink(workspace);
+    const alias = items.find(i => i.label === 'Crème brûlée');
+
+    expect(foundByTyping(alias, 'creme brulee')).toBe(true);
+    expect(alias.insertText).toBe('dessert|Crème brûlée');
+  });
+
+  it('finds a placeholder typed without accents', async () => {
+    const workspace = createTestWorkspace().set(
+      createTestNote({ root, uri: 'note.md', links: [{ slug: 'Déjà vu' }] })
+    );
+
+    const items = await completeWikilink(workspace);
+    const placeholder = items.find(i => i.label === 'Déjà vu');
+
+    expect(foundByTyping(placeholder, 'deja vu')).toBe(true);
+    expect(placeholder.insertText).toBe('Déjà vu');
+  });
+
+  it('finds a section typed without accents', async () => {
+    const workspace = createTestWorkspace().set(
+      createTestNote({ root, uri: 'cv.md', sections: ['Résumé', 'Skills'] })
+    );
+    const text = '[[cv#resume';
+    const { uri } = await createFile(text);
+    const { doc } = await showInEditor(uri);
+    const provider = new SectionCompletionProvider(workspace);
+
+    const sections = await provider.provideCompletionItems(
+      doc,
+      new vscode.Position(0, text.length)
+    );
+    const resume = sections.items.find(i => i.label === 'Résumé');
+    const skills = sections.items.find(i => i.label === 'Skills');
+
+    expect(foundByTyping(resume, 'resume')).toBe(true);
+    expect(skills.filterText).toBeUndefined();
   });
 });
 

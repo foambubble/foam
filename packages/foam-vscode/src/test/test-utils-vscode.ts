@@ -250,6 +250,17 @@ export const withModifiedFoamConfiguration = (
   fn: () => void | Promise<void>
 ) => withModifiedConfiguration(`foam.${key}`, value, fn);
 
+/**
+ * Whether VS Code's suggest list would keep `item` once `typed` follows the
+ * trigger. It approximates VS Code's filter, which ignores case but not
+ * accents, and by default only matches from the start of a word of the
+ * filter text. VS Code, not Foam, does that filtering.
+ */
+export const foundByTyping = (item: vscode.CompletionItem, typed: string) => {
+  const text = ` ${item.filterText ?? String(item.label)}`.toLowerCase();
+  return text.includes(` ${typed}`) || text.includes(`/${typed}`);
+};
+
 /** The view type of VS Code's built-in Markdown Editor. */
 export const MARKDOWN_EDITOR_VIEW_TYPE = 'vscode.markdown.editor';
 

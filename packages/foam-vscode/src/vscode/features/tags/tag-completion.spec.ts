@@ -8,6 +8,7 @@ import {
   cleanWorkspace,
   closeEditors,
   createFile,
+  foundByTyping,
   showInEditor,
 } from '../../../test/test-utils-vscode';
 import { fromVsCodeUri } from '../../utils/vsc-utils';
@@ -381,5 +382,50 @@ tags: prim`);
       expect(foamTags.tags.get('secondary')).toBeTruthy();
       expect(tags).toBeNull();
     });
+  });
+});
+
+describe('Tag completion typed without accents', () => {
+  it('finds a tag typed without accents and inserts it with its accents', async () => {
+    const workspace = new FoamWorkspace().set(
+      createTestNote({ uri: '/note.md', tags: ['café', 'projets/été'] })
+    );
+    const tags = FoamTags.fromWorkspace(workspace);
+    const { uri } = await createFile('#cafe');
+    const { doc } = await showInEditor(uri);
+    const provider = new TagCompletionProvider(tags);
+
+    const items = (
+      await provider.provideCompletionItems(doc, new vscode.Position(0, 5))
+    ).items;
+    const cafe = items.find(i => i.label === 'café');
+    const ete = items.find(i => i.label === 'projets/été');
+
+    expect(foundByTyping(cafe, 'cafe')).toBe(true);
+    expect(cafe.insertText).toBe('café');
+    expect(foundByTyping(ete, 'projets/ete')).toBe(true);
+    expect(foundByTyping(ete, 'ete')).toBe(true);
+
+    tags.dispose();
+    workspace.dispose();
+  });
+
+  it('leaves the filter text of a tag without accents as it was', async () => {
+    const workspace = new FoamWorkspace().set(
+      createTestNote({ uri: '/note.md', tags: ['Primary'] })
+    );
+    const tags = FoamTags.fromWorkspace(workspace);
+    const { uri } = await createFile('#prim');
+    const { doc } = await showInEditor(uri);
+    const provider = new TagCompletionProvider(tags);
+
+    const [item] = (
+      await provider.provideCompletionItems(doc, new vscode.Position(0, 5))
+    ).items;
+
+    expect(item.filterText).toBeUndefined();
+
+    tags.dispose();
+    workspace.dispose();
   });
 });

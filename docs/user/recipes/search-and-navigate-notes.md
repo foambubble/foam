@@ -12,7 +12,7 @@ Press `Cmd+Shift+F` (`Ctrl+Shift+F` on Windows) to search across all note conten
 
 ## Note Navigator Panel
 
-The **Note Navigator** panel in the sidebar lets you browse and filter all notes in your workspace. Use the filter input to narrow by name, and switch between flat and grouped-by-folder views from the panel toolbar.
+The **Note Navigator** panel in the sidebar lets you browse and filter all notes in your workspace. Use the filter input to narrow by name (accents are optional, so `creme` finds `Crème brûlée`), and switch between flat and grouped-by-folder views from the panel toolbar.
 
 ## Other Panels
 

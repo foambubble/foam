@@ -4,7 +4,7 @@ Wikilinks are internal links that connect files in your knowledge base using `[[
 
 ## Creating Wikilinks
 
-1. **Type `[[`** and start typing a note name
+1. **Type `[[`** and start typing a note name — accents are optional, so `deja` finds `Déjà vu`
 2. **Select from autocomplete** and press `Tab`
 3. **Navigate** with `Ctrl+Click` (`Cmd+Click` on Mac) or `F12`
 4. **Create new notes** by clicking on non-existent wikilinks

@@ -53,7 +53,7 @@ jobs:
           fi
 
       # A stage that writes code has to be able to run the suite. Mirrors the
-      # setup in ci.yml, including its cache key, so a warm cache makes this
+      # setup in ci.yml, including its cache keys, so a warm cache makes this
       # cheap; a steering comment that touches no code just pays the cache
       # restore.
       - uses: actions/setup-node@v7
@@ -64,8 +64,11 @@ jobs:
           path: |
             node_modules
             */*/node_modules
-            packages/foam-vscode/.vscode-test
-          key: ${{ runner.os }}-${{ hashFiles('**/yarn.lock', 'packages/foam-vscode/src/test/support/vscode-version.ts') }}-${{ secrets.CACHE_VERSION }}
+          key: ${{ runner.os }}-${{ hashFiles('**/yarn.lock') }}-${{ secrets.CACHE_VERSION }}
+      - uses: actions/cache@v6
+        with:
+          path: packages/foam-vscode/.vscode-test
+          key: ${{ runner.os }}-vscode-${{ hashFiles('packages/foam-vscode/src/test/support/vscode-version.ts') }}-${{ secrets.CACHE_VERSION }}
       - run: yarn
       - run: yarn build
 

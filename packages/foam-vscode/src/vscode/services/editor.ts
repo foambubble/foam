@@ -6,7 +6,6 @@ import {
   Selection,
   SnippetString,
   TextDocument,
-  TextEditor,
   Uri,
   ViewColumn,
   window,
@@ -197,17 +196,13 @@ export function onDidChangeActiveTab(listener: () => void): Disposable {
   };
 }
 
-// Check if the editor's document is a supported language
-export function isMdEditor(editor: TextEditor): boolean {
+// Check if the document is in a supported language
+export function isMdDocument(document: TextDocument): boolean {
   const supportedLanguages = getFoamVsCodeConfig<string[]>(
     'supportedLanguages',
     ['markdown']
   );
-  return (
-    editor &&
-    editor.document &&
-    supportedLanguages.includes(editor.document.languageId)
-  );
+  return supportedLanguages.includes(document.languageId);
 }
 
 /**
@@ -332,12 +327,10 @@ export async function replaceSelection(
 }
 
 /**
- * Returns the EOL character for the currently open editor.
+ * Returns the EOL character sequence of the document.
  */
-export function getEditorEOL(): string {
-  return window.activeTextEditor.document.eol === EndOfLine.CRLF
-    ? '\r\n'
-    : '\n';
+export function getDocumentEOL(document: TextDocument): string {
+  return document.eol === EndOfLine.CRLF ? '\r\n' : '\n';
 }
 
 /**

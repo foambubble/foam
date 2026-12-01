@@ -928,6 +928,18 @@ class MockTextDocument implements TextDocument {
   }
 
   async save(): Promise<boolean> {
+    // As in VS Code, the edits that will-save participants hand to
+    // `waitUntil` are applied to the document being saved.
+    const results = await fireWillEvent(
+      mockState.onWillSaveTextDocumentListeners,
+      { document: this }
+    );
+    const edits = results
+      .flat()
+      .filter((e): e is TextEdit => e instanceof TextEdit);
+    if (edits.length > 0) {
+      applyTextEdits(this, edits);
+    }
     try {
       await fs.promises.writeFile(this.uri.fsPath, this._content);
       // Saving changes the file on disk, so the file watcher fires — same as
@@ -1774,6 +1786,7 @@ const mockState = {
   onWillRenameFilesListeners: [] as ((e: any) => any)[],
   onDidRenameFilesListeners: [] as ((e: any) => any)[],
   onWillDeleteFilesListeners: [] as ((e: any) => any)[],
+  onWillSaveTextDocumentListeners: [] as ((e: any) => any)[],
   openDocuments: new Map<string, MockTextDocument>(),
   tabs: [] as MockTab[],
   activeTab: undefined as MockTab | undefined,
@@ -1998,16 +2011,17 @@ export const window = {
 
 // Workspace namespace
 /**
- * Fires a `will` file-operation event the way VS Code does: a listener's own
- * promise is not awaited, only the thenables it hands to `waitUntil`.
+ * Fires a `will` event (file operation or save) the way VS Code does: a
+ * listener's own promise is not awaited, only the thenables it hands to
+ * `waitUntil`. Resolves to what those thenables resolved to.
  *
  * A participant that rejects is reported and the operation carries on, as VS
  * Code does — a misbehaving listener must not cancel the edit.
  */
 async function fireWillEvent(
   listeners: ((e: any) => any)[],
-  payload: { files: any[] }
-): Promise<void> {
+  payload: object
+): Promise<unknown[]> {
   const participants: Thenable<unknown>[] = [];
   const event = {
     ...payload,
@@ -2017,11 +2031,29 @@ async function fireWillEvent(
     listener(event);
   }
   const outcomes = await Promise.allSettled(participants);
+  const values: unknown[] = [];
   for (const outcome of outcomes) {
     if (outcome.status === 'rejected') {
       Logger.error('waitUntil participant failed', outcome.reason);
+    } else {
+      values.push(outcome.value);
     }
   }
+  return values;
+}
+
+function applyTextEdits(document: MockTextDocument, edits: TextEdit[]): void {
+  let content = document.getText();
+  const sorted = [...edits].sort((a, b) =>
+    Position.compareTo(b.range.start, a.range.start)
+  );
+  for (const e of sorted) {
+    content = FoamTextEdit.apply(content, {
+      newText: e.newText,
+      range: e.range,
+    });
+  }
+  document._updateContent(content);
 }
 
 export const workspace = {
@@ -2142,10 +2174,13 @@ export const workspace = {
   },
 
   onWillSaveTextDocument(listener: (e: any) => void): Disposable {
-    // Mock event listener for document save events
+    mockState.onWillSaveTextDocumentListeners.push(listener);
     return {
       dispose: () => {
-        // No-op
+        const idx = mockState.onWillSaveTextDocumentListeners.indexOf(listener);
+        if (idx >= 0) {
+          mockState.onWillSaveTextDocumentListeners.splice(idx, 1);
+        }
       },
     };
   },
@@ -2279,17 +2314,7 @@ export const workspace = {
         if (textEdits.length > 0) {
           const document = await workspace.openTextDocument(uri);
           if (document instanceof MockTextDocument) {
-            let content = document.getText();
-            textEdits.sort((a, b) =>
-              Position.compareTo(b.range.start, a.range.start)
-            );
-            for (const e of textEdits) {
-              content = FoamTextEdit.apply(content, {
-                newText: e.newText,
-                range: e.range,
-              });
-            }
-            document._updateContent(content);
+            applyTextEdits(document, textEdits);
           }
         }
 

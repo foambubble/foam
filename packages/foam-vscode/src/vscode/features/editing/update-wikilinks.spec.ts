@@ -1,6 +1,7 @@
 /* @unit-ready */
 
 import * as vscode from 'vscode';
+import { toVsCodeUri } from '../../utils/vsc-utils';
 import {
   cleanWorkspace,
   closeEditors,
@@ -53,5 +54,53 @@ describe('Update wikilink definitions', () => {
 [doc2]: doc2 "Second"
 [doc3]: doc3 "Third"
 `);
+  });
+
+  it('updates the definitions of the note being saved, not the active note', async () => {
+    const target = await createFile('# Target', ['target.md']);
+    const active = await createFile('[[target]]\n', ['active.md']);
+    const saved = await createFile('', ['saved.md']);
+    await waitForNoteInFoamWorkspace(target.uri);
+    const { editor } = await showInEditor(active.uri);
+    const document = await vscode.workspace.openTextDocument(
+      toVsCodeUri(saved.uri)
+    );
+    const edit = new vscode.WorkspaceEdit();
+    edit.insert(document.uri, new vscode.Position(0, 0), '[[target]]\n');
+    await vscode.workspace.applyEdit(edit);
+
+    await withModifiedFoamConfiguration(
+      'edit.linkReferenceDefinitions',
+      'withoutExtensions',
+      async () => {
+        await document.save();
+      }
+    );
+
+    expect(document.getText()).toContain('[target]: target "Target"');
+    expect(editor.document.getText()).toBe('[[target]]\n');
+  });
+
+  it('updates the definitions of a note saved while no text editor is active', async () => {
+    const target = await createFile('# Target', ['target.md']);
+    const saved = await createFile('', ['saved.md']);
+    await waitForNoteInFoamWorkspace(target.uri);
+    const document = await vscode.workspace.openTextDocument(
+      toVsCodeUri(saved.uri)
+    );
+    const edit = new vscode.WorkspaceEdit();
+    edit.insert(document.uri, new vscode.Position(0, 0), '[[target]]\n');
+    await vscode.workspace.applyEdit(edit);
+    expect(vscode.window.activeTextEditor).toBeUndefined();
+
+    await withModifiedFoamConfiguration(
+      'edit.linkReferenceDefinitions',
+      'withoutExtensions',
+      async () => {
+        await document.save();
+      }
+    );
+
+    expect(document.getText()).toContain('[target]: target "Target"');
   });
 });

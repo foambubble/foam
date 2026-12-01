@@ -1,10 +1,6 @@
 import {
-  CancellationToken,
-  CodeLens,
-  CodeLensProvider,
   commands,
   ExtensionContext,
-  languages,
   Range,
   TextDocument,
   TextEdit,
@@ -12,11 +8,7 @@ import {
   workspace,
   Position,
 } from 'vscode';
-import {
-  getDocumentEOL,
-  getFoamDocSelectors,
-  isMdDocument,
-} from '../../services/editor';
+import { getDocumentEOL, isMdDocument } from '../../services/editor';
 import { Foam } from '@foam/core';
 import { FoamWorkspace } from '@foam/core';
 import {
@@ -66,14 +58,7 @@ export default async function activate(
           foam.services.matcher
         )
       );
-    }),
-    languages.registerCodeLensProvider(
-      getFoamDocSelectors(),
-      new WikilinkReferenceCodeLensProvider(
-        foam.workspace,
-        foam.services.parser
-      )
-    )
+    })
   );
 }
 
@@ -145,48 +130,4 @@ function detectDocumentWikilinkDefinitions(text: string, eol: string) {
   const definitions = lines.slice(headerLine, footerLine).join(eol);
 
   return { range, definitions };
-}
-
-/**
- * Provides a code lens to update the wikilink definitions in the document.
- */
-class WikilinkReferenceCodeLensProvider implements CodeLensProvider {
-  constructor(
-    private fWorkspace: FoamWorkspace,
-    private fParser: ResourceParser
-  ) {}
-
-  public async provideCodeLenses(
-    document: TextDocument,
-    _: CancellationToken
-  ): Promise<CodeLens[]> {
-    const eol = getDocumentEOL(document);
-    const text = document.getText();
-
-    const { range } = detectDocumentWikilinkDefinitions(text, eol);
-    if (!range) {
-      return [];
-    }
-    const setting = getWikilinkDefinitionSetting();
-
-    const resource = this.fParser.parse(fromVsCodeUri(document.uri), text);
-    const update = await generateLinkReferences(
-      resource,
-      text,
-      eol,
-      this.fWorkspace,
-      setting === 'withExtensions'
-    );
-
-    const status = update == null ? 'up to date' : 'out of date';
-
-    return [
-      new CodeLens(range, {
-        command:
-          update == null ? '' : 'foam-vscode.update-wikilink-definitions',
-        title: `Wikilink definitions (${status})`,
-        arguments: [],
-      }),
-    ];
-  }
 }

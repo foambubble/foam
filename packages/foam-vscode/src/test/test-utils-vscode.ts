@@ -250,7 +250,6 @@ export const withModifiedFoamConfiguration = (
   fn: () => void | Promise<void>
 ) => withModifiedConfiguration(`foam.${key}`, value, fn);
 
-/** The view type of VS Code's built-in Markdown Editor. */
 /**
  * Whether VS Code's suggest list would keep `item` once `typed` follows the
  * trigger. It approximates VS Code's filter, which ignores case but not
@@ -262,6 +261,7 @@ export const foundByTyping = (item: vscode.CompletionItem, typed: string) => {
   return text.includes(` ${typed}`) || text.includes(`/${typed}`);
 };
 
+/** The view type of VS Code's built-in Markdown Editor. */
 export const MARKDOWN_EDITOR_VIEW_TYPE = 'vscode.markdown.editor';
 
 /**

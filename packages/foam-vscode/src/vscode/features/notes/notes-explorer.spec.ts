@@ -251,6 +251,67 @@ describe('Notes Explorer - text filtering', () => {
   });
 });
 
+describe('Notes Explorer - filtering without accents', () => {
+  // Lists the titles of the notes the filter keeps, in the flat view
+  const filterNotes = async (notes: Resource[], filter: string) => {
+    const workspace = createTestWorkspace();
+    notes.forEach(note => workspace.set(note));
+    const graph = FoamGraph.fromWorkspace(workspace, true);
+    const provider = new NotesProvider(workspace, graph, new MapBasedMemento());
+    await provider.viewMode.update('flat');
+    provider.setFilter(filter);
+    provider.refresh();
+
+    const items = (await provider.getChildren()) as ResourceTreeItem[];
+    graph.dispose();
+    workspace.dispose();
+    return items.map(i => i.resource.title);
+  };
+  const root = getUriInWorkspace('just-a-ref.md');
+
+  it('finds a note by its title typed without accents', async () => {
+    const titles = await filterNotes(
+      [
+        createTestNote({ root, uri: './menu.md', title: 'Café crème' }),
+        createTestNote({ root, uri: './other.md', title: 'Other' }),
+      ],
+      'CREME'
+    );
+
+    expect(titles).toEqual(['Café crème']);
+  });
+
+  it('finds a note by a folder in its path typed without accents', async () => {
+    const titles = await filterNotes(
+      [
+        createTestNote({ root, uri: './Été/plans.md', title: 'Plans' }),
+        createTestNote({ root, uri: './winter/plans.md', title: 'Others' }),
+      ],
+      'ete/'
+    );
+
+    expect(titles).toEqual(['Plans']);
+  });
+
+  it('finds a note without accents when the filter has them', async () => {
+    const titles = await filterNotes(
+      [createTestNote({ root, uri: './cv.md', title: 'Resume' })],
+      'Résumé'
+    );
+
+    expect(titles).toEqual(['Resume']);
+  });
+
+  it('finds a title written decomposed (NFD) when the filter is composed (NFC)', async () => {
+    const titles = await filterNotes(
+      [createTestNote({ root, uri: './menu.md', title: 'Cafe\u0301' })],
+      'café'
+    );
+
+    expect(titles).toEqual(['Cafe\u0301']);
+  });
+});
+
 describe('Notes Explorer - connections', () => {
   it('hides backlink children and shows count badge when connections are hidden', async () => {
     const provider = new NotesProvider(ws, graph, new MapBasedMemento());

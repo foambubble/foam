@@ -1,7 +1,7 @@
 import * as vscode from 'vscode';
 import { Foam } from '@foam/core';
 import { FoamTags } from '@foam/core';
-import { completionAt } from '@foam/core';
+import { completionAt, withFoldedForm } from '@foam/core';
 import { getFoamDocSelectors } from '../../services/editor';
 
 export default async function activate(
@@ -60,6 +60,11 @@ export class TagCompletionProvider
 
       item.insertText = `${tag}`;
       item.documentation = tag;
+      // VS Code's filter ignores case but not accents
+      const filterText = withFoldedForm(tag);
+      if (filterText !== tag) {
+        item.filterText = filterText;
+      }
 
       completionTags.push(item);
     });

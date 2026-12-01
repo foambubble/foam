@@ -1,4 +1,8 @@
-import { createTestNote, createTestWorkspace } from '../../test/test-utils';
+import {
+  createNoteFromMarkdown,
+  createTestNote,
+  createTestWorkspace,
+} from '../../test/test-utils';
 import { FoamTags } from './tags';
 import { Location } from './location';
 
@@ -216,5 +220,25 @@ describe('FoamTags', () => {
     tags.update();
 
     expect(notified).toBe(false);
+  });
+});
+
+// See 'Composed (NFC) and decomposed (NFD) spellings' in workspace.test.ts
+describe('FoamTags with composed (NFC) and decomposed (NFD) spellings', () => {
+  it.fails('collects a tag spelled composed and decomposed as one tag', () => {
+    const ws = createTestWorkspace();
+    ws.set(createTestNote({ uri: '/page-a.md', tags: ['café'] }));
+    ws.set(createTestNote({ uri: '/page-b.md', tags: ['café'] }));
+
+    const tags = FoamTags.fromWorkspace(ws);
+
+    expect(tags.tags.size).toEqual(1);
+    expect([...tags.tags.values()][0]).toHaveLength(2);
+  });
+
+  it.fails('parses a decomposed hashtag up to its end', () => {
+    const note = createNoteFromMarkdown('/page.md', 'Notes on #café here');
+
+    expect(note.tags.map(t => t.label)).toEqual(['café']);
   });
 });

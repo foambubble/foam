@@ -8,7 +8,7 @@ import { fromVsCodeUri, toVsCodeUri } from '../../utils/vsc-utils';
 import { getNoteTooltip, getFoamDocSelectors } from '../../services/editor';
 import { getContentCacheFor } from '../../services/content-cache';
 import { CONVERT_WIKILINK_TO_MDLINK } from '../editing/convert-links';
-import { Config, completionAt } from '@foam/core';
+import { Config, completionAt, withFoldedForm } from '@foam/core';
 
 export const aliasCommitCharacters = ['#'];
 export const linkCommitCharacters = ['#', '|'];
@@ -134,6 +134,10 @@ export class SectionCompletionProvider
           resource.uri.with({ fragment: b.label })
         );
         item.sortText = String(b.range.start.line).padStart(5, '0');
+        const filterText = withFoldedForm(b.label);
+        if (filterText !== b.label) {
+          item.filterText = filterText;
+        }
         item.range = replacementRange;
         item.commitCharacters = sectionCommitCharacters;
         item.command = completionCursorMove(replacementRange.start, b.label);
@@ -231,8 +235,15 @@ export class WikilinkCompletionProvider
       // A path label starts with its folders, so a filter that only matches
       // from the start could not find the note by the identifier it links
       // with. The path follows for filters that match anywhere.
-      if (resourceIsDocument && labelStyle === 'path') {
-        item.filterText = `${identifier} ${label}`;
+      // VS Code's filter ignores case but not accents, so each part is
+      // followed by its form without accents. That form comes second, as
+      // the filter ranks a match lower the further into the text it starts.
+      const filterText =
+        resourceIsDocument && labelStyle === 'path'
+          ? `${withFoldedForm(identifier)} ${withFoldedForm(label)}`
+          : withFoldedForm(label);
+      if (filterText !== label) {
+        item.filterText = filterText;
       }
 
       const useAlias =
@@ -268,6 +279,10 @@ export class WikilinkCompletionProvider
 
         const insertText = `${identifier}|${a.title}`;
         item.insertText = insertText;
+        const filterText = withFoldedForm(a.title);
+        if (filterText !== a.title) {
+          item.filterText = filterText;
+        }
         // When using markdown link format, don't allow commit characters
         item.commitCharacters =
           linkFormat === 'link' ? [] : aliasCommitCharacters;
@@ -292,6 +307,10 @@ export class WikilinkCompletionProvider
           vscode.CompletionItemKind.Interface
         );
         item.insertText = uri.path;
+        const filterText = withFoldedForm(uri.path);
+        if (filterText !== uri.path) {
+          item.filterText = filterText;
+        }
         item.command = completionCursorMove(replacementRange.start, uri.path);
         item.range = replacementRange;
         return item;

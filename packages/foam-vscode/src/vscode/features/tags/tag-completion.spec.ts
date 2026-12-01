@@ -383,3 +383,55 @@ tags: prim`);
     });
   });
 });
+
+describe('Tag completion typed without accents', () => {
+  // VS Code's suggest filter ignores case but not accents, and by default
+  // only matches what was typed from the start of a word of the filter text
+  const foundByTyping = (item: vscode.CompletionItem, typed: string) => {
+    const text = ` ${item.filterText ?? String(item.label)}`.toLowerCase();
+    return text.includes(` ${typed}`) || text.includes(`/${typed}`);
+  };
+
+  it('finds a tag typed without accents and inserts it with its accents', async () => {
+    const workspace = new FoamWorkspace().set(
+      createTestNote({ uri: '/note.md', tags: ['café', 'projets/été'] })
+    );
+    const tags = FoamTags.fromWorkspace(workspace);
+    const { uri } = await createFile('#cafe');
+    const { doc } = await showInEditor(uri);
+    const provider = new TagCompletionProvider(tags);
+
+    const items = (
+      await provider.provideCompletionItems(doc, new vscode.Position(0, 5))
+    ).items;
+    const cafe = items.find(i => i.label === 'café');
+    const ete = items.find(i => i.label === 'projets/été');
+
+    expect(foundByTyping(cafe, 'cafe')).toBe(true);
+    expect(cafe.insertText).toBe('café');
+    expect(foundByTyping(ete, 'projets/ete')).toBe(true);
+    expect(foundByTyping(ete, 'ete')).toBe(true);
+
+    tags.dispose();
+    workspace.dispose();
+  });
+
+  it('leaves the filter text of a tag without accents as it was', async () => {
+    const workspace = new FoamWorkspace().set(
+      createTestNote({ uri: '/note.md', tags: ['Primary'] })
+    );
+    const tags = FoamTags.fromWorkspace(workspace);
+    const { uri } = await createFile('#prim');
+    const { doc } = await showInEditor(uri);
+    const provider = new TagCompletionProvider(tags);
+
+    const [item] = (
+      await provider.provideCompletionItems(doc, new vscode.Position(0, 5))
+    ).items;
+
+    expect(item.filterText).toBeUndefined();
+
+    tags.dispose();
+    workspace.dispose();
+  });
+});

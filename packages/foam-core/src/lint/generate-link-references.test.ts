@@ -2,6 +2,8 @@ import { generateLinkReferences } from './generate-link-references';
 import { createTestNote, createTestWorkspace } from '../../test/test-utils';
 import { Logger } from '../utils/log';
 import { URI } from '../model/uri';
+import { Position } from '../model/position';
+import { Range } from '../model/range';
 import { EOL } from 'os';
 import { createMarkdownParser } from '../services/markdown-parser';
 import { TextEdit } from '../services/text-edit';
@@ -411,6 +413,20 @@ Some content here.
 `,
     },
     {
+      case: 'should replace a stale definition whose title is on the next line',
+      input: `
+[[doc1]]
+
+[stale]: stale
+  "Stale"
+`,
+      expected: `
+[[doc1]]
+
+[doc1]: doc1 "First"
+`,
+    },
+    {
       case: '#1622 - should remove stale wikilink definition but preserve orphan external definition',
       input: `
 # My Note
@@ -430,31 +446,48 @@ Some content here.
     },
   ];
 
-  testCases.forEach(testCase => {
-    it(testCase.case, async () => {
-      const workspace = createTestWorkspace([URI.file('/')]);
-      const workspaceNotes = [
-        { uri: '/doc1.md', title: 'First' },
-        { uri: '/doc2.md', title: 'Second' },
-        { uri: '/file-without-title.md', title: 'file-without-title' },
-        { uri: '/Angel note.md', title: 'Angel note' },
-      ];
-      workspaceNotes.forEach(note => {
-        workspace.set(createTestNote({ uri: note.uri, title: note.title }));
-      });
+  const generateFor = (input: string) => {
+    const workspace = createTestWorkspace([URI.file('/')]);
+    const workspaceNotes = [
+      { uri: '/doc1.md', title: 'First' },
+      { uri: '/doc2.md', title: 'Second' },
+      { uri: '/file-without-title.md', title: 'file-without-title' },
+      { uri: '/Angel note.md', title: 'Angel note' },
+    ];
+    workspaceNotes.forEach(note => {
+      workspace.set(createTestNote({ uri: note.uri, title: note.title }));
+    });
 
-      const noteText = testCase.input;
-      const note = parser.parse(URI.file('/note.md'), textForNote(noteText));
-      const actual = await generateLinkReferences(
-        note,
-        noteText,
-        EOL,
-        workspace,
-        false
+    const note = parser.parse(URI.file('/note.md'), textForNote(input));
+    return generateLinkReferences(note, input, EOL, workspace, false);
+  };
+
+  testCases.forEach(testCase => {
+    it(testCase.case, () => {
+      const updated = TextEdit.apply(
+        testCase.input,
+        generateFor(testCase.input)
       );
-      const updated = TextEdit.apply(noteText, actual);
 
       expect(updated).toBe(textForNote(testCase.expected));
+    });
+  });
+
+  // VS Code refuses a set of edits with overlapping ranges, so the whole
+  // update would fail
+  it('returns edits that do not overlap', () => {
+    testCases.forEach(testCase => {
+      const sorted = [...generateFor(testCase.input)].sort((a, b) =>
+        Position.compareTo(a.range.start, b.range.start)
+      );
+      const overlapping = sorted
+        .slice(1)
+        .filter((edit, i) =>
+          Position.isBefore(edit.range.start, sorted[i].range.end)
+        )
+        .map(edit => Range.toString(edit.range));
+
+      expect(overlapping, testCase.case).toEqual([]);
     });
   });
 });

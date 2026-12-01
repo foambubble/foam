@@ -1,6 +1,7 @@
 import { Disposable, workspace } from 'vscode';
 import {
   ALWAYS_EXCLUDED,
+  filesExcludeGlobs,
   IFoamConfig,
   LegacyDailyNoteSettings,
 } from '@foam/core';
@@ -18,7 +19,9 @@ export class VsCodeFoamConfig implements IFoamConfig {
     return [
       ...ALWAYS_EXCLUDED,
       ...workspace.getConfiguration().get('foam.files.exclude', []),
-      ...Object.keys(workspace.getConfiguration().get('files.exclude', {})),
+      ...filesExcludeGlobs(
+        workspace.getConfiguration().get('files.exclude', {})
+      ),
     ].flatMap(expandAlternateGroups);
   }
 

@@ -153,6 +153,23 @@ const DEFAULT_FILES_EXCLUDE = [
 ];
 
 /**
+ * The exclude globs in the value of VS Code's `files.exclude` setting.
+ *
+ * Only keys set to `true` are used. `false` switches a pattern off. A
+ * `{ "when": ... }` value hides a file only next to a matching sibling, which
+ * a glob can't check, so those files stay in.
+ *
+ * Keys starting with `!` are exceptions (VS Code 1.145+) that re-include part
+ * of an excluded folder. Foam doesn't apply them, so what they re-include stays
+ * excluded; passed on as a glob, a lone `!x` would match every path but `x`.
+ */
+export function filesExcludeGlobs(filesExclude: Record<string, unknown>) {
+  return Object.keys(filesExclude).filter(
+    glob => filesExclude[glob] === true && !glob.trimStart().startsWith('!')
+  );
+}
+
+/**
  * Foam's settings as a workspace's `.vscode/settings.json` declares them, with
  * Foam's defaults for anything absent. `settings` is that file's contents,
  * already parsed (the file is JSONC: comments, trailing commas); anything but
@@ -181,7 +198,7 @@ export function foamConfigFromVsCodeSettings(settings: unknown): IFoamConfig {
   const filesExclude: string[] = [
     ...ALWAYS_EXCLUDED,
     ...getStringArray(raw, 'foam.files.exclude', DEFAULT_FILES_EXCLUDE),
-    ...Object.keys(getObject(raw, 'files.exclude')),
+    ...filesExcludeGlobs(getObject(raw, 'files.exclude')),
   ];
 
   return new StaticFoamConfig({

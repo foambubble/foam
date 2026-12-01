@@ -113,13 +113,13 @@ describe('readFoamConfig', () => {
     });
   });
 
-  it('merges keys of files.exclude into filesExclude', () => {
+  it('merges the files.exclude keys set to true into filesExclude', () => {
     withTmpConfig(
       { 'files.exclude': { 'build/**': true, '.DS_Store': false } },
       dir => {
         const excl = readFoamConfig(dir).getFilesExclude();
         expect(excl).toContain('build/**');
-        expect(excl).toContain('.DS_Store');
+        expect(excl).not.toContain('.DS_Store');
       }
     );
   });

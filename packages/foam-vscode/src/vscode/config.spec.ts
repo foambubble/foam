@@ -129,6 +129,25 @@ describe('VsCodeFoamConfig — files exclude', () => {
     );
   });
 
+  it('leaves out files.exclude keys that are off, exceptions or conditional', async () => {
+    await withModifiedConfiguration(
+      'files.exclude',
+      {
+        '**/hidden-tree/**': true,
+        '**/shown-tree/**': false,
+        '!hidden-tree/kept': true,
+        '**/*.md': { when: '$(basename).ipynb' },
+      },
+      async () => {
+        const excludes = Config.getFilesExclude();
+        expect(excludes).toContain('**/hidden-tree/**');
+        expect(excludes).not.toContain('**/shown-tree/**');
+        expect(excludes).not.toContain('!hidden-tree/kept');
+        expect(excludes).not.toContain('**/*.md');
+      }
+    );
+  });
+
   it('excludes foam.files.exclude patterns', async () => {
     await withModifiedFoamConfiguration(
       'files.exclude',

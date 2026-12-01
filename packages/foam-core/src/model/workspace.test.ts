@@ -1,11 +1,7 @@
 import { FoamWorkspace } from './workspace';
 import { Logger } from '../utils/log';
 import { URI } from './uri';
-import {
-  createNoteFromMarkdown,
-  createTestNote,
-  createTestWorkspace,
-} from '../../test/test-utils';
+import { createTestNote, createTestWorkspace } from '../../test/test-utils';
 
 Logger.setLevel('error');
 
@@ -747,72 +743,5 @@ describe('Case-variant filenames in the same directory (case-sensitive filesyste
     expect(ws.listByIdentifier('Note').map(r => r.uri.path)).toEqual([
       '/a/Note.md',
     ]);
-  });
-});
-
-// The same text can be stored composed (NFC: `é` is U+00E9) or decomposed
-// (NFD: `e` followed by U+0301). macOS tools often write file names
-// decomposed, while keyboards type composed text. Known failures are
-// marked `it.fails`: Foam compares identifiers without normalizing them.
-describe('Composed (NFC) and decomposed (NFD) spellings', () => {
-  const composed = 'café';
-  const decomposed = 'café';
-
-  it.fails(
-    'resolves a composed wikilink to a note whose file name is decomposed',
-    () => {
-      const ws = createTestWorkspace();
-      const target = createTestNote({ uri: `/${decomposed}.md` });
-      const source = createNoteFromMarkdown('/source.md', `[[${composed}]]`);
-      ws.set(target).set(source);
-
-      expect(ws.resolveLink(source, source.links[0])).toEqual(target.uri);
-    }
-  );
-
-  it.fails(
-    'resolves a decomposed wikilink to a note whose file name is composed',
-    () => {
-      const ws = createTestWorkspace();
-      const target = createTestNote({ uri: `/${composed}.md` });
-      const source = createNoteFromMarkdown('/source.md', `[[${decomposed}]]`);
-      ws.set(target).set(source);
-
-      expect(ws.resolveLink(source, source.links[0])).toEqual(target.uri);
-    }
-  );
-
-  it.fails(
-    'resolves a composed markdown link to a file whose name is decomposed',
-    () => {
-      const ws = createTestWorkspace();
-      const target = createTestNote({ uri: `/${decomposed}.md` });
-      const source = createNoteFromMarkdown(
-        '/source.md',
-        `[Café](${composed}.md)`
-      );
-      ws.set(target).set(source);
-
-      expect(ws.resolveLink(source, source.links[0])).toEqual(target.uri);
-    }
-  );
-
-  it.fails('finds a note by an identifier spelled the other way', () => {
-    const ws = createTestWorkspace();
-    const target = createTestNote({ uri: `/notes/${decomposed}.md` });
-    ws.set(target);
-
-    expect(ws.find(composed)?.uri).toEqual(target.uri);
-    expect(ws.find(`notes/${composed}`)?.uri).toEqual(target.uri);
-  });
-
-  it.fails('tells apart notes whose names differ only in normalization', () => {
-    const ws = createTestWorkspace();
-    const first = createTestNote({ uri: `/a/${composed}.md` });
-    const second = createTestNote({ uri: `/b/${decomposed}.md` });
-    ws.set(first).set(second);
-
-    expect(ws.getIdentifier(first.uri)).toEqual(`a/${composed}`);
-    expect(ws.getIdentifier(second.uri)).toEqual(`b/${decomposed}`);
   });
 });

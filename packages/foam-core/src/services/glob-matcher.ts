@@ -24,6 +24,15 @@ export interface GlobMatcherRoot {
  */
 const MATCH_OPTIONS: picomatch.PicomatchOptions = { dot: true, nocase: true };
 
+/**
+ * findFiles skips a folder an exclude glob matches, and so everything in it:
+ * `**\/archive`, the form VS Code's own `files.exclude` uses, excludes
+ * `archive/note.md`. picomatch matches such a glob against the folder's path
+ * alone, so each one is also tried as `<glob>/**`.
+ */
+const excludeMatcher = (exclude: string[]) =>
+  picomatch([...exclude, ...exclude.map(g => g + '/**')], MATCH_OPTIONS);
+
 const asPrefix = (path: string) => (path.endsWith('/') ? path : path + '/');
 
 /** With nested roots, the innermost one owns the path. */
@@ -65,7 +74,7 @@ export class GlobMatcher implements IMatcher {
     this.roots = roots.map(r => ({
       prefix: asPrefix(r.uri.path),
       isIncluded: picomatch(r.include, MATCH_OPTIONS),
-      isExcluded: picomatch(r.exclude, MATCH_OPTIONS),
+      isExcluded: excludeMatcher(r.exclude),
     }));
     this.include = roots.flatMap(r => r.include);
     this.exclude = roots.flatMap(r => r.exclude);
@@ -111,10 +120,10 @@ export class PlaceholderMatcher implements IMatcher {
   constructor(roots: Omit<GlobMatcherRoot, 'include'>[]) {
     this.roots = roots.map(r => ({
       prefix: asPrefix(r.uri.path),
-      isExcluded: picomatch(r.exclude, MATCH_OPTIONS),
+      isExcluded: excludeMatcher(r.exclude),
     }));
     this.exclude = roots.flatMap(r => r.exclude);
-    this.isExcludedByAnyRoot = picomatch(this.exclude, MATCH_OPTIONS);
+    this.isExcludedByAnyRoot = excludeMatcher(this.exclude);
   }
 
   match(uris: URI[]): URI[] {

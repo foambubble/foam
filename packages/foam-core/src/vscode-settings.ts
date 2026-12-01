@@ -111,11 +111,6 @@ class StaticFoamConfig implements IFoamConfig {
  * `foam.files.exclude` is an array setting, so a user value replaces the
  * default instead of extending it — anything left to that default disappears
  * the moment someone adds a single pattern of their own.
- *
- * The VCS entries are spelled `/**` rather than VS Code's bare `**\/.git`
- * because these patterns are also matched with picomatch (see `GlobMatcher`),
- * where a bare directory name matches the directory itself and nothing under
- * it. VS Code's own search engine prunes the folder either way.
  */
 export const ALWAYS_EXCLUDED = [
   '**/.foam/**',

@@ -360,6 +360,23 @@ describe('loadWorkspaceFromDirectory', () => {
     );
   });
 
+  it('excludes everything under a folder that files.exclude names', async () => {
+    await withTmpWorkspace(
+      {
+        '.vscode/settings.json': JSON.stringify({
+          'files.exclude': { '**/archive': true },
+        }),
+        'note.md': '# Note',
+        'archive/old.md': '# Old',
+      },
+      async ({ workspace }) => {
+        const uris = workspace.list().map(r => r.uri.toFsPath());
+        expect(uris.some(u => u.endsWith('note.md'))).toBe(true);
+        expect(uris.every(u => !u.endsWith('old.md'))).toBe(true);
+      }
+    );
+  });
+
   it('respects explicitly excluded paths', async () => {
     const tempDir = mkdtempSync(path.join(tmpdir(), 'foam-filesystem-test-'));
     try {

@@ -77,6 +77,43 @@ describe('GlobMatcher', () => {
     expect(matcher.isMatch(root.joinPath('docs/Archive/x.md'))).toBeFalsy();
   });
 
+  /**
+   * VS Code's own `files.exclude` names folders bare (`**\/node_modules`), and
+   * its search skips everything inside a folder an exclude matches.
+   */
+  it('excludes everything under a folder an exclude glob names', () => {
+    const matcher = new GlobMatcher([
+      { uri: root, include: ['**/*'], exclude: ['**/archive'] },
+    ]);
+
+    expect(matcher.isMatch(root.joinPath('archive/a.md'))).toBeFalsy();
+    expect(
+      matcher.isMatch(root.joinPath('notes/Archive/old/b.md'))
+    ).toBeFalsy();
+    expect(matcher.isMatch(root.joinPath('archived/a.md'))).toBeTruthy();
+    expect(matcher.isMatch(root.joinPath('notes/archive.md'))).toBeTruthy();
+  });
+
+  it('excludes only the files a file glob names', () => {
+    const matcher = new GlobMatcher([
+      { uri: root, include: ['**/*'], exclude: ['**/*.tmp'] },
+    ]);
+
+    expect(matcher.isMatch(root.joinPath('notes/a.tmp'))).toBeFalsy();
+    expect(matcher.isMatch(root.joinPath('notes/a.md'))).toBeTruthy();
+    expect(matcher.isMatch(root.joinPath('notes/a.tmpl'))).toBeTruthy();
+    expect(matcher.isMatch(root.joinPath('tmp/a.md'))).toBeTruthy();
+  });
+
+  /** A file glob matches a folder of that name too, and VS Code skips it. */
+  it('excludes everything under a folder whose name matches a file glob', () => {
+    const matcher = new GlobMatcher([
+      { uri: root, include: ['**/*'], exclude: ['**/*.tmp'] },
+    ]);
+
+    expect(matcher.isMatch(root.joinPath('notes/x.tmp/a.md'))).toBeFalsy();
+  });
+
   it('supports brace alternates in globs', () => {
     const matcher = new GlobMatcher([
       { uri: root, include: ['**/*.{md,markdown}'], exclude: [] },
@@ -181,6 +218,18 @@ describe('PlaceholderMatcher', () => {
     // A leading slash in a wikilink means the workspace root
     expect(matcher.isMatch(URI.placeholder('/journal/2024-01-01'))).toBeFalsy();
     expect(matcher.isMatch(URI.placeholder('notes/missing'))).toBeTruthy();
+  });
+
+  it('hides a placeholder under a folder an exclude glob names', () => {
+    const matcher = new PlaceholderMatcher([
+      { uri: root, exclude: ['journal'] },
+    ]);
+
+    expect(
+      matcher.isMatch(URI.placeholder('/workspace/journal/2024-01-01.md'))
+    ).toBeFalsy();
+    expect(matcher.isMatch(URI.placeholder('journal/2024-01-01'))).toBeFalsy();
+    expect(matcher.isMatch(URI.placeholder('journal-notes'))).toBeTruthy();
   });
 
   it("applies every root's excludes to a wikilink placeholder", () => {

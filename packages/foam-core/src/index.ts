@@ -188,6 +188,7 @@ export type {
 export { Config, DefaultFoamConfig, cascadeFoamConfig } from './config';
 export {
   ALWAYS_EXCLUDED,
+  filesExcludeGlobs,
   foamConfigFromVsCodeSettings,
 } from './vscode-settings';
 

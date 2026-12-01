@@ -110,6 +110,51 @@ describe('reading Foam settings from .vscode/settings.json', () => {
     expect(matcher.isMatch(root.joinPath('notes', 'note.md'))).toBe(true);
   });
 
+  it('excludes the files.exclude keys set to true, not those set to false', () => {
+    // `false` switches a pattern off, typically one of VS Code's own defaults
+    const config = foamConfigFromVsCodeSettings({
+      'files.exclude': { '**/drafts/**': true, '**/archive/**': false },
+    });
+
+    expect(config.getFilesExclude()).toContain('**/drafts/**');
+    expect(config.getFilesExclude()).not.toContain('**/archive/**');
+  });
+
+  it('does not let a files.exclude exception exclude the rest of the workspace', () => {
+    // Since VS Code 1.145 a `!` key re-includes part of an excluded folder.
+    // Passed on as a glob, `!archive/2024` matches every path but that one.
+    const root = URI.file('/workspace');
+    const config = foamConfigFromVsCodeSettings({
+      'files.exclude': { '**/archive/**': true, '!archive/2024': true },
+    });
+    const matcher = new GlobMatcher([
+      {
+        uri: root,
+        include: config.getFilesInclude(),
+        exclude: config.getFilesExclude(),
+      },
+    ]);
+
+    expect(matcher.isMatch(root.joinPath('notes', 'idea.md'))).toBe(true);
+    expect(matcher.isMatch(root.joinPath('archive', '2023', 'old.md'))).toBe(
+      false
+    );
+    // Foam does not apply exceptions: what one re-includes stays excluded
+    expect(matcher.isMatch(root.joinPath('archive', '2024', 'kept.md'))).toBe(
+      false
+    );
+  });
+
+  it('does not exclude files that files.exclude hides only next to a sibling', () => {
+    // A glob can't check for the sibling, and excluding every match would drop
+    // all notes here, not just the ones VS Code hides
+    const config = foamConfigFromVsCodeSettings({
+      'files.exclude': { '**/*.md': { when: '$(basename).ipynb' } },
+    });
+
+    expect(config.getFilesExclude()).not.toContain('**/*.md');
+  });
+
   it('ignores values of the wrong type', () => {
     const config = foamConfigFromVsCodeSettings({
       'foam.openDailyNote.directory': 42,

@@ -93,6 +93,23 @@ describe('reading Foam settings from .vscode/settings.json', () => {
     expect(matcher.isMatch(root.joinPath('vendor', 'acme.md'))).toBe(true);
   });
 
+  it('excludes everything under a folder that files.exclude names', () => {
+    const root = URI.file('/workspace');
+    const config = foamConfigFromVsCodeSettings({
+      'files.exclude': { '**/archive': true },
+    });
+    const matcher = new GlobMatcher([
+      {
+        uri: root,
+        include: config.getFilesInclude(),
+        exclude: config.getFilesExclude(),
+      },
+    ]);
+
+    expect(matcher.isMatch(root.joinPath('archive', 'note.md'))).toBe(false);
+    expect(matcher.isMatch(root.joinPath('notes', 'note.md'))).toBe(true);
+  });
+
   it('ignores values of the wrong type', () => {
     const config = foamConfigFromVsCodeSettings({
       'foam.openDailyNote.directory': 42,

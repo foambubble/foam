@@ -59,7 +59,7 @@ export const markdownItWikilinkNavigation = (
   options: WikilinkNavigationOptions
 ) => {
   const { linkResolver, directoryMode = 'resolve' } = options;
-  return md.use(markdownItRegex, {
+  md.use(markdownItRegex, {
     name: 'connect-wikilinks',
     regex: /(?=[^!])\[\[([^[\]]+?)\]\]/,
     replace: (wikilink: string) => {
@@ -145,6 +145,22 @@ export const markdownItWikilinkNavigation = (
       }
     },
   });
+  // VS Code builds the outline and heading slugs from each heading's text
+  // tokens, and skips the custom tokens markdown-it-regex creates. Give each
+  // wikilink token a text child holding the link source, so headings keep it
+  // (#1810). Rendering still goes through `replace` above.
+  md.core.ruler.push('connect-wikilinks-text', state => {
+    for (const block of state.tokens) {
+      for (const token of block.children ?? []) {
+        if (token.type === 'connect-wikilinks') {
+          const text = new state.Token('text', '', 0);
+          text.content = `[[${token.content}]]`;
+          token.children = [text];
+        }
+      }
+    }
+  });
+  return md;
 };
 
 const getPlaceholderLink = (content: string) =>

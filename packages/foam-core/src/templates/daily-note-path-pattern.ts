@@ -44,10 +44,13 @@ const TOKEN_REGEX: Record<DateToken, string> = {
 /**
  * Variables a daily note filepath can be built from, and the date format each
  * one stands for. `FOAM_TITLE` counts as a date part because both daily-note
- * flows set it to the formatted date before resolving.
+ * flows set it to the formatted date before resolving, and so do
+ * `FOAM_TITLE_SAFE` and `FOAM_SLUG`, which leave that date as it is.
  */
 const VARIABLE_FORMAT = new Map<string, string>([
   ['FOAM_TITLE', 'YYYY-MM-DD'],
+  ['FOAM_TITLE_SAFE', 'YYYY-MM-DD'],
+  ['FOAM_SLUG', 'YYYY-MM-DD'],
   ['FOAM_DATE_YEAR', 'YYYY'],
   ['FOAM_DATE_YEAR_SHORT', 'YY'],
   ['FOAM_DATE_MONTH', 'MM'],

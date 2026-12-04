@@ -19,6 +19,10 @@
 
 **Foam** is a personal knowledge management and sharing system built on [Visual Studio Code](https://code.visualstudio.com/) and [GitHub](https://github.com/).
 
+> [!TIP]
+> 📱 **Foam mobile is coming**: your Foam notes on iOS and Android.
+> [Join the waitlist](https://docs.google.com/forms/d/1osMGzcL2b_XRO_hF0I9re_nTv8MMos9RCCzL_HvDL8g/viewform) or [follow progress](https://github.com/foambubble/foam/issues/63).
+
 You can use **Foam** for organising your research, keeping re-discoverable notes, writing long-form content and, optionally, publishing it to the web.
 
 **Foam** is free, open source, and extremely extensible to suit your personal workflow. You own the information you create with Foam, and you're free to share it, and collaborate on it with anyone you want.

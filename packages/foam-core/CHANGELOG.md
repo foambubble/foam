@@ -1,5 +1,33 @@
 # Change Log
 
+## 0.53.0
+
+### Minor Changes
+
+- Link and tag suggestions and the Notes filter ignore accents: typing `deja` finds `Déjà vu`.
+
+  In `@foam/core`, `foldForMatching` and `withFoldedForm` are added.
+
+- In `@foam/core`, `bootstrap` takes a `BootstrapOptions` object, in which only `roots` and `dataStore` are required, and `FoamWorkspace.fromProviders` takes a matcher that also filters the initial load. The README documents using the package as a library.
+- Only `files.exclude` patterns set to `true` exclude notes, and a `!` exception no longer leaves the workspace with no notes. What an exception re-includes stays excluded.
+
+  In `@foam/core`, `filesExcludeGlobs` is added.
+
+- The graph can show folders as nodes, each linked to its subfolders and to the files directly inside it. Check **Show folders** in the graph panel, or enable `show.folder` in a view's config (#452).
+
+  In `@foam/core`, `buildGraphData` takes a `folderRoots` option.
+
+- Text inside math, such as `$\mathbb C[[t]]$`, is no longer read as a wikilink or tag (#1317). In VS Code this follows `markdown.math.enabled`.
+
+  In `@foam/core`, `createMarkdownParser` takes a `math` option.
+
+### Patch Changes
+
+- A file deleted right after it was created or changed no longer leaves its note behind in the workspace.
+- An exclude pattern that names a folder, such as `**/archive`, excludes every file inside it: VS Code no longer adds notes created or changed there, and the CLI now leaves them out too.
+- Updating link reference definitions no longer fails, or drops the new definition, when a note has a stale definition to remove as well as a new one to add.
+- A note's link to itself, such as `[[#my-section]]`, appears once in the Connections view instead of twice (#1801).
+
 ## 0.52.0
 
 ### Minor Changes

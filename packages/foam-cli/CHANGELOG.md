@@ -1,5 +1,21 @@
 # Change Log
 
+## 0.48.2
+
+### Patch Changes
+
+- Commands exit as soon as they finish, instead of waiting up to 5 seconds for the update check.
+- A file deleted right after it was created or changed no longer leaves its note behind in the workspace.
+- An exclude pattern that names a folder, such as `**/archive`, excludes every file inside it: VS Code no longer adds notes created or changed there, and the CLI now leaves them out too.
+- Only `files.exclude` patterns set to `true` exclude notes, and a `!` exception no longer leaves the workspace with no notes. What an exception re-includes stays excluded.
+
+  In `@foam/core`, `filesExcludeGlobs` is added.
+
+- Updating link reference definitions no longer fails, or drops the new definition, when a note has a stale definition to remove as well as a new one to add.
+- Text inside math, such as `$\mathbb C[[t]]$`, is no longer read as a wikilink or tag (#1317). In VS Code this follows `markdown.math.enabled`.
+
+  In `@foam/core`, `createMarkdownParser` takes a `math` option.
+
 ## 0.48.1
 
 ### Patch Changes

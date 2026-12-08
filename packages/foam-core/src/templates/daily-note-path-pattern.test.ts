@@ -22,6 +22,14 @@ describe('inverting a daily note template filepath', () => {
     expect(match('/journal/2026-09-18.md')).toEqual(new Date(2026, 8, 18));
   });
 
+  it.each(['$FOAM_TITLE_SAFE', '$FOAM_SLUG'])(
+    'treats %s as the formatted date too',
+    variable => {
+      const match = matcherForTemplate(`/journal/${variable}.md`);
+      expect(match('/journal/2026-09-18.md')).toEqual(new Date(2026, 8, 18));
+    }
+  );
+
   it('handles a path nested by year and month', () => {
     const match = matcherForTemplate(
       '/journal/${FOAM_DATE_YEAR}/${FOAM_DATE_MONTH}/${FOAM_DATE_DATE}.md'

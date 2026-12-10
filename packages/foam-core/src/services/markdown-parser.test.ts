@@ -680,15 +680,21 @@ content`);
       ]);
     });
 
-    it('reads no tag from a frontmatter value that is a number, and keeps the tags in the text', () => {
-      const noteA = createNoteFromMarkdown(`---
+    it('reads no tag from a frontmatter value that is a number, without an error', () => {
+      const warn = vi.spyOn(Logger, 'warn');
+      try {
+        const noteA = createNoteFromMarkdown(`---
 tags: 2024
 ---
 A year in #review`);
-      expect(noteA.tags.map(t => t.label)).toEqual(['review']);
+        expect(noteA.tags.map(t => t.label)).toEqual(['review']);
+        expect(warn).not.toHaveBeenCalled();
+      } finally {
+        warn.mockRestore();
+      }
     });
 
-    it('keeps the text tags of a frontmatter list that also holds a number', () => {
+    it('still reads the text tags of a frontmatter list that also holds a number', () => {
       const noteA = createNoteFromMarkdown(`---
 tags: [2024, review]
 ---

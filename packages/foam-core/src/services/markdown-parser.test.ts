@@ -669,6 +669,39 @@ content`);
       expect(foo.range).toEqual(Range.create(1, 15, 1, 18));
     });
 
+    it('finds each tag of a frontmatter value separated by commas alone', () => {
+      const noteA = createNoteFromMarkdown(`---
+tags: hello,world
+---
+content`);
+      expect(noteA.tags).toEqual([
+        { label: 'hello', range: Range.create(1, 6, 1, 11) },
+        { label: 'world', range: Range.create(1, 12, 1, 17) },
+      ]);
+    });
+
+    it('reads no tag from a frontmatter value that is a number, without an error', () => {
+      const warn = vi.spyOn(Logger, 'warn');
+      try {
+        const noteA = createNoteFromMarkdown(`---
+tags: 2024
+---
+A year in #review`);
+        expect(noteA.tags.map(t => t.label)).toEqual(['review']);
+        expect(warn).not.toHaveBeenCalled();
+      } finally {
+        warn.mockRestore();
+      }
+    });
+
+    it('still reads the text tags of a frontmatter list that also holds a number', () => {
+      const noteA = createNoteFromMarkdown(`---
+tags: [2024, review]
+---
+content`);
+      expect(noteA.tags.map(t => t.label)).toEqual(['review']);
+    });
+
     it('will skip tags in codeblocks', () => {
       const noteA = createNoteFromMarkdown(`
 this is some #text that includes #tags we #care-about.

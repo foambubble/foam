@@ -15,9 +15,15 @@ export const extractHashtags = (
     : [];
 };
 
-export const extractTagsFromProp = (prop: string | string[]): string[] => {
-  const text = Array.isArray(prop) ? prop.join(' ') : prop;
-  return isSome(text)
-    ? Array.from(text.matchAll(WORD_REGEX)).map(m => m[1])
-    : [];
+/**
+ * The tags a note's `tags` property names: those of a text, separated by
+ * commas, by whitespace or by both, or those of each text in a list. A value
+ * that is not text, such as a number, names none.
+ */
+export const extractTagsFromProp = (prop: unknown): string[] => {
+  const text = (Array.isArray(prop) ? prop : [prop])
+    .filter((item): item is string => typeof item === 'string')
+    .join(' ')
+    .replace(/,/g, ' ');
+  return Array.from(text.matchAll(WORD_REGEX)).map(m => m[1]);
 };

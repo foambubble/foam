@@ -184,6 +184,7 @@ export type {
   IFoamConfig,
   IFoamConfigSource,
   LegacyDailyNoteSettings,
+  WikilinkDefinitionSetting,
 } from './config';
 export { Config, DefaultFoamConfig, cascadeFoamConfig } from './config';
 export {
@@ -323,13 +324,9 @@ export {
   staleDefinitionsRule,
   WorkspaceLintResult,
 } from './lint/lint';
-export type { LintRule, LintIssue, LintRelatedInfo, WikilinkDefinitionSetting } from './lint/lint';
+export type { LintRule, LintIssue, LintRelatedInfo } from './lint/lint';
 export { generateHeading } from './lint/generate-headings';
-export {
-  generateLinkReferences,
-  LINK_REFERENCE_DEFINITION_HEADER,
-  LINK_REFERENCE_DEFINITION_FOOTER,
-} from './lint/generate-link-references';
+export { generateLinkReferences } from './lint/generate-link-references';
 
 // Common
 export type { IDisposable } from './common/lifecycle';

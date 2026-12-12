@@ -4,6 +4,7 @@ import {
   filesExcludeGlobs,
   IFoamConfig,
   LegacyDailyNoteSettings,
+  WikilinkDefinitionSetting,
 } from '@foam/core';
 import { expandAlternateGroups } from './utils/glob-expand';
 
@@ -125,16 +126,13 @@ export class VsCodeFoamConfig implements IFoamConfig {
     return workspace.getConfiguration('foam').get('links.hover.enable', true);
   }
 
-  getEditLinkReferenceDefinitions():
-    | 'withExtensions'
-    | 'withoutExtensions'
-    | 'off' {
+  getEditLinkReferenceDefinitions(): WikilinkDefinitionSetting {
     return workspace
       .getConfiguration('foam')
-      .get('edit.linkReferenceDefinitions', 'off') as
-      | 'withExtensions'
-      | 'withoutExtensions'
-      | 'off';
+      .get(
+        'edit.linkReferenceDefinitions',
+        'off'
+      ) as WikilinkDefinitionSetting;
   }
 
   getCompletionLabel(): 'path' | 'title' | 'identifier' {

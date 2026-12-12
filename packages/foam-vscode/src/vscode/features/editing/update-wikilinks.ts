@@ -1,21 +1,16 @@
 import {
   commands,
   ExtensionContext,
-  Range,
   TextDocument,
   TextEdit,
   window,
   workspace,
-  Position,
 } from 'vscode';
 import { getDocumentEOL, isMdDocument } from '../../services/editor';
 import { Foam } from '@foam/core';
 import { FoamWorkspace } from '@foam/core';
-import {
-  LINK_REFERENCE_DEFINITION_FOOTER,
-  LINK_REFERENCE_DEFINITION_HEADER,
-  generateLinkReferences,
-} from '@foam/core';
+import { generateLinkReferences } from '@foam/core';
+import type { WikilinkDefinitionSetting } from '@foam/core';
 import { fromVsCodeUri, toVsCodeRange } from '../../utils/vsc-utils';
 import { ResourceParser } from '@foam/core';
 import { IMatcher } from '@foam/core';
@@ -62,13 +57,10 @@ export default async function activate(
   );
 }
 
-export function getWikilinkDefinitionSetting():
-  | 'withExtensions'
-  | 'withoutExtensions'
-  | 'off' {
+export function getWikilinkDefinitionSetting(): WikilinkDefinitionSetting {
   return workspace
     .getConfiguration('foam.edit')
-    .get('linkReferenceDefinitions', 'withoutExtensions');
+    .get('linkReferenceDefinitions', 'off');
 }
 
 /**
@@ -84,50 +76,23 @@ async function getWikilinkDefinitionEdits(
     return [];
   }
 
+  // `off` means Foam doesn't manage definitions, so saving writes nothing
   const setting = getWikilinkDefinitionSetting();
-  const eol = getDocumentEOL(doc);
-  const text = doc.getText();
-
   if (setting === 'off') {
-    const { range } = detectDocumentWikilinkDefinitions(text, eol);
-    return range ? [TextEdit.delete(toVsCodeRange(range))] : [];
+    return [];
   }
 
+  const eol = getDocumentEOL(doc);
+  const text = doc.getText();
   const resource = fParser.parse(fromVsCodeUri(doc.uri), text);
   const updates = generateLinkReferences(
     resource,
     text,
     eol,
     fWorkspace,
-    setting === 'withExtensions'
+    setting
   );
   return updates.map(update =>
     TextEdit.replace(toVsCodeRange(update.range), update.newText)
   );
-}
-
-/**
- * Detects the range of the wikilink definitions in the document.
- */
-function detectDocumentWikilinkDefinitions(text: string, eol: string) {
-  const lines = text.split(eol);
-
-  const headerLine = lines.findIndex(
-    line => line === LINK_REFERENCE_DEFINITION_HEADER
-  );
-  const footerLine = lines.findIndex(
-    line => line === LINK_REFERENCE_DEFINITION_FOOTER
-  );
-
-  if (headerLine < 0 || footerLine < 0 || headerLine >= footerLine) {
-    return { range: null, definitions: null };
-  }
-
-  const range = new Range(
-    new Position(headerLine, 0),
-    new Position(footerLine, lines[footerLine].length)
-  );
-  const definitions = lines.slice(headerLine, footerLine).join(eol);
-
-  return { range, definitions };
 }

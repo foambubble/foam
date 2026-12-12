@@ -225,21 +225,34 @@ export function createMarkdownReferences(
         return null;
       }
 
-      if (ResourceLink.isResolvedReference(link)) {
+      if (ResourceLink.isResolvedReference(link) && link.type !== 'wikilink') {
+        // the definition a Markdown reference link reads is the author's
         return link.definition;
       }
 
-      const targetUri = workspace.resolveLink(resource, link);
+      // A wikilink's definition is Foam's to maintain, so the link is resolved
+      // by what it points at and not by the URL its definition carries today:
+      // read that way, a definition disagreeing with the setting would confirm
+      // itself and never be corrected (#1819).
+      const targetUri = workspace.resolveLink(
+        resource,
+        link.type === 'wikilink' ? { ...link, definition: undefined } : link
+      );
       const target = workspace.find(targetUri);
+      // With no target there is no URL to hold the definition to, so an
+      // existing one stays as the author left it
+      const existingDefinition = ResourceLink.isResolvedReference(link)
+        ? link.definition
+        : null;
       if (isNone(target)) {
         Logger.warn(
           `Link ${targetUri.toString()} in ${resource.uri.toString()} is not valid.`
         );
-        return null;
+        return existingDefinition;
       }
       if (target.type === 'placeholder') {
         // no need to create definitions for placeholders
-        return null;
+        return existingDefinition;
       }
 
       // Special handling for same-file section links (e.g., [[#section]])

@@ -56,13 +56,16 @@ Create a new note.
 foam note create [options]
 ```
 
-| Option                 | Description                                  |
-| ---------------------- | -------------------------------------------- |
-| `--title <title>`      | Note title (default: `untitled`)             |
-| `--dir <dir>`          | Directory relative to workspace root         |
-| `--property <key=val>` | Add a frontmatter property (can be repeated) |
+| Option                 | Description                                    |
+| ---------------------- | ---------------------------------------------- |
+| `--title <title>`      | Note title (default: `untitled`)               |
+| `--dir <dir>`          | Directory relative to workspace root           |
+| `--property <key=val>` | Add a frontmatter property (can be repeated)   |
+| `--trust`              | Run a JavaScript note template (`new-note.js`) |
 
 If a `new-note` template exists in `.foam/templates/`, it is used to generate the note content and file path. See [[templates]] for details.
+
+A JavaScript template runs code on your computer, so when your workspace has `.foam/templates/new-note.js`, `foam note create` stops with an error unless you add `--trust`. Only add it if you wrote the template yourself, or trust whoever did.
 
 Example:
 

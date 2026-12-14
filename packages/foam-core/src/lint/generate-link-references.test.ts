@@ -691,6 +691,38 @@ I also want a [[doc1]].
     });
   });
 
+  // A definition only records where Foam last pointed the wikilink, so when
+  // the identifier is ambiguous the wikilink's own resolution wins
+  it('rewrites the definition of an ambiguous wikilink to the note the wikilink resolves to by itself', () => {
+    const workspace = createTestWorkspace([URI.file('/')]);
+    workspace.set(createTestNote({ uri: '/a/foo.md', title: 'Foo in a' }));
+    workspace.set(createTestNote({ uri: '/b/foo.md', title: 'Foo in b' }));
+    const input = textForNote(`
+[[foo]]
+
+[foo]: b/foo.md "Foo in b"
+`);
+    const note = parser.parse(URI.file('/note.md'), input);
+    const resolved = workspace.resolveLink(note, {
+      ...note.links[0],
+      definition: undefined,
+    });
+
+    const updated = TextEdit.apply(
+      input,
+      generateLinkReferences(note, input, EOL, workspace, 'withExtensions')
+    );
+
+    expect(updated).toBe(
+      textForNote(`
+[[foo]]
+
+[foo]: a/foo.md "Foo in b"
+`)
+    );
+    expect(resolved.path).toBe('/a/foo.md');
+  });
+
   it('returns no edits at all when the setting is off', () => {
     const withLegacyBlock = `
 # Note

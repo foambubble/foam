@@ -598,6 +598,34 @@ I also want a [[doc1]].
 `,
     },
     {
+      case: 'should leave an external definition alone under withExtensions when a wikilink shares its label',
+      setting: 'withExtensions',
+      input: `
+[[doc1]]
+
+[doc1]: https://example.com/doc1 "First"
+`,
+      expected: `
+[[doc1]]
+
+[doc1]: https://example.com/doc1 "First"
+`,
+    },
+    {
+      case: 'should leave a reference-link definition alone under withExtensions when a wikilink shares its label',
+      setting: 'withExtensions',
+      input: `
+[[doc1]] and [text][doc1]
+
+[doc1]: doc2.md "Second"
+`,
+      expected: `
+[[doc1]] and [text][doc1]
+
+[doc1]: doc2.md "Second"
+`,
+    },
+    {
       case: 'should remove the definitions it owns under none, adding nothing in their place',
       setting: 'none',
       input: `

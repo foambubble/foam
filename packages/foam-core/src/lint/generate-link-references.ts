@@ -33,6 +33,18 @@ export const generateLinkReferences = (
         existingDef => existingDef.label === newDef.label
       )
   );
+  // External definitions, and those a Markdown reference link reads, are the
+  // author's: Foam neither corrects nor removes them. Wikilinks are excluded
+  // from the second check: theirs are the definitions Foam owns, and the ones
+  // `none` removes.
+  const isAuthorDefinition = (def: NoteLinkDefinition) =>
+    def.url.includes('://') ||
+    note.links.some(
+      link =>
+        link.type !== 'wikilink' &&
+        ResourceLink.isResolvedReference(link) &&
+        link.definition.label === def.label
+    );
   // A definition Foam owns is held to the setting even when it is already in
   // the file, otherwise a workspace can never converge on one spelling
   // (#1819). Only the URL is compared, so a hand-edited title survives.
@@ -41,34 +53,18 @@ export const generateLinkReferences = (
       const updatedDef = updatedWikilinkDefinitions.find(
         newDef => newDef.label === existingDef.label
       );
-      return updatedDef && updatedDef.url !== existingDef.url
+      return updatedDef &&
+        updatedDef.url !== existingDef.url &&
+        !isAuthorDefinition(existingDef)
         ? [{ ...existingDef, url: updatedDef.url }]
         : [];
     }
   );
   const toRemovedWikilinkDefinitions = existingWikilinkDefinitions.filter(
-    existingDef => {
-      if (updatedWikilinkDefinitions.some(newDef => newDef.label === existingDef.label)) {
-        return false;
-      }
-      if (existingDef.url.includes('://')) {
-        return false;
-      }
-      // A definition a Markdown reference link reads is the author's to keep.
-      // Wikilinks are excluded: theirs are the definitions Foam owns, and the
-      // ones `none` removes.
-      if (
-        note.links.some(
-          link =>
-            link.type !== 'wikilink' &&
-            ResourceLink.isResolvedReference(link) &&
-            link.definition.label === existingDef.label
-        )
-      ) {
-        return false;
-      }
-      return true;
-    }
+    existingDef =>
+      !updatedWikilinkDefinitions.some(
+        newDef => newDef.label === existingDef.label
+      ) && !isAuthorDefinition(existingDef)
   );
 
   // Correcting replaces the definition where it stands, so the lines around

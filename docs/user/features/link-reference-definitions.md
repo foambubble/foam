@@ -42,7 +42,7 @@ Configure in your settings:
 - `"off"` - Foam doesn't manage definitions (default)
 - `"withoutExtensions"` - References without extension
 - `"withExtensions"` - References with extension
-- `"none"` - Remove the definitions Foam added
+- `"none"` - Remove the definitions for your wikilinks
 
 If you are using your notes only within Foam, you can keep definitions `off` (also to reduce clutter), otherwise pick your setting based on what is required by your use case.
 

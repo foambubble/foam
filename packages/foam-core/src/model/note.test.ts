@@ -1,6 +1,7 @@
 import { createNoteFromMarkdown } from '../../test/test-utils';
 import { Position } from './position';
 import { URI } from './uri';
+import { getLinkDefinitions } from '../services/markdown-parser';
 import { Resource, Block, NoteLinkDefinition, Section } from './note';
 
 describe('Resource', () => {
@@ -289,5 +290,33 @@ describe('NoteLinkDefinition.format', () => {
     expect(NoteLinkDefinition.format({ label: 'x', url: ' note.md' })).toBe(
       '[x]: < note.md>'
     );
+  });
+
+  it('writes a title without quotes or backslashes as it is', () => {
+    expect(
+      NoteLinkDefinition.format({ label: 'x', url: 'x.md', title: 'Plain' })
+    ).toBe('[x]: x.md "Plain"');
+  });
+
+  it('writes a title the parser reads back as the same text', () => {
+    [
+      'He said "hi"',
+      '"quoted"',
+      'back\\slash',
+      'ends in a backslash \\',
+      'backslash then quote \\"',
+      'escaped star \\*',
+    ].forEach(title => {
+      const text = NoteLinkDefinition.format({
+        label: 'x',
+        url: 'x.md',
+        title,
+      });
+
+      expect(
+        getLinkDefinitions(text).map(def => def.title),
+        text
+      ).toEqual([title]);
+    });
   });
 });

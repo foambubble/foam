@@ -521,6 +521,20 @@ Some content here.
 `,
     },
     {
+      case: 'should escape double quotes in the title a corrected definition keeps',
+      setting: 'withExtensions',
+      input: `
+[[doc1]]
+
+[doc1]: doc1 'He said "hi"'
+`,
+      expected: `
+[[doc1]]
+
+[doc1]: doc1.md "He said &quot;hi&quot;"
+`,
+    },
+    {
       case: 'should keep the angle brackets and the heading fragment of a corrected definition',
       setting: 'withExtensions',
       input: `
@@ -698,9 +712,9 @@ I also want a [[doc1]].
       ...testCases.map(t => ({ ...t, setting: 'withoutExtensions' as const })),
       ...settingTestCases,
     ].forEach(testCase => {
-      const sorted = [
-        ...generateFor(testCase.input, testCase.setting),
-      ].sort((a, b) => Position.compareTo(a.range.start, b.range.start));
+      const sorted = [...generateFor(testCase.input, testCase.setting)].sort(
+        (a, b) => Position.compareTo(a.range.start, b.range.start)
+      );
       const overlapping = sorted
         .slice(1)
         .filter((edit, i) =>

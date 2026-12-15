@@ -271,6 +271,16 @@ describe('variable-resolver, variable resolution', () => {
     expect(await resolver.resolveAll(variables)).toEqual(expected);
   });
 
+  it('should resolve FOAM_DATE_SECONDS_UNIX to whole seconds', async () => {
+    // VS Code's CURRENT_SECONDS_UNIX drops the milliseconds.
+    const withMs = new Date(2021, 9, 15, 1, 2, 3, 456);
+    const resolver = new Resolver(new Map(), withMs);
+
+    expect(await resolver.resolveFromName('FOAM_DATE_SECONDS_UNIX')).toEqual(
+      String(new Date(2021, 9, 15, 1, 2, 3).getTime() / 1000)
+    );
+  });
+
   describe('FOAM_DATE_WEEK', () => {
     it('should start counting weeks from 1', async () => {
       const resolver = new Resolver(

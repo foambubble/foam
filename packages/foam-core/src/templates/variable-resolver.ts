@@ -272,7 +272,7 @@ export class Resolver implements VariableResolver {
           break;
         case 'FOAM_DATE_SECONDS_UNIX':
           value = Promise.resolve(
-            (this.foamDate.getTime() / 1000).toString().padStart(2, '0')
+            String(Math.floor(this.foamDate.getTime() / 1000))
           );
           break;
         default:

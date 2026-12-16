@@ -10,6 +10,10 @@ const DATEFORMAT_NAMED_MASKS: Record<string, string> = {
   fullDate: 'dddd, MMMM D, YYYY',
 };
 
+// Quoted text first, so the letters inside it are not read as tokens
+const DATEFORMAT_TOKENS =
+  /"[^"]*"|'[^']*'|yyyy|yy|mmmm|mmm|mm|m|dddd|ddd|dd|d|MM|M|TT|tt|WW|W/g;
+
 /**
  * Converts a dateformat-library format string (or named mask) to a dayjs
  * format string. Handles the most common date-only tokens used in Foam configs.
@@ -21,14 +25,22 @@ const DATEFORMAT_NAMED_MASKS: Record<string, string> = {
  *   mmmm → MMMM, mmm → MMM, mm → MM, m → M
  *   dddd → dddd, ddd → ddd (day names — same in both)
  *   dd → DD, d → D  (day-of-month; dateformat's 'd' ≠ dayjs 'd' which is dow)
+ *   MM → mm, M → m  (minutes; dateformat's 'M' is dayjs's month token)
+ *   TT → A, tt → a  (AM/PM, am/pm)
+ *   HH, H, hh, h, ss, s  (hours and seconds — same in both)
  *   WW → WW, W → W  (ISO week number — same token in both; requires the
  *                     isoWeek + advancedFormat dayjs plugins to be loaded)
+ *   'text', "text" → [text]  (quoted text, kept as it is)
  */
 export function convertDateformatToDayjs(format: string): string {
   if (DATEFORMAT_NAMED_MASKS[format]) {
     return DATEFORMAT_NAMED_MASKS[format];
   }
-  return format.replace(/yyyy|yy|mmmm|mmm|mm|m|dddd|ddd|dd|d|WW|W/g, token => {
+  return format.replace(DATEFORMAT_TOKENS, token => {
+    if (token.startsWith('"') || token.startsWith("'")) {
+      const text = token.slice(1, -1);
+      return text === '' ? '' : `[${text}]`;
+    }
     switch (token) {
       case 'yyyy':
         return 'YYYY';
@@ -50,6 +62,14 @@ export function convertDateformatToDayjs(format: string): string {
         return 'DD';
       case 'd':
         return 'D';
+      case 'MM':
+        return 'mm';
+      case 'M':
+        return 'm';
+      case 'TT':
+        return 'A';
+      case 'tt':
+        return 'a';
       case 'WW':
         return 'WW'; // ISO week number, zero-padded
       case 'W':

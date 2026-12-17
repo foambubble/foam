@@ -1,5 +1,19 @@
 # Change Log
 
+## 0.49.0
+
+### Minor Changes
+
+- `foam.edit.linkReferenceDefinitions` has a new `none` value, which removes the definitions for your wikilinks. With `off`, saving a note no longer removes the old `[//begin]`/`[//end]` block: use `none` for that.
+
+### Patch Changes
+
+- f72f451: The template offered in place of the deprecated daily-note settings now keeps quoted text from `filenameFormat` and `titleFormat`, and reads `MM` as minutes and `TT`/`tt` as AM/PM, as those settings did. Before, `'Journal' yyyy-mm-dd` gave `'Journaml' 2026-01-04` and `HH:MM` showed the month in place of the minutes.
+- Frontmatter tags separated by commas alone, as in `tags: hello,world`, are all read, not only the first.
+- Link reference definitions already in a note are rewritten to match `foam.edit.linkReferenceDefinitions` when you save the note or run `foam lint --fix`, keeping their title (#1819).
+- `$FOAM_PREVIOUS_DAILY_NOTE` finds the previous daily note when your daily note path uses `$FOAM_TITLE_SAFE` or `$FOAM_SLUG`.
+- f541aea: `FOAM_DATE_SECONDS_UNIX` resolves to whole seconds, as VS Code's `CURRENT_SECONDS_UNIX` does, instead of a value with milliseconds such as `1634239923.456`.
+
 ## 0.48.2
 
 ### Patch Changes

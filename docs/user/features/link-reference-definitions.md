@@ -39,11 +39,16 @@ Configure in your settings:
 
 **Options:**
 
-- `"off"` - Disabled (default)
+- `"off"` - Foam doesn't manage definitions (default)
 - `"withoutExtensions"` - References without extension
 - `"withExtensions"` - References with extension
+- `"none"` - Remove the definitions for your wikilinks
 
 If you are using your notes only within Foam, you can keep definitions `off` (also to reduce clutter), otherwise pick your setting based on what is required by your use case.
+
+Your setting applies to definitions that are already in your notes, not only to new ones: a `[Statistics]: statistics 'Statistics'` under `withExtensions` is rewritten to `statistics.md`, and under `none` it is removed. The title is left as you wrote it. To bring a whole workspace in line in one go, run `foam lint --fix` (see [[workspace-lint]]) or save each note.
+
+Definitions you wrote yourself are left alone: external links, definitions used by a Markdown reference link (`[text][label]`) and footnotes.
 
 ## How It Works
 

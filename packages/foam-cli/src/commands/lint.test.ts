@@ -33,6 +33,11 @@ describe('buildRules', () => {
     const rules = buildRules(['stale-definitions'], 'withoutExtensions');
     expect(rules.map(r => r.id)).toEqual(['stale-definitions']);
   });
+
+  it('keeps stale-definitions when definitions are set to none (#1819)', () => {
+    const rules = buildRules([], 'none');
+    expect(rules.map(r => r.id)).toEqual(['missing-heading', 'stale-definitions']);
+  });
 });
 
 // ─── formatLintText ───────────────────────────────────────────────────────────
@@ -242,6 +247,38 @@ describe('runLintCommand', () => {
         expect(code).toBe(1);
         expect(logger.errors[0]).toContain('foam.edit.linkReferenceDefinitions');
         expect(logger.logs.join('\n')).not.toContain('missing-heading');
+      }
+    ));
+
+  it('reports and fixes a definition that does not match the extension setting (#1819)', () =>
+    withTmpWorkspace(
+      {
+        '.vscode/settings.json': JSON.stringify({ 'foam.edit.linkReferenceDefinitions': 'withExtensions' }),
+        'a.md': '# A\n\nSee [[b]].\n\n[b]: b "B"\n',
+        'b.md': '# B\n',
+      },
+      async ({ rootDir }) => {
+        const logger = new TestLogger();
+        const code = await runLintCommand(['--rule', 'stale-definitions', '--workspace', rootDir], logger);
+        expect(code).toBe(2);
+        expect(logger.logs.join('\n')).toContain('stale-definitions');
+
+        await runLintCommand(['--rule', 'stale-definitions', '--fix', '--workspace', rootDir], new TestLogger());
+        expect(fs.readFileSync(path.join(rootDir, 'a.md'), 'utf8')).toContain('[b]: b.md "B"');
+      }
+    ));
+
+  it('removes the definitions Foam owns when foam.edit.linkReferenceDefinitions is none (#1819)', () =>
+    withTmpWorkspace(
+      {
+        '.vscode/settings.json': JSON.stringify({ 'foam.edit.linkReferenceDefinitions': 'none' }),
+        'a.md': '# A\n\nSee [[b]].\n\n[b]: b.md "B"\n',
+        'b.md': '# B\n',
+      },
+      async ({ rootDir }) => {
+        const code = await runLintCommand(['--rule', 'stale-definitions', '--fix', '--workspace', rootDir], new TestLogger());
+        expect(code).toBe(0);
+        expect(fs.readFileSync(path.join(rootDir, 'a.md'), 'utf8')).not.toContain('[b]:');
       }
     ));
 

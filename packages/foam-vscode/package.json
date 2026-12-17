@@ -818,12 +818,14 @@
           "enum": [
             "withExtensions",
             "withoutExtensions",
+            "none",
             "off"
           ],
           "enumDescriptions": [
             "Include extension in wikilinks paths",
             "Remove extension in wikilink paths",
-            "Disable wikilink definitions generation"
+            "Remove wikilink definitions",
+            "Foam doesn't manage wikilink definitions"
           ]
         },
         "foam.links.directory.mode": {

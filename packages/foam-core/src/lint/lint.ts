@@ -7,6 +7,7 @@ import { TextEdit, WorkspaceTextEdit } from '../services/text-edit';
 import { ProgressCallback } from '../services/progress';
 import { missingHeadingRule } from './rule-missing-heading';
 import { staleDefinitionsRule } from './rule-stale-definitions';
+import type { WikilinkDefinitionSetting } from '../config';
 
 export { missingHeadingRule } from './rule-missing-heading';
 export { staleDefinitionsRule } from './rule-stale-definitions';
@@ -24,8 +25,6 @@ export interface LintIssue {
   fix?: WorkspaceTextEdit[];
   relatedInfo?: LintRelatedInfo[];
 }
-
-export type WikilinkDefinitionSetting = 'off' | 'withExtensions' | 'withoutExtensions';
 
 export interface LintRule {
   readonly id: string;

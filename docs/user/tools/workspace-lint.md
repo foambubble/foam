@@ -9,7 +9,7 @@ Currently, Foam Lint helps you to:
 - Ensure your [[link-reference-definitions]] are up to date
 - Ensure every document has a well-formatted title (required for Markdown Links, Markdown Notes, and Foam Gatsby Template compatibility)
 
-The link reference definition check only runs when `foam.edit.linkReferenceDefinitions` is set to `withExtensions` or `withoutExtensions` in your workspace settings. It is `off` by default, so if you want Lint to keep definitions up to date — from VS Code, a git hook, or a GitHub action — turn it on first. See [[link-reference-definitions]].
+The link reference definition check only runs when `foam.edit.linkReferenceDefinitions` is set to `withExtensions`, `withoutExtensions` or `none` in your workspace settings. It is `off` by default, so if you want Lint to keep definitions up to date — from VS Code, a git hook, or a GitHub action — turn it on first. It reports definitions that are missing, definitions whose path doesn't match your setting, and — with `none` — definitions that shouldn't be there at all. See [[link-reference-definitions]].
 
 In the future, Foam Lint can help you with
 

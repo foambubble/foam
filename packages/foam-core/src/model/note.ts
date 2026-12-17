@@ -60,7 +60,14 @@ export abstract class NoteLinkDefinition {
       : definition.url;
     let text = `[${definition.label}]: ${url}`;
     if (definition.title) {
-      text = `${text} "${definition.title}"`;
+      // A `"` would close the title. Our parser doesn't read `\"` inside one,
+      // so it is written as an entity. A backslash before punctuation or at
+      // the end would be read as an escape, so it is escaped itself.
+      const title = definition.title.replace(
+        /"|\\(?=[!-/:-@[-`{-~]|$)/g,
+        match => (match === '"' ? '&quot;' : '\\\\')
+      );
+      text = `${text} "${title}"`;
     }
 
     return text;

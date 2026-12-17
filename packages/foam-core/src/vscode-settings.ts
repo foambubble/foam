@@ -1,4 +1,8 @@
-import { IFoamConfig, LegacyDailyNoteSettings } from './config';
+import {
+  IFoamConfig,
+  LegacyDailyNoteSettings,
+  WikilinkDefinitionSetting,
+} from './config';
 
 interface FoamConfigData {
   filesInclude: string[];
@@ -15,7 +19,7 @@ interface FoamConfigData {
   linksDirectoryMode: 'resolve' | 'disabled';
   linksSyncEnable: boolean;
   linksHoverEnable: boolean;
-  editLinkReferenceDefinitions: 'withExtensions' | 'withoutExtensions' | 'off';
+  editLinkReferenceDefinitions: WikilinkDefinitionSetting;
   completionLabel: 'path' | 'title' | 'identifier';
   completionUseAlias: 'never' | 'whenPathDiffersFromTitle';
   completionLinkFormat: 'wikilink' | 'link';
@@ -235,7 +239,7 @@ export function foamConfigFromVsCodeSettings(settings: unknown): IFoamConfig {
     editLinkReferenceDefinitions: (getString(
       raw,
       'foam.edit.linkReferenceDefinitions'
-    ) ?? 'off') as 'withExtensions' | 'withoutExtensions' | 'off',
+    ) ?? 'off') as WikilinkDefinitionSetting,
     completionLabel: (getString(raw, 'foam.completion.label') ?? 'path') as
       | 'path'
       | 'title'

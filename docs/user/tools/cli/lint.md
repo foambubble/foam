@@ -38,6 +38,8 @@ Exits with code `2` when issues are found (and no `--fix`), making it easy to us
 
 Asking for the rule with `--rule stale-definitions` while the setting is `off` is a command error (exit `1`).
 
+`foam lint --fix` is also how you bring a whole workspace in line after changing the setting: it rewrites the definitions whose path doesn't match it, and removes them when the setting is `none`.
+
 ## Exit codes
 
 | Code | Meaning         |

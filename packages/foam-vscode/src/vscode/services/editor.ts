@@ -354,7 +354,7 @@ export async function fileExists(uri: URI): Promise<boolean> {
   try {
     const stat = await workspace.fs.stat(toVsCodeUri(uri));
     return stat.type === FileType.File;
-  } catch (e) {
+  } catch {
     return false;
   }
 }
@@ -363,7 +363,7 @@ export async function dirExists(uri: URI): Promise<boolean> {
   try {
     const stat = await workspace.fs.stat(toVsCodeUri(uri));
     return stat.type === FileType.Directory;
-  } catch (e) {
+  } catch {
     return false;
   }
 }

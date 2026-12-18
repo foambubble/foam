@@ -1,5 +1,19 @@
 {
-  "ignorePatterns": ["**/*.js", "out/**"],
+  "extends": ["../../.oxlintrc.json"],
+  "ignorePatterns": [
+    "**/*.js",
+    "out/**",
+    // Copied from VS Code
+    "src/common/cancellation.ts",
+    "src/common/charCode.ts",
+    "src/common/event.ts",
+    "src/common/functional.ts",
+    "src/common/iterator.ts",
+    "src/common/lifecycle.ts",
+    "src/common/linkedList.ts",
+    "src/common/snippetParser.ts",
+    "src/common/snippetParser.test.ts"
+  ],
   "rules": {
     "no-restricted-imports": [
       "error",

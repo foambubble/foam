@@ -3,7 +3,7 @@ import { FoamWorkspace } from '../model/workspace';
 import { FoamGraph } from '../model/graph';
 import { Logger } from '../utils/log';
 import { URI } from '../model/uri';
-import { QueryFilter, QueryResult, SourceReader, requiresSource } from '.';
+import { QueryFilter, QueryResult, SourceReader } from '.';
 import { toSlug } from '../utils/slug';
 import dayjs from 'dayjs';
 import {

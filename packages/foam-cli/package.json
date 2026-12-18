@@ -21,7 +21,7 @@
     "test:unit": "vitest run",
     "test:e2e": "yarn build && vitest run --config vitest.e2e.config.ts",
     "bench": "echo 'No benchmarks for @foam/cli'",
-    "lint": "oxlint src"
+    "lint": "oxlint src --deny-warnings --report-unused-disable-directives-severity=error"
   },
   "devDependencies": {
     "@foam/core": "*",

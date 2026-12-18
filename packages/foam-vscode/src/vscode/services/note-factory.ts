@@ -62,7 +62,7 @@ const createFnForOnRelativePathStrategy =
       case 'resolve-from-current-dir':
         try {
           return getCurrentEditorDirectory().joinPath(existingFile.path);
-        } catch (e) {
+        } catch {
           return asAbsoluteWorkspaceUri(existingFile);
         }
       case 'resolve-from-root':

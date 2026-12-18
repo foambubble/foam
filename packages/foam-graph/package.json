@@ -31,7 +31,7 @@
     "test:unit": "vitest run",
     "test:e2e": "echo 'No e2e tests for @foam/graph-view'",
     "bench": "echo 'No benchmarks for @foam/graph-view'",
-    "lint": "oxlint src"
+    "lint": "oxlint src --deny-warnings --report-unused-disable-directives-severity=error"
   },
   "peerDependencies": {
     "lit": "^3.0.0"

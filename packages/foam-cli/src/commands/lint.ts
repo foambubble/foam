@@ -1,4 +1,3 @@
-import path from 'node:path';
 import { Config, TextEdit, uriToWorkspacePath } from '@foam/core';
 import {
   parseArgs,
@@ -136,7 +135,7 @@ export async function runLintCommand(
   }
 
   try {
-    const { rootDir, workspace, dataStore } = await loadWorkspaceFromDirectory(workspaceDir);
+    const { workspace, dataStore } = await loadWorkspaceFromDirectory(workspaceDir);
     const linkReferenceDefinitions = Config.getEditLinkReferenceDefinitions();
     if (ruleFilter.includes('stale-definitions') && linkReferenceDefinitions === 'off') {
       logger.error(

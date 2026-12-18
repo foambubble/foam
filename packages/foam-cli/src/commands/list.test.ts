@@ -1,4 +1,3 @@
-import path from 'node:path';
 import { ConsoleLogger, FoamGraph, FoamTags, Logger } from '@foam/core';
 import { setColorsEnabled } from '../support/colors';
 
@@ -23,7 +22,7 @@ import {
 
 describe('listNotes', () => {
   it('returns all notes with id, path, title, type, tags', () => {
-    const { workspace: ws, root } = createInMemoryWorkspace([
+    const { workspace: ws } = createInMemoryWorkspace([
       createTestNote({ uri: '/workspace/a.md', title: 'A' }),
       createTestNote({ uri: '/workspace/b.md', title: 'B' }),
     ]);
@@ -34,7 +33,7 @@ describe('listNotes', () => {
   });
 
   it('filters by type', () => {
-    const { workspace: ws, root } = createInMemoryWorkspace([
+    const { workspace: ws } = createInMemoryWorkspace([
       createTestNote({ uri: '/workspace/a.md', title: 'A', type: 'note' }),
       createTestNote({ uri: '/workspace/b.md', title: 'B', type: 'daily-note' }),
     ]);
@@ -44,7 +43,7 @@ describe('listNotes', () => {
   });
 
   it('filters by tag (AND for multiple tags)', () => {
-    const { workspace: ws, root } = createInMemoryWorkspace([
+    const { workspace: ws } = createInMemoryWorkspace([
       createTestNote({ uri: '/workspace/a.md', tags: ['work', 'project'] }),
       createTestNote({ uri: '/workspace/b.md', tags: ['work'] }),
     ]);
@@ -54,7 +53,7 @@ describe('listNotes', () => {
   });
 
   it('limits results', () => {
-    const { workspace: ws, root } = createInMemoryWorkspace([
+    const { workspace: ws } = createInMemoryWorkspace([
       createTestNote({ uri: '/workspace/a.md' }),
       createTestNote({ uri: '/workspace/b.md' }),
       createTestNote({ uri: '/workspace/c.md' }),
@@ -120,7 +119,7 @@ describe('listTags', () => {
 
 describe('listOrphans', () => {
   it('returns notes with no incoming and no outgoing links', () => {
-    const { workspace: ws, root } = createInMemoryWorkspace([
+    const { workspace: ws } = createInMemoryWorkspace([
       createTestNote({ uri: '/workspace/linked.md', links: [{ slug: 'target' }] }),
       createTestNote({ uri: '/workspace/target.md' }),
       createTestNote({ uri: '/workspace/orphan.md' }),
@@ -139,7 +138,7 @@ describe('listOrphans', () => {
 
 describe('listDeadends', () => {
   it('returns notes with no outgoing links', () => {
-    const { workspace: ws, root } = createInMemoryWorkspace([
+    const { workspace: ws } = createInMemoryWorkspace([
       createTestNote({ uri: '/workspace/linked.md', links: [{ slug: 'target' }] }),
       createTestNote({ uri: '/workspace/target.md' }),
     ]);
@@ -155,7 +154,7 @@ describe('listDeadends', () => {
 
 describe('listPlaceholders', () => {
   it('returns placeholder ids with referencing notes', () => {
-    const { workspace: ws, root } = createInMemoryWorkspace([
+    const { workspace: ws } = createInMemoryWorkspace([
       createTestNote({ uri: '/workspace/a.md', links: [{ slug: 'missing-note' }] }),
     ]);
     const graph = FoamGraph.fromWorkspace(ws);

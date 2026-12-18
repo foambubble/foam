@@ -164,7 +164,7 @@ describe('Document navigation', () => {
     });
 
     it('should not create a "create note" link for a direct path link targeting a file in .foam directory (excluded from workspace indexing)', async () => {
-      const template = await createFile('Template content', [
+      await createFile('Template content', [
         '.foam',
         'templates',
         'template.md',

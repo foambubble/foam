@@ -1,12 +1,18 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["eslint", "typescript", "unicorn", "oxc"],
+  "plugins": ["eslint", "typescript", "unicorn", "oxc", "jest"],
+  "categories": {
+    "correctness": "error"
+  },
   "env": {
     "node": true,
     "es2022": true
   },
   "rules": {
-    "no-unused-vars": "off",
+    "no-unused-vars": [
+      "error",
+      { "args": "none", "argsIgnorePattern": "^_", "varsIgnorePattern": "^_" }
+    ],
     "no-use-before-define": "off",
     "no-unused-expressions": [
       "error",
@@ -16,9 +22,26 @@
     "typescript/no-explicit-any": "off",
     "typescript/no-non-null-assertion": "off",
     "typescript/explicit-function-return-type": "off",
-    "typescript/no-unused-vars": "off",
     "typescript/no-require-imports": "off",
     "typescript/no-unsafe-declaration-merging": "off",
-    "unicorn/no-new-array": "off"
+    "unicorn/no-new-array": "off",
+    "jest/no-focused-tests": "error",
+    "jest/valid-expect": ["error", { "maxArgs": 2 }],
+    "jest/no-standalone-expect": [
+      "error",
+      {
+        "additionalTestBlockFunctions": [
+          "it.skipIf",
+          "it.runIf",
+          "test.skipIf",
+          "test.runIf"
+        ]
+      }
+    ],
+    "jest/expect-expect": [
+      "error",
+      { "assertFunctionNames": ["expect*", "waitForNote*"] }
+    ],
+    "jest/require-to-throw-message": "off"
   }
 }

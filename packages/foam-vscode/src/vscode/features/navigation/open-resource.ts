@@ -64,12 +64,7 @@ async function openResource(
   }
 
   if (isNone(item) && args.filter) {
-    const { predicate, warnings } = parseFilter(
-      args.filter,
-      workspace,
-      graph,
-      vscode.workspace.isTrusted
-    );
+    const { predicate, warnings } = parseFilter(args.filter, workspace, graph);
     if (warnings.length > 0) {
       vscode.window.showWarningMessage(
         `Foam filter:\n${warnings.map(w => `• ${w}`).join('\n')}`

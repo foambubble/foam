@@ -188,8 +188,7 @@ function warn(message: string): string {
 export function parseFilter(
   filter: QueryFilter | undefined,
   workspace: FoamWorkspace,
-  graph: FoamGraph,
-  trusted: boolean
+  graph: FoamGraph
 ): FilterResult {
   if (filter === undefined) return { predicate: () => true, warnings: [] };
 
@@ -305,19 +304,19 @@ export function parseFilter(
   }
 
   if (filter.and !== undefined) {
-    const subs = filter.and.map(f => parseFilter(f, workspace, graph, trusted));
+    const subs = filter.and.map(f => parseFilter(f, workspace, graph));
     subs.forEach(s => warnings.push(...s.warnings));
     predicates.push(r => subs.every(s => s.predicate(r)));
   }
 
   if (filter.or !== undefined) {
-    const subs = filter.or.map(f => parseFilter(f, workspace, graph, trusted));
+    const subs = filter.or.map(f => parseFilter(f, workspace, graph));
     subs.forEach(s => warnings.push(...s.warnings));
     predicates.push(r => subs.some(s => s.predicate(r)));
   }
 
   if (filter.not !== undefined) {
-    const sub = parseFilter(filter.not, workspace, graph, trusted);
+    const sub = parseFilter(filter.not, workspace, graph);
     warnings.push(...sub.warnings);
     predicates.push(r => !sub.predicate(r));
   }
@@ -713,8 +712,7 @@ export function executeQuery(
   const { predicate, warnings } = parseFilter(
     query.filter,
     workspace,
-    graph,
-    options.trusted
+    graph
   );
   const fields = (query.select ?? DEFAULT_SELECT)
     .map(normalizeSelectEntry)

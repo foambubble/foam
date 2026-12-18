@@ -134,7 +134,6 @@ export class FoamMcpServer {
     const fn = (
       name: string,
       config: Parameters<ToolRegistrar>[1],
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       handler: any
     ): ReturnType<ToolRegistrar> => {
       const wrapped = withToolTelemetry(
@@ -143,7 +142,6 @@ export class FoamMcpServer {
         onToolInvoked,
         withToolErrorHandling(handler)
       );
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       return (this.mcp.registerTool as any)(name, config, wrapped);
     };
     return fn as ToolRegistrar;

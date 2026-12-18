@@ -5,8 +5,6 @@ import { Block, ResourceParser } from '@foam/core';
 import { FoamWorkspace } from '@foam/core';
 import {
   fromVsCodeUri,
-  toVsCodeRange,
-  toVsCodeUri,
   lintIssueToDiagnostic,
 } from '../../utils/vsc-utils';
 import {

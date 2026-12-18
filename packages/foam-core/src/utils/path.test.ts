@@ -1,4 +1,3 @@
-/* eslint-disable jest/no-conditional-expect */
 import { posix as nodePosix } from 'node:path';
 import {
   asAbsolutePaths,

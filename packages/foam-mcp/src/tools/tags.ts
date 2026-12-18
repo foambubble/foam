@@ -8,13 +8,11 @@ import {
   removeTagsFromFrontmatter,
   listTags,
   renameTag,
-  resolveNote,
   searchWorkspace,
 } from '@foam/core';
 import {
   parseUriInput,
   uriToOutputString,
-  serializeNoteItem,
 } from '../serializers';
 import type { ToolRegistrar } from '../server';
 

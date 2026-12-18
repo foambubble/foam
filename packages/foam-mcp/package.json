@@ -18,7 +18,7 @@
     "test": "yarn test:unit",
     "test:unit": "vitest run",
     "bench": "echo 'No benchmarks for @foam/mcp'",
-    "lint": "oxlint src"
+    "lint": "oxlint src --deny-warnings --report-unused-disable-directives-severity=error"
   },
   "devDependencies": {
     "@types/node": "^18.0.0",

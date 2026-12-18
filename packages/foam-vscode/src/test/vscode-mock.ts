@@ -908,7 +908,7 @@ class MockTextDocument implements TextDocument {
             watcher._fireCreate(uri);
           }
         }
-      } catch (error) {
+      } catch {
         // Ignore write errors in mock
       }
     } else {
@@ -1680,7 +1680,7 @@ class TestFoam {
               files.push(URI.file(fullPath));
             }
           }
-        } catch (error) {
+        } catch {
           // Ignore errors accessing directories
         }
 
@@ -1760,7 +1760,7 @@ class TestFoam {
     if (TestFoam.instance) {
       try {
         TestFoam.instance.dispose();
-      } catch (error) {
+      } catch {
         // Ignore disposal errors
       }
       TestFoam.instance = null;
@@ -1959,7 +1959,7 @@ export const window = {
 
   async showInformationMessage(
     message: string,
-    ...items: string[]
+    ..._items: string[]
   ): Promise<string | undefined> {
     // Mock implementation - do nothing
     return undefined;
@@ -1967,7 +1967,7 @@ export const window = {
 
   async showWarningMessage(
     message: string,
-    ...items: string[]
+    ..._items: string[]
   ): Promise<string | undefined> {
     // Mock implementation - do nothing
     return undefined;
@@ -1975,7 +1975,7 @@ export const window = {
 
   async showErrorMessage(
     message: string,
-    ...items: string[]
+    ..._items: string[]
   ): Promise<string | undefined> {
     throw new Error(
       'showErrorMessage called - should be mocked in tests if error handling is expected. Message was: ' +
@@ -2144,7 +2144,7 @@ export const workspace = {
             }
           }
         }
-      } catch (error) {
+      } catch {
         // Ignore errors accessing directories
       }
 
@@ -2161,7 +2161,7 @@ export const workspace = {
       }
 
       return result;
-    } catch (error) {
+    } catch {
       return [];
     }
   },
@@ -2490,7 +2490,7 @@ export const languages = {
   registerCompletionItemProvider(
     selector: any,
     provider: any,
-    ...triggerChars: string[]
+    ..._triggerChars: string[]
   ): Disposable {
     return { dispose: () => {} };
   },

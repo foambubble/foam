@@ -74,12 +74,10 @@ describe('formatMemoryUsage', () => {
 
   it('degrades gracefully where there is no process, as on the web host', () => {
     const original = globalThis.process;
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     (globalThis as any).process = undefined;
     try {
       expect(formatMemoryUsage()).toEqual('unavailable');
     } finally {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       (globalThis as any).process = original;
     }
   });

@@ -8,6 +8,7 @@ import {
 } from '../../../test/test-utils-vscode';
 import { BUILD_EMBEDDINGS_COMMAND } from './build-embeddings';
 
+// eslint-disable-next-line jest/no-disabled-tests -- the test host doesn't activate AI features, so this command is never registered
 describe.skip('build-embeddings command', () => {
   it('should complete successfully with no notes to analyze', async () => {
     await cleanWorkspace(5000);

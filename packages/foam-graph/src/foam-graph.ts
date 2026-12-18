@@ -22,7 +22,6 @@ import type {
   GraphData,
   GraphStyle,
   GraphViewState,
-  GroupMatch,
   GroupRule,
 } from './protocol';
 import type {

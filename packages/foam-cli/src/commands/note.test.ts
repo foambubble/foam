@@ -64,7 +64,7 @@ describe('resolveNote', () => {
 
 describe('noteShowData', () => {
   it('returns metadata fields', () => {
-    const { workspace: ws, root } = createInMemoryWorkspace([
+    const { workspace: ws } = createInMemoryWorkspace([
       createTestNote({ uri: '/workspace/alpha.md', title: 'Alpha', tags: ['work'], aliases: ['a'] }),
     ]);
     const graph = FoamGraph.fromWorkspace(ws);
@@ -78,7 +78,7 @@ describe('noteShowData', () => {
   });
 
   it('includes links when includeLinks=true', () => {
-    const { workspace: ws, root } = createInMemoryWorkspace([
+    const { workspace: ws } = createInMemoryWorkspace([
       createTestNote({ uri: '/workspace/a.md', links: [{ slug: 'b' }] }),
       createTestNote({ uri: '/workspace/b.md' }),
     ]);

@@ -16,7 +16,6 @@
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import path from 'node:path';
-import { writeFileSync } from 'node:fs';
 import { createTmpDir } from '../test/test-utils';
 
 const CLI_PATH = path.resolve(__dirname, '../../out/index.js');

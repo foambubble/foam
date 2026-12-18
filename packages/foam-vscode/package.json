@@ -1027,7 +1027,7 @@
     "bench": "vitest bench --run --config vitest.bench.config.ts",
     "bench:compare": "vitest run src/perf-regression.test.ts",
     "bench:seed": "node ../../scripts/perf/seed-baseline.mjs",
-    "lint": "oxlint src",
+    "lint": "oxlint src --deny-warnings --report-unused-disable-directives-severity=error",
     "clean": "rimraf out",
     "watch": "nodemon --watch 'src/**/*.ts' --watch '../foam-core/src/**/*.ts' --watch '../foam-graph/src/**/*.ts' --exec 'yarn build:webview && yarn build' --ext ts",
     "tag-release": "node ../../scripts/tag-release.js vscode",

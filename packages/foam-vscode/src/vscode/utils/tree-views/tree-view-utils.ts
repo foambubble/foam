@@ -259,7 +259,7 @@ export async function expandNode<T>(
         expand: true,
       });
     }
-  } catch (e) {
+  } catch {
     const obj = element as any;
     const label = obj.label ?? obj.toString();
     Logger.warn(

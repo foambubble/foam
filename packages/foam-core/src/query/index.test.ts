@@ -34,7 +34,7 @@ describe('parseFilter — shorthand strings', () => {
     const { workspace, graph } = makeWorkspaceAndGraph([
       createTestNote({ uri: '/a.md' }),
     ]);
-    const { predicate: pred } = parseFilter(undefined, workspace, graph, false);
+    const { predicate: pred } = parseFilter(undefined, workspace, graph);
     expect(pred(workspace.list()[0])).toBe(true);
   });
 
@@ -42,7 +42,7 @@ describe('parseFilter — shorthand strings', () => {
     const { workspace, graph } = makeWorkspaceAndGraph([
       createTestNote({ uri: '/a.md' }),
     ]);
-    const { predicate: pred } = parseFilter('*', workspace, graph, false);
+    const { predicate: pred } = parseFilter('*', workspace, graph);
     expect(pred(workspace.list()[0])).toBe(true);
   });
 
@@ -51,7 +51,7 @@ describe('parseFilter — shorthand strings', () => {
     const noteB = createTestNote({ uri: '/b.md', tags: ['other'] });
     const { workspace, graph } = makeWorkspaceAndGraph([noteA, noteB]);
 
-    const { predicate: pred } = parseFilter('#research', workspace, graph, false);
+    const { predicate: pred } = parseFilter('#research', workspace, graph);
     expect(pred(noteA)).toBe(true);
     expect(pred(noteB)).toBe(false);
   });
@@ -68,7 +68,7 @@ describe('parseFilter — shorthand strings', () => {
       noteD,
     ]);
 
-    const { predicate: pred } = parseFilter('[[b]]', workspace, graph, false);
+    const { predicate: pred } = parseFilter('[[b]]', workspace, graph);
     expect(pred(noteA)).toBe(true); // noteA links TO noteB
     expect(pred(noteB)).toBe(false); // noteB is the reference node, not a neighbor
     expect(pred(noteC)).toBe(true); // noteC is linked FROM noteB (outlink of noteB)
@@ -79,7 +79,7 @@ describe('parseFilter — shorthand strings', () => {
     const noteA = createTestNote({ uri: '/a.md' });
     const { workspace, graph } = makeWorkspaceAndGraph([noteA]);
 
-    const { predicate: pred } = parseFilter('[[nonexistent]]', workspace, graph, false);
+    const { predicate: pred } = parseFilter('[[nonexistent]]', workspace, graph);
     expect(pred(noteA)).toBe(false);
   });
 
@@ -88,7 +88,7 @@ describe('parseFilter — shorthand strings', () => {
     const noteB = createTestNote({ uri: '/journal/today.md' });
     const { workspace, graph } = makeWorkspaceAndGraph([noteA, noteB]);
 
-    const { predicate: pred } = parseFilter('/projects/', workspace, graph, false);
+    const { predicate: pred } = parseFilter('/projects/', workspace, graph);
     expect(pred(noteA)).toBe(true);
     expect(pred(noteB)).toBe(false);
   });
@@ -103,15 +103,11 @@ describe('parseFilter — structured keys', () => {
     const { predicate: predWithHash } = parseFilter(
       { tag: '#research' },
       workspace,
-      graph,
-      false
-    );
+      graph);
     const { predicate: predWithout } = parseFilter(
       { tag: 'research' },
       workspace,
-      graph,
-      false
-    );
+      graph);
 
     expect(predWithHash(noteA)).toBe(true);
     expect(predWithHash(noteB)).toBe(false);
@@ -124,7 +120,7 @@ describe('parseFilter — structured keys', () => {
     const noteB = createTestNote({ uri: '/b.md', type: 'note' });
     const { workspace, graph } = makeWorkspaceAndGraph([noteA, noteB]);
 
-    const { predicate: pred } = parseFilter({ type: 'daily-note' }, workspace, graph, false);
+    const { predicate: pred } = parseFilter({ type: 'daily-note' }, workspace, graph);
     expect(pred(noteA)).toBe(true);
     expect(pred(noteB)).toBe(false);
   });
@@ -134,7 +130,7 @@ describe('parseFilter — structured keys', () => {
     const noteB = createTestNote({ uri: '/notes/current.md' });
     const { workspace, graph } = makeWorkspaceAndGraph([noteA, noteB]);
 
-    const { predicate: pred } = parseFilter({ path: '^/archive' }, workspace, graph, false);
+    const { predicate: pred } = parseFilter({ path: '^/archive' }, workspace, graph);
     expect(pred(noteA)).toBe(true);
     expect(pred(noteB)).toBe(false);
   });
@@ -144,7 +140,7 @@ describe('parseFilter — structured keys', () => {
     const noteB = createTestNote({ uri: '/b.md', title: 'Project plan' });
     const { workspace, graph } = makeWorkspaceAndGraph([noteA, noteB]);
 
-    const { predicate: pred } = parseFilter({ title: '^Meeting' }, workspace, graph, false);
+    const { predicate: pred } = parseFilter({ title: '^Meeting' }, workspace, graph);
     expect(pred(noteA)).toBe(true);
     expect(pred(noteB)).toBe(false);
   });
@@ -155,7 +151,7 @@ describe('parseFilter — structured keys', () => {
     const noteA = createTestNote({ uri: '/aaa' });
     const { workspace, graph } = makeWorkspaceAndGraph([noteA]);
 
-    const { predicate: pred } = parseFilter({ path: '(a+)+$' }, workspace, graph, false);
+    const { predicate: pred } = parseFilter({ path: '(a+)+$' }, workspace, graph);
     expect(pred(noteA)).toBe(false);
   });
 
@@ -163,7 +159,7 @@ describe('parseFilter — structured keys', () => {
     const noteA = createTestNote({ uri: '/a.md', title: 'aaaa' });
     const { workspace, graph } = makeWorkspaceAndGraph([noteA]);
 
-    const { predicate: pred } = parseFilter({ title: '(a+)+$' }, workspace, graph, false);
+    const { predicate: pred } = parseFilter({ title: '(a+)+$' }, workspace, graph);
     expect(pred(noteA)).toBe(false);
   });
 
@@ -171,7 +167,7 @@ describe('parseFilter — structured keys', () => {
     const noteA = createTestNote({ uri: '/aaa' });
     const { workspace, graph } = makeWorkspaceAndGraph([noteA]);
 
-    const { predicate: pred } = parseFilter('/(a+)+$/', workspace, graph, false);
+    const { predicate: pred } = parseFilter('/(a+)+$/', workspace, graph);
     expect(pred(noteA)).toBe(false);
   });
 
@@ -179,7 +175,7 @@ describe('parseFilter — structured keys', () => {
     const noteA = createTestNote({ uri: '/a.md' });
     const { workspace, graph } = makeWorkspaceAndGraph([noteA]);
 
-    const { predicate: pred } = parseFilter({ path: '[unclosed' }, workspace, graph, false);
+    const { predicate: pred } = parseFilter({ path: '[unclosed' }, workspace, graph);
     expect(pred(noteA)).toBe(false);
   });
 
@@ -189,7 +185,7 @@ describe('parseFilter — structured keys', () => {
     const noteC = createTestNote({ uri: '/c.md' });
     const { workspace, graph } = makeWorkspaceAndGraph([noteA, noteB, noteC]);
 
-    const { predicate: pred } = parseFilter({ links_to: 'b' }, workspace, graph, false);
+    const { predicate: pred } = parseFilter({ links_to: 'b' }, workspace, graph);
     expect(pred(noteA)).toBe(true); // noteA links to noteB
     expect(pred(noteB)).toBe(false); // noteB doesn't link to noteB
     expect(pred(noteC)).toBe(false); // noteC doesn't link to noteB
@@ -201,7 +197,7 @@ describe('parseFilter — structured keys', () => {
     const noteC = createTestNote({ uri: '/c.md' });
     const { workspace, graph } = makeWorkspaceAndGraph([noteA, noteB, noteC]);
 
-    const { predicate: pred } = parseFilter({ links_from: 'a' }, workspace, graph, false);
+    const { predicate: pred } = parseFilter({ links_from: 'a' }, workspace, graph);
     expect(pred(noteA)).toBe(false); // noteA is the source, not the target
     expect(pred(noteB)).toBe(true); // noteB is linked from noteA
     expect(pred(noteC)).toBe(false); // noteC is not linked from noteA
@@ -214,9 +210,7 @@ describe('parseFilter — structured keys', () => {
     const { predicate: pred } = parseFilter(
       { links_to: 'nonexistent' },
       workspace,
-      graph,
-      false
-    );
+      graph);
     expect(pred(noteA)).toBe(false);
   });
 
@@ -227,9 +221,7 @@ describe('parseFilter — structured keys', () => {
     const { predicate: pred } = parseFilter(
       { links_from: 'nonexistent' },
       workspace,
-      graph,
-      false
-    );
+      graph);
     expect(pred(noteA)).toBe(false);
   });
 });
@@ -256,9 +248,7 @@ describe('parseFilter — logical operators', () => {
     const { predicate: pred } = parseFilter(
       { and: [{ tag: 'research' }, { type: 'note' }] },
       workspace,
-      graph,
-      false
-    );
+      graph);
     expect(pred(noteA)).toBe(true);
     expect(pred(noteB)).toBe(false);
     expect(pred(noteC)).toBe(false);
@@ -273,9 +263,7 @@ describe('parseFilter — logical operators', () => {
     const { predicate: pred } = parseFilter(
       { or: [{ type: 'daily-note' }, { type: 'weekly-note' }] },
       workspace,
-      graph,
-      false
-    );
+      graph);
     expect(pred(noteA)).toBe(true);
     expect(pred(noteB)).toBe(true);
     expect(pred(noteC)).toBe(false);
@@ -289,9 +277,7 @@ describe('parseFilter — logical operators', () => {
     const { predicate: pred } = parseFilter(
       { not: { type: 'daily-note' } },
       workspace,
-      graph,
-      false
-    );
+      graph);
     expect(pred(noteA)).toBe(false);
     expect(pred(noteB)).toBe(true);
   });
@@ -305,9 +291,7 @@ describe('parseFilter — logical operators', () => {
     const { predicate: pred } = parseFilter(
       { and: [{ tag: 'research' }, { not: { tag: 'draft' } }] },
       workspace,
-      graph,
-      false
-    );
+      graph);
     expect(pred(noteA)).toBe(false); // has research but also draft
     expect(pred(noteB)).toBe(true); // has research, no draft
     expect(pred(noteC)).toBe(false); // no research
@@ -323,9 +307,7 @@ describe('parseFilter — jexl', () => {
     const { predicate: pred } = parseFilter(
       { jexl: 'resource.type == "type-1"' },
       workspace,
-      graph,
-      false
-    );
+      graph);
     expect(pred(noteA)).toBe(true);
     expect(pred(noteB)).toBe(false);
   });
@@ -338,9 +320,7 @@ describe('parseFilter — jexl', () => {
     const { predicate: pred } = parseFilter(
       { jexl: 'resource.type == "type-1"' },
       workspace,
-      graph,
-      false
-    );
+      graph);
     expect(pred(noteA)).toBe(true);
     expect(pred(noteB)).toBe(false);
   });
@@ -354,9 +334,7 @@ describe('parseFilter — jexl', () => {
     const { predicate: pred } = parseFilter(
       { jexl: 'resource.backlinks|length > 0' },
       workspace,
-      graph,
-      false
-    );
+      graph);
     expect(pred(noteA)).toBe(false);
     expect(pred(noteB)).toBe(true);
     expect(pred(noteC)).toBe(false);
@@ -370,9 +348,7 @@ describe('parseFilter — jexl', () => {
     const { predicate: pred } = parseFilter(
       { jexl: 'resource.title.notAFunction()' },
       workspace,
-      graph,
-      false
-    );
+      graph);
     expect(pred(noteA)).toBe(false);
   });
 
@@ -383,9 +359,7 @@ describe('parseFilter — jexl', () => {
     const { predicate: pred } = parseFilter(
       { jexl: '!!!invalid syntax!!!' },
       workspace,
-      graph,
-      false
-    );
+      graph);
     expect(pred(noteA)).toBe(false);
   });
 
@@ -400,9 +374,7 @@ describe('parseFilter — jexl', () => {
         jexl: 'resource.constructor.constructor("return process")() != null',
       },
       workspace,
-      graph,
-      false
-    );
+      graph);
     expect(pred(noteA)).toBe(false);
   });
 });
@@ -415,9 +387,7 @@ describe('parseFilter — unknown fields', () => {
     const { predicate, warnings } = parseFilter(
       { colour: 'red' } as QueryFilter,
       workspace,
-      graph,
-      true
-    );
+      graph);
     expect(predicate(noteA)).toBe(false);
     expect(warnings).toEqual(['unknown filter field `colour`']);
   });
@@ -429,9 +399,7 @@ describe('parseFilter — unknown fields', () => {
     const { predicate, warnings } = parseFilter(
       { expression: 'resource.type === "type-1"' } as QueryFilter,
       workspace,
-      graph,
-      true
-    );
+      graph);
     expect(predicate(noteA)).toBe(false);
     expect(warnings).toEqual([
       'the `expression` filter field was removed; use `jexl` instead',
@@ -445,9 +413,7 @@ describe('parseFilter — unknown fields', () => {
     const { predicate } = parseFilter(
       { type: 'type-1', colour: 'red' } as QueryFilter,
       workspace,
-      graph,
-      true
-    );
+      graph);
     expect(predicate(noteA)).toBe(false);
   });
 });
@@ -460,9 +426,7 @@ describe('parseFilter — warnings', () => {
     const { warnings } = parseFilter(
       { tag: 'research' },
       workspace,
-      graph,
-      false
-    );
+      graph);
     expect(warnings).toEqual([]);
   });
 
@@ -473,9 +437,7 @@ describe('parseFilter — warnings', () => {
     const { warnings } = parseFilter(
       { path: '(a+)+$' },
       workspace,
-      graph,
-      false
-    );
+      graph);
     expect(warnings).toHaveLength(1);
     expect(warnings[0]).toContain('path filter');
     expect(warnings[0]).toContain('(a+)+$');
@@ -488,9 +450,7 @@ describe('parseFilter — warnings', () => {
     const { warnings } = parseFilter(
       { title: '[unclosed' },
       workspace,
-      graph,
-      false
-    );
+      graph);
     expect(warnings).toHaveLength(1);
     expect(warnings[0]).toContain('title filter');
   });
@@ -502,9 +462,7 @@ describe('parseFilter — warnings', () => {
     const { warnings } = parseFilter(
       { links_to: 'ghost' },
       workspace,
-      graph,
-      false
-    );
+      graph);
     expect(warnings).toHaveLength(1);
     expect(warnings[0]).toContain('links_to');
     expect(warnings[0]).toContain('ghost');
@@ -517,9 +475,7 @@ describe('parseFilter — warnings', () => {
     const { warnings } = parseFilter(
       { jexl: ') unclosed' },
       workspace,
-      graph,
-      false
-    );
+      graph);
     expect(warnings).toHaveLength(1);
     expect(warnings[0]).toContain('jexl');
   });
@@ -537,9 +493,7 @@ describe('parseFilter — warnings', () => {
         ],
       },
       workspace,
-      graph,
-      false
-    );
+      graph);
     expect(warnings).toHaveLength(4);
     expect(warnings.some(w => w.includes('ghost-a'))).toBe(true);
     expect(warnings.some(w => w.includes('ghost-b'))).toBe(true);
@@ -554,9 +508,7 @@ describe('parseFilter — warnings', () => {
     const { warnings } = parseFilter(
       '[[ghost]]',
       workspace,
-      graph,
-      false
-    );
+      graph);
     expect(warnings).toHaveLength(1);
     expect(warnings[0]).toContain('ghost');
   });
@@ -565,7 +517,7 @@ describe('parseFilter — warnings', () => {
     const { workspace, graph } = makeWorkspaceAndGraph([
       createTestNote({ uri: '/a.md' }),
     ]);
-    const { warnings } = parseFilter('/(a+)+$/', workspace, graph, false);
+    const { warnings } = parseFilter('/(a+)+$/', workspace, graph);
     expect(warnings).toHaveLength(1);
     expect(warnings[0]).toContain('shorthand');
   });

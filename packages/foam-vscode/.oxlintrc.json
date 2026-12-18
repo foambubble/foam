@@ -1,5 +1,5 @@
 {
-  "plugins": ["eslint", "typescript", "unicorn", "oxc", "jest"],
+  "extends": ["../../.oxlintrc.json"],
   "globals": {
     "fetch": "readonly",
     "AbortController": "readonly",
@@ -9,12 +9,8 @@
     "**/*.js",
     "out/**",
     ".vscode-test/**",
-    "webview-ui/**",
-    "src/core/common/**"
+    "webview-ui/**"
   ],
-  "rules": {
-    "jest/require-to-throw-message": "off"
-  },
   "overrides": [
     {
       "files": ["src/**/*.ts"],

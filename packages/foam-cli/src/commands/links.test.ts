@@ -9,7 +9,7 @@ setColorsEnabled(false);
 
 describe('linksData', () => {
   it('returns outgoing and incoming connections', () => {
-    const { workspace: ws, root } = createInMemoryWorkspace([
+    const { workspace: ws } = createInMemoryWorkspace([
       createTestNote({ uri: '/workspace/a.md', links: [{ slug: 'b' }] }),
       createTestNote({ uri: '/workspace/b.md' }),
     ]);
@@ -27,7 +27,7 @@ describe('linksData', () => {
   });
 
   it('includes placeholder targets in outgoing', () => {
-    const { workspace: ws, root } = createInMemoryWorkspace([
+    const { workspace: ws } = createInMemoryWorkspace([
       createTestNote({ uri: '/workspace/a.md', links: [{ slug: 'missing' }] }),
     ]);
     const graph = FoamGraph.fromWorkspace(ws);

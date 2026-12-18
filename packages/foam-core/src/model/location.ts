@@ -20,6 +20,7 @@ export interface Location<T> {
   data: T;
 }
 
+// eslint-disable-next-line no-unused-vars -- a class merging with the Location interface must repeat its type parameter
 export abstract class Location<T> {
   static create<T>(uri: URI, range: Range, data: T): Location<T> {
     return { uri, range, data };

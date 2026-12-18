@@ -26,13 +26,14 @@ describe('getUserConfigDir', () => {
     expect(getUserConfigDir()).toBe(path.join('/tmp/xdg', 'foam'));
   });
 
-  it('falls back to ~/.config/foam on non-Windows when no env is set', () => {
-    delete process.env.FOAM_CONFIG_HOME;
-    delete process.env.XDG_CONFIG_HOME;
-    if (process.platform !== 'win32') {
+  it.skipIf(process.platform === 'win32')(
+    'falls back to ~/.config/foam on non-Windows when no env is set',
+    () => {
+      delete process.env.FOAM_CONFIG_HOME;
+      delete process.env.XDG_CONFIG_HOME;
       expect(getUserConfigDir()).toBe(path.join(os.homedir(), '.config', 'foam'));
     }
-  });
+  );
 
   it('ignores empty / whitespace-only env values', () => {
     process.env.FOAM_CONFIG_HOME = '   ';

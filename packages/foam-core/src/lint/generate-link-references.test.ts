@@ -683,26 +683,22 @@ I also want a [[doc1]].
     return generateLinkReferences(note, input, EOL, workspace, setting);
   };
 
-  testCases.forEach(testCase => {
-    it(testCase.case, () => {
-      const updated = TextEdit.apply(
-        testCase.input,
-        generateFor(testCase.input)
-      );
+  it.each(testCases)('$case', testCase => {
+    const updated = TextEdit.apply(
+      testCase.input,
+      generateFor(testCase.input)
+    );
 
-      expect(updated).toBe(textForNote(testCase.expected));
-    });
+    expect(updated).toBe(textForNote(testCase.expected));
   });
 
-  settingTestCases.forEach(testCase => {
-    it(testCase.case, () => {
-      const updated = TextEdit.apply(
-        testCase.input,
-        generateFor(testCase.input, testCase.setting)
-      );
+  it.each(settingTestCases)('$case', testCase => {
+    const updated = TextEdit.apply(
+      testCase.input,
+      generateFor(testCase.input, testCase.setting)
+    );
 
-      expect(updated).toBe(textForNote(testCase.expected));
-    });
+    expect(updated).toBe(textForNote(testCase.expected));
   });
 
   it('reports nothing for a file it has already brought in line with the setting', () => {

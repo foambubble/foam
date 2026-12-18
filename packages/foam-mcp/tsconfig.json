@@ -9,7 +9,7 @@
     "outDir": "out",
     "lib": ["ES2022"],
     "sourceMap": true,
-    "strict": false,
+    "strict": true,
     "isolatedModules": true,
     "skipLibCheck": true,
     "resolveJsonModule": true

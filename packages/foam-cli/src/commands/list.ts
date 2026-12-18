@@ -30,7 +30,6 @@ import {
   serializePlaceholder,
 } from '../support/serializers';
 
-// Re-export domain functions for any external consumers
 export {
   listNotes,
   listTags,
@@ -38,8 +37,6 @@ export {
   listDeadends,
   listPlaceholders,
 } from '@foam/core';
-
-// ─── Help ────────────────────────────────────────────────────────────────────
 
 export const LIST_HELP = `Usage: foam list <what> [options]
 
@@ -55,8 +52,6 @@ Options:
   --format <fmt>       text (default) or json
   --help               Show this help
 `;
-
-// ─── listTemplates (CLI-only — uses Node fs to scan disk) ────────────────────
 
 export async function listTemplates(rootUri: URI) {
   const parser = createMarkdownParser();
@@ -83,9 +78,7 @@ export async function listTemplates(rootUri: URI) {
           const content = await fs.readFile(fullPath, 'utf8');
           const resource = parser.parse(URI.file(fullPath), content);
           description = resource.properties['foam_template']?.description;
-        } catch {
-          // ignore parse errors
-        }
+        } catch {}
       }
 
       templates.push({ name, path: fullPath, description });
@@ -97,11 +90,8 @@ export async function listTemplates(rootUri: URI) {
   }
 }
 
-// ─── Formatters ──────────────────────────────────────────────────────────────
-
-// Colorize a value while preserving column width: pad first (using raw width),
-// then color only the value, then append the padding. ANSI codes have zero
-// visible width, so coloring after padding keeps alignment intact.
+// ANSI codes have zero visible width, so coloring after padding keeps
+// alignment intact.
 function padAndColorPath(value: string, totalWidth: number): string {
   const padding = ' '.repeat(Math.max(0, totalWidth - value.length));
   return `${pathColor(value)}${padding}`;
@@ -121,7 +111,7 @@ function formatNotesText(
 
 function formatTagsText(tags: ReturnType<typeof listTags>): string {
   if (tags.length === 0) return dim('(no tags found)');
-  const maxTag = Math.max(...tags.map(t => t.tag.length + 1)); // +1 for '#'
+  const maxTag = Math.max(...tags.map(t => t.tag.length + 1));
   return tags
     .map(t => {
       const tagText = `#${t.tag}`;
@@ -168,8 +158,6 @@ function formatTemplatesText(
     .map(t => `${padAndColorPath(t.name, maxName + 2)}${t.description ?? ''}`)
     .join('\n');
 }
-
-// ─── Command runner ───────────────────────────────────────────────────────────
 
 export async function runListCommand(
   argv: string[],
@@ -244,7 +232,6 @@ export async function runListCommand(
       return 0;
     }
 
-    // Commands that need the graph
     const graph = FoamGraph.fromWorkspace(workspace);
 
     if (what === 'tags') {
@@ -319,8 +306,6 @@ export async function runListCommand(
     return 1;
   }
 }
-
-// ─── Helpers ──────────────────────────────────────────────────────────────────
 
 function parseLimit(value: string | undefined): number | undefined {
   if (value === undefined) return undefined;

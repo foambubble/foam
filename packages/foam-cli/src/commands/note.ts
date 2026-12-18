@@ -28,11 +28,8 @@ import {
 import type { CliLogger, Format } from '../support/types';
 import { bold, dim, path as pathColor } from '../support/colors';
 
-// Re-export domain functions
 export { noteShowData, noteIdData, noteMove, noteDelete } from '@foam/core';
 export { noteCreate } from '@foam/core/scripting';
-
-// ─── Help ────────────────────────────────────────────────────────────────────
 
 export const NOTE_HELP = `Usage: foam note <subcommand> [options]
 
@@ -54,8 +51,6 @@ Options (create):
                        Off by default — only opt in when you authored the
                        templates in this workspace yourself.
 `;
-
-// ─── Formatters ──────────────────────────────────────────────────────────────
 
 function formatNoteShowText(
   data: ReturnType<typeof noteShowData>,
@@ -89,8 +84,6 @@ function formatNoteShowText(
   }
   return lines.join('\n');
 }
-
-// ─── Command runner ───────────────────────────────────────────────────────────
 
 export async function runNoteCommand(
   argv: string[],
@@ -261,7 +254,6 @@ export async function runNoteCommand(
     const permanent = getFlag(parsed, 'permanent');
 
     if (!force) {
-      // Refuse if not a TTY (scripts must pass --force)
       const isTTY = (opts.stdin ?? process.stdin).isTTY;
       if (!isTTY) {
         logger.error(
@@ -311,8 +303,6 @@ export async function runNoteCommand(
 
   return 0;
 }
-
-// ─── Helpers ──────────────────────────────────────────────────────────────────
 
 async function promptConfirm(
   question: string,

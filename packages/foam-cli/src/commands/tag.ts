@@ -12,8 +12,6 @@ import { renameTag } from './rename';
 import { runSearchCommand } from './search';
 import { dim, path as pathColor, success } from '../support/colors';
 
-// Help
-
 export const TAG_HELP = `Usage: foam tag <subcommand> [options]
 
 Subcommands:
@@ -28,13 +26,9 @@ Options:
   --help               Show this help
 `;
 
-// Domain
-
 export function cleanTag(tag: string): string {
   return tag.startsWith('#') ? tag.slice(1) : tag;
 }
-
-// Command runner
 
 export async function runTagCommand(
   argv: string[],

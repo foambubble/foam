@@ -11,10 +11,7 @@ import {
 import type { CliLogger, Format } from '../support/types';
 import { dim } from '../support/colors';
 
-// Re-export domain function
 export { outlineData } from '@foam/core';
-
-// ─── Help ─────────────────────────────────────────────────────────────────────
 
 export const OUTLINE_HELP = `Usage: foam outline <identifier> [options]
 
@@ -27,8 +24,6 @@ Options:
   --help               Show this help
 `;
 
-// ─── Formatters ───────────────────────────────────────────────────────────────
-
 function formatOutlineText(data: ReturnType<typeof outlineData>): string {
   if (data.sections.length === 0) return dim('(no headings)');
   return data.sections
@@ -38,8 +33,6 @@ function formatOutlineText(data: ReturnType<typeof outlineData>): string {
     })
     .join('\n');
 }
-
-// ─── Command runner ───────────────────────────────────────────────────────────
 
 export async function runOutlineCommand(
   argv: string[],

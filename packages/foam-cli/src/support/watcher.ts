@@ -4,9 +4,8 @@ import { Emitter, IDisposable, IWatcher, URI } from '@foam/core';
 const DEBOUNCE_MS = 100;
 
 /**
- * Node-side counterpart to VsCodeWatcher: turns chokidar events into the
- * IWatcher contract that bootstrap() expects, with a small debounce on
- * change events to coalesce save bursts.
+ * Change events are debounced by {@link DEBOUNCE_MS}. Files that exist when
+ * the watcher starts fire no `add`.
  *
  * Construct with the same set of paths/globs the workspace was loaded
  * with so the watcher and the in-memory graph stay in sync.
@@ -31,8 +30,6 @@ export class NodeWatcher implements IWatcher, IDisposable {
   ) {
     this.fsWatcher = chokidar.watch(paths, {
       ignored: options.ignored,
-      // Don't fire `add` for files that already exist when the watcher starts —
-      // the workspace bootstrap already loaded them.
       ignoreInitial: true,
       persistent: true,
       awaitWriteFinish: {

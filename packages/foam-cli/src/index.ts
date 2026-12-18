@@ -90,11 +90,6 @@ class ConsoleLogger extends BaseLogger {
   }
 }
 
-/**
- * Entrypoint usable in-process. Production binary calls this from `main()`
- * with a real {@link AppInsightsReporter}; tests omit `reporter` and get
- * {@link NoopTelemetryReporter} — the safe default that never POSTs.
- */
 export async function runCli(
   argv: string[],
   logger: ILogger = new ConsoleLogger(),
@@ -104,19 +99,12 @@ export async function runCli(
 
   const isJsonOutput = hasJsonFormat(argv);
 
-  // Configure colors: --no-color and --color override env/TTY auto-detection,
-  // and JSON output always disables colors so machine consumers get clean output.
   if (argv.includes('--no-color') || isJsonOutput) {
     setColorsEnabled(false);
   } else if (argv.includes('--color')) {
     setColorsEnabled(true);
   }
 
-  // Compute the update notice up front (reads cache + writes lastNotified),
-  // but defer printing until after the command output so the notice doesn't
-  // push the user's actual output off-screen.
-  // Suppressed for the update command itself, JSON output, and non-TTY environments.
-  // Rate-limited inside checkForUpdateNotice() (at most once per 24h).
   const updateNotice =
     command !== 'update' && !isJsonOutput && process.stdout.isTTY
       ? checkForUpdateNotice()
@@ -216,7 +204,6 @@ async function dispatch(
           logger.info(MCP_HELP);
           return 0;
         }
-        // The MCP server is long-lived so opt the fork into auto-flushing
         return runMcpCommand(
           parseMcpArgs(commandArgs),
           logger,
@@ -235,9 +222,6 @@ async function dispatch(
     const stack = error instanceof Error ? error.stack : undefined;
     logger.error(message);
     if (process.env.FOAM_DEBUG && stack) logger.error(stack);
-    // Surface the failure structurally so `cli.command-invoked` records what
-    // went wrong. Without this, every caught command failure looks identical
-    // (`exitCode=1`) in telemetry — the actual failure mode is invisible.
     const errorType =
       error instanceof Error ? error.constructor.name : 'UnknownError';
     return {
@@ -252,10 +236,6 @@ async function main() {
   const argv = process.argv.slice(2);
   const [command, ...commandArgs] = argv;
 
-  // Production opt-in: this is the single place that resolves consent and
-  // wires the real reporter. Other callers of `runCli` (tests, embeddings)
-  // pass a noop directly. The factory only runs if telemetry is effectively
-  // enabled, so we don't construct a real reporter when the user opted out.
   const reporter = await resolveCliReporter({
     command,
     commandArgs,

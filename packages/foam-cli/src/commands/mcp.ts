@@ -70,10 +70,6 @@ export async function runMcpCommand(
   const rootDir = path.resolve(args.workspaceDir);
   logger.error(`[foam-mcp] Loading workspace: ${rootDir}`);
 
-  // Watcher first — chokidar needs to be ignoring files that the workspace
-  // matcher would ignore too, but `loadWorkspaceFromDirectory` builds the
-  // matcher internally. To keep things simple in Phase 1 we watch the whole
-  // root and let chokidar's `ignoreInitial` handle the bootstrap snapshot.
   const watcher = new NodeWatcher(rootDir, {
     ignored: [/(^|[\\/])\../, /node_modules/],
   });
@@ -88,8 +84,6 @@ export async function runMcpCommand(
     } connections`
   );
 
-  // The dispatcher already forked the reporter for component='mcp' — this
-  // command just routes it into FoamMcpServer.
   const server = new FoamMcpServer({
     foam,
     rootUri,
@@ -103,7 +97,6 @@ export async function runMcpCommand(
 
   logger.error('[foam-mcp] Listening on stdio.');
 
-  // Block until the transport closes (client disconnects) or we get a signal.
   const shutdown = new Promise<void>(resolve => {
     const onSignal = () => resolve();
     process.once('SIGINT', onSignal);

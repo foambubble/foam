@@ -24,9 +24,7 @@ export interface UpdateCheckCache {
 export type ConsentEventState = 'tty' | 'user';
 
 /**
- * Tool-managed state persisted in `state.json`. Not user-edited. The
- * canonical inventory of everything the CLI persists about itself —
- * every slice's keys live here.
+ * Tool-managed state persisted in `state.json`. Not user-edited.
  */
 export interface FoamState {
   installationId?: string;
@@ -52,10 +50,8 @@ class StateStore {
 
   /**
    * Read-modify-write: merges `patch` into the current state and writes
-   * atomically. Unknown keys are preserved so an older binary doesn't drop
-   * state written by a newer one. Two concurrent patches to different
-   * slices can race (last writer wins on what it read) — acceptable at
-   * CLI scale.
+   * atomically. Unknown keys are preserved. Two concurrent patches to
+   * different slices can race (last writer wins on what it read).
    */
   patch(patch: Partial<FoamState>): void {
     const next: FoamState = { ...this.read(), ...patch };
@@ -71,8 +67,7 @@ class StateStore {
    * Returns the existing installation ID, or generates and persists a new
    * one. `isNew` lets the caller distinguish "first run ever"
    * from "subsequent run on the same machine".
-   * An empty-string ID is treated as missing — defensive against
-   * partial writes from an earlier crash.
+   * An empty-string ID is treated as missing.
    */
   getOrCreateInstallationId(): { id: string; isNew: boolean } {
     const current = this.read().installationId;
@@ -102,13 +97,11 @@ class StateStore {
     }
   }
 
-  /** Failures are swallowed — the update-check feature must never fail the CLI. */
+  /** Failures are swallowed. */
   writeUpdateCheck(cache: UpdateCheckCache): void {
     try {
       this.patch({ updateCheck: cache });
-    } catch {
-      // non-critical
-    }
+    } catch {}
   }
 }
 

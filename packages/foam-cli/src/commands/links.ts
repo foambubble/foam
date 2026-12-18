@@ -17,10 +17,7 @@ import {
 import type { CliLogger, Format } from '../support/types';
 import { bold, dim, path as pathColor } from '../support/colors';
 
-// Re-export domain function
 export { linksData } from '@foam/core';
-
-// ─── Help ─────────────────────────────────────────────────────────────────────
 
 export const LINKS_HELP = `Usage: foam links <identifier> [options]
 
@@ -34,8 +31,6 @@ Options:
   --format <fmt>       text (default) or json
   --help               Show this help
 `;
-
-// ─── Formatters ───────────────────────────────────────────────────────────────
 
 function formatLinksText(
   data: ReturnType<typeof linksData>,
@@ -82,8 +77,6 @@ function formatLinksText(
   return lines.join('\n');
 }
 
-// ─── Command runner ───────────────────────────────────────────────────────────
-
 export async function runLinksCommand(
   argv: string[],
   logger: CliLogger
@@ -95,7 +88,6 @@ export async function runLinksCommand(
     return 0;
   }
 
-  // first could be the identifier or a flag — detect by leading '--'
   const isFlag = first.startsWith('--');
   const identifier = isFlag ? undefined : first;
   const parsed = parseArgs(isFlag ? argv : rest);
@@ -111,7 +103,6 @@ export async function runLinksCommand(
   const onlyOutgoing = getFlag(parsed, 'outgoing');
   const onlyIncoming = getFlag(parsed, 'incoming');
 
-  // Default: show both
   const showOutgoing = onlyOutgoing || (!onlyOutgoing && !onlyIncoming);
   const showIncoming = onlyIncoming || (!onlyOutgoing && !onlyIncoming);
 

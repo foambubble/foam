@@ -180,9 +180,8 @@ export async function loadWorkspaceFromDirectory(
   workspaceDir: string,
   options: LoadWorkspaceOptions & {
     /**
-     * Optional watcher to keep the in-memory graph in sync with on-disk
-     * changes. Used by long-running consumers (e.g. the MCP server). One-shot
-     * commands (most CLI subcommands) leave this undefined and read a snapshot.
+     * Keeps the in-memory graph in sync with on-disk changes. When omitted,
+     * the workspace is a snapshot.
      */
     watcher?: IWatcher;
   } = {}
@@ -190,10 +189,6 @@ export async function loadWorkspaceFromDirectory(
   const rootDir = path.resolve(workspaceDir);
   const rootUri = URI.file(rootDir);
 
-  // Cascade: workspace settings beat built-in defaults. The fallback must be
-  // a fully-resolved config so every getter has a final answer. User-level
-  // and env-level cascade layers don't exist today; the only env-driven
-  // config is the telemetry opt-out, which is read directly in resolveCliReporter.
   const workspaceSource = readFoamConfig(rootDir);
   const foamConfig = cascadeFoamConfig(
     [workspaceSource],

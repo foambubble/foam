@@ -21,12 +21,6 @@ Examples:
   foam config set telemetry.enabled false
 `;
 
-/**
- * Keys the CLI accepts for `foam config set/get`. Unknown keys are rejected
- * so users get an error on typos rather than silently writing dead entries.
- *
- * Add new entries as they become user-configurable.
- */
 const KNOWN_KEYS: Record<
   string,
   { parse: (raw: string) => unknown; format: (value: unknown) => string }

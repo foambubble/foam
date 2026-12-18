@@ -11,7 +11,7 @@ import path from 'node:path';
  *   3. $APPDATA/foam on Windows
  *   4. ~/.config/foam — default everywhere else
  *
- * Pure-ish: only reads env vars and `os.homedir()`. Does not touch disk.
+ * Does not touch disk.
  */
 export function getUserConfigDir(): string {
   const foamHome = process.env.FOAM_CONFIG_HOME;
@@ -39,8 +39,7 @@ export function getUserConfigPath(): string {
 }
 
 /**
- * Reads the raw on-disk config object (or `{}` if no file exists). Returns
- * the raw object so writers can round-trip unknown keys safely.
+ * Reads the raw on-disk config object (or `{}` if no file exists).
  */
 export function readRawUserConfig(): Record<string, unknown> {
   const configPath = getUserConfigPath();
@@ -55,8 +54,7 @@ export function readRawUserConfig(): Record<string, unknown> {
 }
 
 /**
- * Writes the raw config object atomically (write-then-rename). Preserves
- * any keys the caller already merged in.
+ * Writes the raw config object atomically (write-then-rename).
  */
 export function writeRawUserConfig(raw: Record<string, unknown>): void {
   const dir = getUserConfigDir();
@@ -74,8 +72,6 @@ export function writeRawUserConfig(raw: Record<string, unknown>): void {
  * Recognized falsy values: `0`, `false`, `off`, `no` (case-insensitive).
  * Recognized truthy values: `1`, `true`, `on`, `yes`. Anything else (or
  * unset) returns `undefined` — "no opinion."
- *
- * Pure: only reads `process.env`.
  */
 export function readEnvTelemetryOverride(): boolean | undefined {
   const raw = process.env.FOAM_TELEMETRY;

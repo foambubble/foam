@@ -18,15 +18,12 @@ import {
 import { serializeSearchMatch } from '../support/serializers';
 import { dim, path as pathColor } from '../support/colors';
 
-// Re-export domain function and types
 export {
   searchWorkspace,
   type PropertyFilter,
   type SearchMatch,
   type SearchOptions,
 } from '@foam/core';
-
-// ─── Help ─────────────────────────────────────────────────────────────────────
 
 export const SEARCH_HELP = `Usage: foam search [<query>] [options]
 
@@ -46,8 +43,6 @@ Options:
   --help                Show this help
 `;
 
-// ─── Formatting ───────────────────────────────────────────────────────────────
-
 export function formatSearchText(
   matches: SearchMatch[],
   workspace: FoamWorkspace,
@@ -66,15 +61,12 @@ export function formatSearchText(
     .join('\n');
 }
 
-// ─── Command runner ───────────────────────────────────────────────────────────
-
 export async function runSearchCommand(
   argv: string[],
   logger: CliLogger
 ): Promise<number> {
   if (argv.length === 0 || argv[0] === '--help' || argv[0] === '-h') {
     if (argv.length === 0) {
-      // allow no-arg invocation — filters only
     } else {
       logger.info(SEARCH_HELP);
       return 0;

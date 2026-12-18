@@ -8,8 +8,7 @@ import {
 } from '@foam/core';
 
 /**
- * Starlight asset strategy: every linked asset is copied to
- * `public/assets/<slugified-path>`.
+ * Every linked asset is copied to `public/assets/<slugified-path>`.
  */
 export const starlightAssetStrategy: AssetStrategy = {
   resolve(asset: Resource, context: ExportContext): AssetResolution {

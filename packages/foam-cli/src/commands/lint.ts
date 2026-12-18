@@ -18,8 +18,6 @@ import {
 } from '@foam/core';
 import { bold, dim, path as pathColor, warning } from '../support/colors';
 
-// ─── Help ─────────────────────────────────────────────────────────────────────
-
 export const LINT_HELP = `Usage: foam lint [options]
 
 Check workspace notes for issues.
@@ -38,8 +36,6 @@ Exit codes:
   1  Command error
 `;
 
-// ─── Types ────────────────────────────────────────────────────────────────────
-
 export interface LintResult {
   uri: string;
   path: string;
@@ -51,8 +47,6 @@ export interface LintResult {
     fixable: boolean;
   }>;
 }
-
-// ─── Domain ───────────────────────────────────────────────────────────────────
 
 const ALL_RULES = ['missing-heading', 'stale-definitions'] as const;
 
@@ -71,8 +65,6 @@ export function buildRules(
   }
   return rules;
 }
-
-// ─── Formatting ───────────────────────────────────────────────────────────────
 
 export function formatLintText(results: LintResult[]): string {
   if (results.length === 0) return '';
@@ -105,8 +97,6 @@ export function formatLintText(results: LintResult[]): string {
   lines.push(`${total > 0 ? bold(head) : head} ${breakdown}`);
   return lines.join('\n');
 }
-
-// ─── Command runner ───────────────────────────────────────────────────────────
 
 export async function runLintCommand(
   argv: string[],
@@ -198,7 +188,6 @@ export async function runLintCommand(
 
     if (results.length === 0) {
       if (format === 'text') {
-        // No output on clean — consistent with ESLint
       } else {
         logger.info(JSON.stringify([], null, 2));
       }

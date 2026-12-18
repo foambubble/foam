@@ -8,10 +8,8 @@ import {
 } from '@foam/core';
 
 /**
- * Starlight emits markdown — links become `[label](target#section)`. Both
- * intra-site note links and asset links use the same shape (just different
- * target paths). Excluded notes and unresolved links are left in place; the
- * pipeline still surfaces a diagnostic for those.
+ * Links become `[label](target#section)`. Excluded notes and unresolved
+ * links are left in place.
  */
 export const starlightLinkRewriter: SourceLinkRewriter = {
   rewrite(
@@ -30,9 +28,6 @@ export const starlightLinkRewriter: SourceLinkRewriter = {
     }
     if (resolved.resolution.kind === 'in-set') {
       const { targetResource, location } = resolved.resolution;
-      // Self-link: keep `target` empty so the result is a pure section
-      // anchor (`[label](#section)`) when there's a section, otherwise a
-      // bare alias-only update.
       const target = targetResource.uri.isEqual(note.uri) ? '' : location.href;
       return {
         kind: 'edit',
@@ -44,10 +39,8 @@ export const starlightLinkRewriter: SourceLinkRewriter = {
         }),
       };
     }
-    // in-set asset
     const { targetResource, assetResolution } = resolved.resolution;
     if (assetResolution.kind !== 'file') {
-      // Starlight only does file mode; defensive.
       return { kind: 'leave' };
     }
     return {

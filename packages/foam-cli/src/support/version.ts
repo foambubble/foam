@@ -6,8 +6,8 @@ declare const __CLI_VERSION__: string;
 declare const __CORE_VERSION__: string;
 
 const NPM_PACKAGE = 'foam-cli';
-const CHECK_INTERVAL_MS = 24 * 60 * 60 * 1000; // 24 hours
-const NOTIFY_INTERVAL_MS = 24 * 60 * 60 * 1000; // 24 hours
+const CHECK_INTERVAL_MS = 24 * 60 * 60 * 1000;
+const NOTIFY_INTERVAL_MS = 24 * 60 * 60 * 1000;
 
 export function getCurrentVersion(): string {
   return __CLI_VERSION__;
@@ -56,7 +56,6 @@ export function fetchLatestVersion(
       reject(new Error('Registry request timed out'));
     });
     if (options.allowProcessExit) {
-      // Allow the process to exit even if this request is still pending
       req.on('socket', (socket: { unref: () => void }) => socket.unref());
     }
   });
@@ -78,7 +77,6 @@ export function checkForUpdateNotice(): string | null {
     Date.now() - new Date(cache.lastChecked).getTime() > CHECK_INTERVAL_MS;
 
   if (shouldFetch) {
-    // Fire-and-forget background refresh — never awaited
     fetchLatestVersion({ allowProcessExit: true })
       .then(latestVersion => {
         State.writeUpdateCheck({
@@ -87,17 +85,13 @@ export function checkForUpdateNotice(): string | null {
           latestVersion,
         });
       })
-      .catch(() => {
-        // non-critical
-      });
+      .catch(() => {});
   }
 
   if (!cache || !isNewerVersion(cache.latestVersion, getCurrentVersion())) {
     return null;
   }
 
-  // Rate-limit: show the notice at most once per NOTIFY_INTERVAL_MS, regardless
-  // of how often the user invokes the CLI.
   const lastNotifiedMs = cache.lastNotified
     ? new Date(cache.lastNotified).getTime()
     : 0;

@@ -1,22 +1,9 @@
-/**
- * Minimal argument parser for foam CLI commands.
- *
- * Supports:
- *   --flag value
- *   --flag=value
- *   --flag          (boolean true)
- *   -h              (alias for --help)
- *   positional args
- *
- * Repeatable flags (e.g. --tag foo --tag bar) are collected via getStrings().
- */
-
 import path from 'node:path';
 import { type NoteRef, URI, FoamError } from '@foam/core';
 
 export interface ParsedArgs {
   options: Map<string, string | boolean>;
-  /** All values for each flag name, in order. Used for repeatable flags. */
+  /** All values for each flag name, in order. */
   multi: Map<string, string[]>;
   positionals: string[];
 }
@@ -87,7 +74,6 @@ export function getString(
   return typeof v === 'string' ? v : undefined;
 }
 
-/** Returns all values for a repeatable flag (e.g. --tag foo --tag bar). */
 export function getStrings(parsed: ParsedArgs, name: string): string[] {
   return parsed.multi.get(name) ?? [];
 }
@@ -126,8 +112,7 @@ export function resolveWorkspaceDir(
  * argument and/or a `--path <path>` flag. The path is resolved against
  * `rootDir` if relative.
  *
- * Throws `invalid_input` when neither is provided. The CLI runner is
- * responsible for catching this and rendering the appropriate help text.
+ * Throws `invalid_input` when neither is provided.
  */
 export function noteRefFromCliArgs(
   identifier: string | undefined,

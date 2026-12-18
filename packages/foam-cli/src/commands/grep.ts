@@ -11,8 +11,6 @@ import type { CliLogger, Format } from '../support/types';
 import { loadWorkspaceFromDirectory } from '../support/filesystem';
 import { dim, path as pathColor } from '../support/colors';
 
-// ─── Help ─────────────────────────────────────────────────────────────────────
-
 export const GREP_HELP = `Usage: foam grep <pattern> [options]
 
 Search note content (no workspace graph needed).
@@ -25,8 +23,6 @@ Options:
   --format <fmt>        text (default) or json
   --help                Show this help
 `;
-
-// ─── Domain ───────────────────────────────────────────────────────────────────
 
 export interface GrepMatch {
   uri: string;
@@ -41,11 +37,6 @@ export interface GrepOptions {
   context?: number;
 }
 
-/**
- * Search a list of file paths for lines matching the given pattern.
- * Callers are responsible for providing the file list — use the workspace
- * dataStore to ensure the same resources are searched as the workspace indexes.
- */
 export async function grepFiles(
   files: string[],
   pattern: string,
@@ -70,7 +61,6 @@ export async function grepFiles(
     }
 
     const lines = content.split('\n');
-    // Remove trailing empty line from split
     if (lines[lines.length - 1] === '') lines.pop();
 
     let fileMatched = false;
@@ -95,8 +85,6 @@ export async function grepFiles(
   return results;
 }
 
-// ─── Formatting ───────────────────────────────────────────────────────────────
-
 export function formatGrepText(
   matches: GrepMatch[],
   workspaceDir: string,
@@ -113,7 +101,6 @@ export function formatGrepText(
     const rel = path.relative(workspaceDir, match.uri);
 
     if (context > 0) {
-      // Separator between match groups
       if (
         prevUri !== null &&
         (prevUri !== match.uri || match.line > prevMatchLine + context * 2 + 1)
@@ -149,8 +136,6 @@ export function formatGrepText(
 
   return lines.join('\n');
 }
-
-// ─── Command runner ───────────────────────────────────────────────────────────
 
 export async function runGrepCommand(
   argv: string[],

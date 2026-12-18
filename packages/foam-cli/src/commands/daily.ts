@@ -21,8 +21,6 @@ import type { CliLogger, Format } from '../support/types';
 import type { CommandRunResult } from '../support/with-telemetry';
 import { dim, path as pathColor, success } from '../support/colors';
 
-// ─── Help ─────────────────────────────────────────────────────────────────────
-
 export const DAILY_HELP = `Usage: foam daily [options]
 
 Show or create the daily note for a date.
@@ -38,8 +36,6 @@ Options:
   --format <fmt>       text (default) or json
   --help               Show this help
 `;
-
-// ─── Domain ───────────────────────────────────────────────────────────────────
 
 export function parseDateArg(dateStr: string | undefined): Date {
   if (!dateStr) return new Date();
@@ -66,8 +62,8 @@ export interface DailyNote {
 }
 
 /**
- * Resolve the daily note the way desktop Foam does: the template's
- * `filepath` when it has one, otherwise `journal/YYYY-MM-DD.md`. Refuses while
+ * Resolves the daily note to the template's `filepath` when it has one,
+ * otherwise `journal/YYYY-MM-DD.md`. Refuses while
  * `foam.openDailyNote.*` settings Foam no longer reads would have placed it.
  */
 export async function resolveDailyNoteFile(
@@ -101,8 +97,6 @@ export async function resolveDailyNoteFile(
   const noteUri = asAbsoluteUri(note.filepath, foam.workspace.roots);
   return { uri: noteUri, content: note.content, templateUri };
 }
-
-// ─── Command runner ───────────────────────────────────────────────────────────
 
 export async function runDailyCommand(
   argv: string[],
@@ -149,21 +143,12 @@ export async function runDailyCommand(
   const notePath = noteUri.toFsPath();
 
   let exists = await dataStore.exists(noteUri);
-  // Telemetry state: we want to distinguish four scenarios on
-  // `cli.command-invoked`:
-  //   1. read-only lookup (`--create` not passed, or note already existed)
-  //   2. created a new note using the user's daily-note template
-  //   3. created a new note from the built-in `# title` fallback (no template)
-  // `mode` reflects what actually happened (did we write a file this run),
-  // not the user's intent — `--create` against an existing note resolves
-  // to `open` because nothing was written.
   let wroteFile = false;
 
   if (shouldCreate && !exists) {
     try {
       await dataStore.write(noteUri, note.content);
     } catch (err) {
-      // The note's path comes from the template's filepath, or the default.
       if (err instanceof FoamError && err.code === 'invalid_input') {
         throw new Error(
           `${err.message}. Check the daily note template's filepath.`
@@ -177,7 +162,6 @@ export async function runDailyCommand(
 
   const relPath = path.relative(rootDir, notePath);
 
-  // Get the Foam identifier if the note exists in the workspace
   const resource = workspace.find(noteUri);
   const id = resource
     ? workspace.getIdentifier(noteUri)
@@ -207,18 +191,6 @@ export async function runDailyCommand(
   };
 }
 
-/**
- * Builds the `cli.command-invoked` extras for `daily`.
- *
- * Always emits `mode`: `create` when this invocation wrote a new daily
- * note, `open` otherwise (read-only lookup, or `--create` against an
- * existing note where nothing was written).
- *
- * When `mode === 'create'` and a user-configured daily-note template was
- * applied, also emits `template-type: 'daily-note'` and `template-format`
- * derived from the template extension. Omits the template-* pair on the
- * built-in `# title` fallback path (same as in `note create`).
- */
 function buildTelemetryProperties(
   wroteFile: boolean,
   appliedTemplate: URI | undefined

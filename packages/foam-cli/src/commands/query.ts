@@ -21,8 +21,6 @@ import { loadWorkspaceFromDirectory } from '../support/filesystem';
 import { createNodeQueryStore } from '../support/node-query-store';
 import { dim, path as pathColor } from '../support/colors';
 
-// ─── Help ─────────────────────────────────────────────────────────────────────
-
 export const QUERY_HELP = `Usage: foam query <subcommand> [options]
 
 Manage saved queries (a.k.a. Smart Folders in VS Code). Saved queries live as
@@ -38,8 +36,6 @@ Common options:
   --format <fmt>        Output: text (default) or json
   --help                Show this help
 `;
-
-// ─── list ─────────────────────────────────────────────────────────────────────
 
 function formatListText(
   workspace: FoamWorkspace,
@@ -73,19 +69,13 @@ function countMatches(
   }
 }
 
-// ─── run ──────────────────────────────────────────────────────────────────────
-
 function formatRunText(workspace: FoamWorkspace, uris: URI[]): string {
   return uris.map(u => pathColor(uriToWorkspacePath(u, workspace))).join('\n');
 }
 
-// ─── show ─────────────────────────────────────────────────────────────────────
-
 function readQueryFile(uri: URI): Promise<string> {
   return readFile(uri.toFsPath(), 'utf8');
 }
-
-// ─── Command runner ───────────────────────────────────────────────────────────
 
 export async function runQueryCommand(
   argv: string[],

@@ -47,8 +47,8 @@ export const computeStarlightRoute = (
 };
 
 /**
- * Starlight locator. Notes get slugified routes; sections are normal
- * heading ids (Astro scopes them per-page already).
+ * Notes get slugified routes; sections are normal heading ids (Astro scopes
+ * them per-page already).
  */
 export const starlightLocator: PublishLocator = {
   locate(uri: URI, context: ExportContext): PublishLocation | null {

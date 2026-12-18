@@ -1,7 +1,3 @@
-// JSON serializers — convert command return shapes (which carry URI objects)
-// into wire-format JSON for CLI output. URI objects are flattened to their
-// fsPath; a workspace-relative `path` field is added for display.
-
 import {
   FoamWorkspace,
   uriToWorkspacePath,

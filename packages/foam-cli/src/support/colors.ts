@@ -1,7 +1,3 @@
-// Tiny zero-dep ANSI color helpers for foam-cli.
-// Colors are decoration only: every helper returns the input unchanged when
-// colors are disabled, so output stays scriptable in non-TTY contexts.
-
 const RESET = '\x1b[0m';
 
 const CODES = {

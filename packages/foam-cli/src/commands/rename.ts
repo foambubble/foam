@@ -22,10 +22,7 @@ import {
 import type { CliLogger, Format } from '../support/types';
 import { dim, path as pathColor, success } from '../support/colors';
 
-// Re-export domain functions
 export { renameNote, renameTag, renameSection, renameBlock } from '@foam/core';
-
-// ─── Help ────────────────────────────────────────────────────────────────────
 
 export const RENAME_HELP = `Usage: foam rename <subcommand> [options]
 
@@ -43,8 +40,6 @@ Options (all subcommands):
   --format <fmt>       text (default) or json
   --help               Show this help
 `;
-
-// ─── Command runner ───────────────────────────────────────────────────────────
 
 export async function runRenameCommand(
   argv: string[],

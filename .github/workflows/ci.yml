@@ -22,15 +22,24 @@ jobs:
   lint:
     name: Lint
     runs-on: ubuntu-22.04
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
-      - name: Run oxlint
-        uses: oxc-project/oxlint-action@v3.0.0
+      - name: Setup Node
+        uses: actions/setup-node@v7
         with:
-          working-directory: packages/foam-vscode
-          config: .oxlintrc.json
-          all-files: 'true'
+          node-version: '22'
+      - name: Restore Dependencies
+        uses: actions/cache@v6
+        with:
+          path: |
+            node_modules
+            */*/node_modules
+          key: ${{ runner.os }}-${{ hashFiles('**/yarn.lock') }}-${{ secrets.CACHE_VERSION }}
+      - name: Install Dependencies
+        run: yarn
+      - name: Lint every package
+        run: yarn lint
 
   test:
     name: Build and Test

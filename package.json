@@ -25,6 +25,7 @@
     "lint": "lerna run lint && yarn test:lint-rules",
     "test:lint-rules": "node --test scripts/oxlint/foam-plugin.test.mjs",
     "format": "prettier --write \"**/*.ts\"",
+    "format:check": "prettier --check \"**/*.ts\"",
     "watch": "lerna run watch --concurrency 20",
     "foam": "yarn workspace @foam/cli foam",
     "agent-loop": "yarn workspace @foam/agent-loop start",
@@ -37,6 +38,7 @@
     "husky": "^9.1.7",
     "lerna": "^8.2.2",
     "oxlint": "^1.57.0",
+    "prettier": "^3.10.3",
     "vite-tsconfig-paths": "^6.1.1"
   },
   "engines": {

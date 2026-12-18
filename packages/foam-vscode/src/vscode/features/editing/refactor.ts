@@ -234,7 +234,7 @@ export default async function activate(
      * note and attachment extensions, and a directory rename is reported at
      * directory granularity on several platforms, so the per-file creates that
      * would otherwise re-index these files may never arrive. Doing it here
-     * makes the rename self-contained and platform-independent (issue #1696).
+     * makes the rename self-contained and platform-independent.
      */
     vscode.workspace.onDidRenameFiles(e => {
       for (const { oldUri } of e.files) {

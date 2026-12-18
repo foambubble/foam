@@ -130,7 +130,7 @@ function createVsCodeQueryOps(workspaceRoot: URI) {
   return {
     list: async (pattern: string): Promise<URI[]> => {
       // Root the search at the pattern's literal directory prefix: from the
-      // workspace root, ripgrep walks the whole workspace (#1747).
+      // workspace root, ripgrep walks the whole workspace.
       const segments = pattern.split('/');
       const firstGlobSegment = segments.findIndex(s => /[*?{[]/.test(s));
       // No glob characters at all means the pattern names a single file: its

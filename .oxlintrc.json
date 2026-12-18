@@ -46,6 +46,22 @@
       "error",
       { "assertFunctionNames": ["expect*", "waitForNote*"] }
     ],
-    "jest/require-to-throw-message": "off"
-  }
+    "jest/require-to-throw-message": "off",
+    "foam/no-issue-refs": "error"
+  },
+  "overrides": [
+    {
+      "files": [
+        "**/*.test.ts",
+        "**/*.spec.ts",
+        "**/*.ui.ts",
+        "**/*.bench.ts",
+        "**/test/**",
+        "**/__mocks__/**"
+      ],
+      "rules": {
+        "foam/no-issue-refs": "off"
+      }
+    }
+  ]
 }

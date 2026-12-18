@@ -74,8 +74,6 @@ export default async function activate(
  * Placeholders are created as links so that when clicking on them a new note will be created.
  * Definitions are automatically invoked by VS Code on hover, whereas links require
  * the user to explicitly clicking - and we want the note creation to be explicit.
- *
- * Also see https://github.com/foambubble/foam/pull/724
  */
 export class NavigationProvider
   implements
@@ -199,7 +197,6 @@ export class NavigationProvider
       // For direct path links, check if the file actually exists on disk even
       // though it's not indexed in the workspace (e.g. extensionless files like
       // .editorconfig that no provider recognises). If so, open it directly.
-      // See: https://github.com/foambubble/foam/issues/1379
       if (targetLink.type === 'link') {
         const realUri = uri.with({ scheme: 'file' });
         if (await fileExists(realUri)) {
@@ -224,7 +221,6 @@ export class NavigationProvider
     const targetResource = this.workspace.get(uri);
 
     // Attachments (PDFs, docs, etc.) and images are surfaced as DocumentLinks.
-    // See: https://github.com/foambubble/foam/issues/1675
     if (
       targetResource?.type === 'attachment' ||
       targetResource?.type === 'image'
@@ -342,7 +338,6 @@ export class NavigationProvider
     // resolves the editor correctly at every settings scope.
     // Direct markdown links ([text](file.pdf)) are handled by the built-in Markdown
     // extension
-    // See: https://github.com/foambubble/foam/issues/1675
     const attachmentLinks: vscode.DocumentLink[] = targets
       .filter(o => {
         if (o.target.isPlaceholder()) return false;
@@ -372,7 +367,6 @@ export class NavigationProvider
         placeholders.map(async o => {
           // For direct path links, skip if the file actually exists on disk but
           // isn't indexed (e.g. extensionless dotfiles). VS Code handles them natively.
-          // See: https://github.com/foambubble/foam/issues/1379
           if (o.link.type === 'link') {
             const realUri = o.target.with({ scheme: 'file' });
             if (await fileExists(realUri)) {

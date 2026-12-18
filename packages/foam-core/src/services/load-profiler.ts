@@ -9,9 +9,6 @@ import type { ParseSample } from './markdown-parser';
  * "Foam waited N minutes for a busy extension host". This profiler splits that
  * wall clock into the work Foam actually does — reading files and parsing
  * markdown — and reports the remainder as unaccounted time.
- *
- * See issue #1689, where a user reported a 4789477ms (~80 min) workspace load
- * for a corpus that parses in ~14s.
  */
 
 /** How many of the slowest notes to keep for the report. */

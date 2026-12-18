@@ -1,7 +1,7 @@
 /**
  * Measurements of the JavaScript host Foam runs in — the VS Code extension
  * host, the CLI process, or a test runner. Used to complete the load report
- * (see `LoadProfiler`, issue #1689).
+ * (see `LoadProfiler`).
  *
  * Everything here is host-agnostic by construction: no Node-only APIs are
  * assumed (`process` is feature-detected, `unref` is optional-chained), so it
@@ -12,8 +12,8 @@
  * Measures how long the host event loop is blocked.
  *
  * In VS Code, Foam shares a single thread with every other extension. When a
- * workspace load takes far longer than the work Foam actually does (issue
- * #1689), the missing time is either Foam blocking the thread with one long
+ * workspace load takes far longer than the work Foam actually does, the
+ * missing time is either Foam blocking the thread with one long
  * synchronous parse, or Foam being starved by something else on that thread —
  * including V8 spending its time in GC. Those need different fixes, and only
  * the lag distinguishes them:

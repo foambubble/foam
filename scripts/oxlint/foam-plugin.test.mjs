@@ -81,6 +81,48 @@ tester.run('no-module-mocks', plugin.rules['no-module-mocks'], {
   ],
 });
 
+tester.run('no-issue-refs', plugin.rules['no-issue-refs'], {
+  valid: [
+    '// VS Code reports the range in UTF-16 code units\nconst x = 1;',
+    '// See https://github.com/microsoft/vscode/issues/12345\nconst x = 1;',
+    '// microsoft/vscode#12345 drops the selection\nconst x = 1;',
+    "const color = '#1234';",
+    '// &#123; is an escaped brace\nconst x = 1;',
+    '// Muted text is #333, as in the default theme\nconst x = 1;',
+    '// Borders use #999\nconst x = 1;',
+  ],
+  invalid: [
+    {
+      code: '// Fixes the path doubling (#1537)\nconst x = 1;',
+      errors: [{ messageId: 'issueRef' }],
+    },
+    {
+      code: '/** Opens unsaved, see #1243. */\nexport const x = 1;',
+      errors: [{ messageId: 'issueRef' }],
+    },
+    {
+      code: '// See: https://github.com/foambubble/foam/issues/1379\nconst x = 1;',
+      errors: [{ messageId: 'issueRef' }],
+    },
+    {
+      code: '// See https://github.com/foambubble/foam/pull/537\nconst x = 1;',
+      errors: [{ messageId: 'issueRef' }],
+    },
+    {
+      code: '// foambubble/foam#1689\nconst x = 1;',
+      errors: [{ messageId: 'issueRef' }],
+    },
+    {
+      code: '// Works around issue 1234\nconst x = 1;',
+      errors: [{ messageId: 'issueRef' }],
+    },
+    {
+      code: '// Kept as it was before PR 1764\nconst x = 1;',
+      errors: [{ messageId: 'issueRef' }],
+    },
+  ],
+});
+
 tester.run('require-disable-reason', plugin.rules['require-disable-reason'], {
   valid: [
     '// eslint-disable-next-line no-console -- the CLI prints to stdout\nconsole.log(1);',

@@ -45,7 +45,7 @@ export const getTemplatesDir = () =>
   getTemplatesDirIn(fromVsCodeUri(workspace.workspaceFolders[0].uri));
 
 // Default templates are looked up in every root, so one kept in a notes
-// folder added as a secondary root works in every workspace (#1711).
+// folder added as a secondary root works in every workspace.
 const getAllTemplatesDirs = () =>
   workspace.workspaceFolders.map(folder =>
     getTemplatesDirIn(fromVsCodeUri(folder.uri))
@@ -66,7 +66,7 @@ export const getDailyNoteTemplateUri = () =>
   );
 
 // Each search is rooted at a templates folder: a workspace-relative glob
-// makes ripgrep walk the whole workspace, node_modules included (#1747).
+// makes ripgrep walk the whole workspace, node_modules included.
 // Only the files directly in the folder are templates, as in `foam list
 // templates`, so the pattern stays non-recursive.
 export async function getTemplates(): Promise<URI[]> {
@@ -140,7 +140,7 @@ export async function askUserForTemplate() {
       });
       // The label only shows the basename, so keep the listed file itself:
       // it may be in a subfolder, or in another root of a multi-root
-      // workspace (#1711).
+      // workspace.
       return { ...item, templateUri };
     })
   );

@@ -30,8 +30,7 @@ export function buildWatchGlob(extensions: string[]): string {
  * The attachment extensions come from the provider rather than from
  * `foam.files.attachmentExtensions`, because the provider also treats images
  * as attachments regardless of that setting. Reading the setting directly left
- * images unwatched, so a pasted image only showed up after a window reload
- * (issue #1697).
+ * images unwatched, so a pasted image only showed up after a window reload.
  */
 export function buildWorkspaceWatchGlob(
   notesExtensions: string[],

@@ -76,7 +76,7 @@ export interface NoteCreationHooks {
   /**
    * Opens the note as an unsaved editor instead of writing a file. Providing
    * it declares the capability: a markdown template with no `filepath` and
-   * no `fallbackFilepath` then opens unsaved (#1243). `uri`
+   * no `fallbackFilepath` then opens unsaved. `uri`
    * is where saving it should go — named after the title when one is known,
    * and already resolved and checked like a file target (a file may exist
    * there when `onFileExists` returned `'keep'`) — or `undefined`

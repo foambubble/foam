@@ -188,7 +188,7 @@ export const bootstrap = async ({
     );
 
     // Coalesce a burst of creates into a single refresh, then
-    // process every accumulated URI. (issue #1668)
+    // process every accumulated URI.
     const onDidCreateBatch = Event.debounce<
       URI,
       { uri: URI; requestedAt: number }[]

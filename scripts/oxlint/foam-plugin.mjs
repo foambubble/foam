@@ -119,6 +119,32 @@ const noModuleMocks = {
   },
 };
 
+const FOAM_ISSUE_REF =
+  /(?:^|[^\w&/])#[1-9]\d{3,4}\b|\b(?:issues?|PRs?|pull requests?)\s+#?[1-9]\d{2,4}\b|foambubble\/foam(?:#\d|\/(?:issues|pull)\/\d)/i;
+
+const noIssueRefs = {
+  meta: {
+    type: 'suggestion',
+    docs: { description: 'Disallow Foam issue references in comments.' },
+    messages: {
+      issueRef:
+        "Say what the code must do, or what it can't change, instead of which Foam issue asked for it: git keeps that history. Tests may name the issue they cover.",
+    },
+    schema: [],
+  },
+  create(context) {
+    return {
+      Program() {
+        for (const comment of context.sourceCode.getAllComments()) {
+          if (FOAM_ISSUE_REF.test(comment.value)) {
+            context.report({ node: comment, messageId: 'issueRef' });
+          }
+        }
+      },
+    };
+  },
+};
+
 const DISABLE_DIRECTIVE =
   /^\s*(?:eslint|oxlint)-disable(?:-next-line|-line)?(?:\s|$)/;
 const REASON = /\s--\s+\S/;
@@ -156,6 +182,7 @@ export default {
     'no-uri-file': noUriFile,
     'no-legacy-shim-files': noLegacyShimFiles,
     'no-module-mocks': noModuleMocks,
+    'no-issue-refs': noIssueRefs,
     'require-disable-reason': requireDisableReason,
   },
 };

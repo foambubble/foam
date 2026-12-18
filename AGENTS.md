@@ -83,6 +83,7 @@ Some of these are checks, and a failing check says what to do instead. When the 
 | No `URI.file` in `foam-vscode` source (fine in the CLI, the MCP server and tests)                                      | `foam/no-uri-file`            |
 | Nothing new in `foam-vscode/src/core/`, which only holds the `model/foam.ts` shim                                      | `foam/no-legacy-shim-files`   |
 | A disable directive says why, after `--`                                                                               | `foam/require-disable-reason` |
+| No Foam issue numbers in production-code comments (tests may name theirs)                                              | `foam/no-issue-refs`          |
 | No `.only` left in tests                                                                                               | `jest/no-focused-tests`       |
 | `foam-core` tests don't mock modules (`vi.mock`): pass the dependency in, or use the real thing                        | `foam/no-module-mocks`        |
 | `foam-core` imports no Node built-ins; `foam-vscode` uses `workspace.fs`, and its domain folders don't import `vscode` | `no-restricted-imports`       |

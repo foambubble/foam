@@ -49,7 +49,6 @@ export default async function activate(
     /**
      * always jump to the closing bracket, but jump back the cursor when commit
      * by alias divider `|` and section divider `#`
-     * See https://github.com/foambubble/foam/issues/962,
      */
     vscode.commands.registerCommand(
       COMPLETION_CURSOR_MOVE.command,

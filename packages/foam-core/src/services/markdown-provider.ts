@@ -169,7 +169,6 @@ export class MarkdownResourceProvider implements ResourceProvider {
           // Use getDirectory().joinPath() rather than URI.resolve() to avoid
           // inheriting the parent's .md extension on files with no extension
           // (e.g. dotfiles like .editorconfig, where posix.extname returns '').
-          // See: https://github.com/foambubble/foam/issues/1379
           const directResolvedUri = resource.uri.getDirectory().joinPath(path);
           targetUri =
             workspace.find(path, resource.uri)?.uri ??
@@ -233,7 +232,7 @@ export function createMarkdownReferences(
       // A wikilink's definition is Foam's to maintain, so the link is resolved
       // by what it points at and not by the URL its definition carries today:
       // read that way, a definition disagreeing with the setting would confirm
-      // itself and never be corrected (#1819).
+      // itself and never be corrected.
       const targetUri = workspace.resolveLink(
         resource,
         link.type === 'wikilink' ? { ...link, definition: undefined } : link

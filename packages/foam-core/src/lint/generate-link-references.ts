@@ -46,8 +46,8 @@ export const generateLinkReferences = (
         link.definition.label === def.label
     );
   // A definition Foam owns is held to the setting even when it is already in
-  // the file, otherwise a workspace can never converge on one spelling
-  // (#1819). Only the URL is compared, so a hand-edited title survives.
+  // the file, otherwise a workspace can never converge on one spelling.
+  // Only the URL is compared, so a hand-edited title survives.
   const toCorrectWikilinkDefinitions = existingWikilinkDefinitions.flatMap(
     existingDef => {
       const updatedDef = updatedWikilinkDefinitions.find(

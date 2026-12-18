@@ -126,7 +126,7 @@ export async function activate(context: ExtensionContext) {
     context.subscriptions.push(watcher);
     // Attributes the workspace load time to reading vs parsing vs neither, so
     // that a slow startup reported by a user can be diagnosed from the log
-    // alone. See issue #1689.
+    // alone.
     const profiler = new LoadProfiler();
     const eventLoopMonitor = new EventLoopMonitor();
 

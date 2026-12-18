@@ -90,7 +90,7 @@ export function* lazyExecutor<T>(functions: Array<() => T>): Generator<T> {
  * Without a cap, `Promise.all(items.map(fn))` schedules every task at once.
  * For I/O-heavy tasks like reading file contents this can hold the bytes of
  * every file resident in memory simultaneously, which on large workspaces
- * exhausts the V8 external-memory budget (see issue #1167).
+ * exhausts the V8 external-memory budget.
  *
  * @param items - the items to process
  * @param limit - the maximum number of tasks running concurrently

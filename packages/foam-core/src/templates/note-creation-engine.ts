@@ -43,7 +43,7 @@ export interface ProcessTemplateOptions {
   /**
    * Whether the client can open the note as an unsaved editor. When set, a
    * markdown template with no `filepath` and no `defaultFilepath` yields an
-   * `UnsavedNoteResult` (#1243), suggesting a name only when a title is
+   * `UnsavedNoteResult`, suggesting a name only when a title is
    * already available (see `Resolver.isTitleAvailable`) — the title prompt
    * belongs to the template's content, not to its target. Clients without
    * the capability keep deriving a filename from the title.
@@ -179,7 +179,7 @@ export class NoteCreationEngine {
     }
 
     // The target is decided by `filepath` alone, the title prompt by the
-    // content alone (#1243): without a `filepath` the note opens unsaved,
+    // content alone: without a `filepath` the note opens unsaved,
     // and a title, when the template uses one, only suggests its name.
     if (!templateFilepath && options.canOpenUnsaved) {
       return resolver.isTitleAvailable()
@@ -203,7 +203,7 @@ export class NoteCreationEngine {
 
   /**
    * Turns a template filepath into a target URI: sanitized, absolute paths
-   * resolved via the workspace (fixes #1537 path doubling), relative ones
+   * resolved via the workspace, relative ones
    * left relative for the caller to resolve, with backslashes normalized to
    * forward slashes (mirrors fromFsPath).
    */

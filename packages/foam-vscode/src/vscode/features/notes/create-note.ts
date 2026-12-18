@@ -86,7 +86,6 @@ interface CreateNoteArgs {
 }
 
 /**
- * Related to #1505.
  * This function forces the date to be local by removing any time information and
  * adding a local time (noon) to it.
  * @param dateString The date string, either in YYYY-MM-DD format or any format parsable by Date()

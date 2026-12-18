@@ -3,7 +3,7 @@
 /**
  * Markdown-it plugin to handle wikilink aliases in tables.
  *
- * This plugin addresses issue #1544 where wikilink aliases (e.g., [[note|alias]])
+ * Without it, wikilink aliases (e.g., [[note|alias]])
  * are incorrectly split into separate table cells because the pipe character `|`
  * is used both as a wikilink alias separator and a table column separator.
  *
@@ -17,7 +17,7 @@
  * Doing this ONCE per render (not inside the per-line table rule) is essential:
  * markdown-it invokes block rules as candidates on many lines, so re-scanning
  * the whole source inside the table rule was O(lines × docSize) and froze the
- * preview on large notes (#1689).
+ * preview on large notes.
  */
 
 // Unique placeholder that's unlikely to appear in normal markdown text

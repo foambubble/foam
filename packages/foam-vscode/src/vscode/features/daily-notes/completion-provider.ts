@@ -49,7 +49,6 @@ export const fixedSnippetsProvider: CompletionItemProvider = {
     if (context.triggerKind === CompletionTriggerKind.Invoke) {
       // Return [] to fall back to VS Code's word-based suggestions when
       // completion is triggered without the trigger character.
-      // See https://github.com/foambubble/foam/pull/417
       return [];
     }
     const afterCompletion = getFoamVsCodeConfig(

@@ -147,8 +147,8 @@ export const markdownItWikilinkNavigation = (
   });
   // VS Code builds the outline and heading slugs from each heading's text
   // tokens, and skips the custom tokens markdown-it-regex creates. Give each
-  // wikilink token a text child holding the link source, so headings keep it
-  // (#1810). Rendering still goes through `replace` above.
+  // wikilink token a text child holding the link source, so headings keep it.
+  // Rendering still goes through `replace` above.
   md.core.ruler.push('connect-wikilinks-text', state => {
     for (const block of state.tokens) {
       for (const token of block.children ?? []) {

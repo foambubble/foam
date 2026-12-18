@@ -1,4 +1,5 @@
 import { defineConfig } from 'vitest/config';
+import { PERF_CURRENT } from './src/perf-paths';
 
 /**
  * Config for performance benchmarks (`*.bench.ts`), run via `yarn bench` and
@@ -14,10 +15,6 @@ import { defineConfig } from 'vitest/config';
  * off the package root). In CI the baseline is restored there from the Actions
  * cache after the build step; see .github/workflows/ci.yml.
  */
-export const PERF_DIR = 'out/perf';
-export const PERF_CURRENT = `${PERF_DIR}/perf-current.json`;
-export const PERF_BASELINE = `${PERF_DIR}/perf-baseline.json`;
-
 export default defineConfig({
   test: {
     globals: true,

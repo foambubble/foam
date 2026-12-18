@@ -1,5 +1,5 @@
 import { definePerfRegressionSuite } from '../../../scripts/perf/regression-suite.mjs';
-import { PERF_CURRENT, PERF_BASELINE } from '../vitest.bench.config';
+import { PERF_CURRENT, PERF_BASELINE } from './perf-paths';
 
 // Perf gate for foam-core: baseline comparison (cross-run) + scaling shape
 // (intra-run). Both read the one `yarn bench` JSON. See scripts/perf/.

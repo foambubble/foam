@@ -55,12 +55,10 @@ describe('Tags tree panel', () => {
       parentTagItem
     )) as TagItem[];
 
-    childTreeItems.forEach(child => {
-      if (child instanceof TagItem) {
-        // eslint-disable-next-line jest/no-conditional-expect
-        expect(child.label).toEqual('child');
-      }
-    });
+    const childLabels = childTreeItems
+      .filter(child => child instanceof TagItem)
+      .map(child => child.label);
+    expect(childLabels).toEqual(['child']);
   });
 
   it('handles a single parent and multiple child tag', async () => {
@@ -89,14 +87,10 @@ describe('Tags tree panel', () => {
       parentTagItem
     )) as TagItem[];
 
-    childTreeItems.forEach(child => {
-      if (child instanceof TagItem) {
-        // eslint-disable-next-line jest/no-conditional-expect
-        expect(['child', 'subchild']).toContain(child.label);
-        // eslint-disable-next-line jest/no-conditional-expect
-        expect(child.label).not.toEqual('parent');
-      }
-    });
+    const childLabels = childTreeItems
+      .filter(child => child instanceof TagItem)
+      .map(child => child.label);
+    expect(childLabels.sort()).toEqual(['child', 'subchild']);
     expect(childTreeItems).toHaveLength(2);
   });
 

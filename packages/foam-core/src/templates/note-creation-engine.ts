@@ -236,7 +236,7 @@ export class NoteCreationEngine {
     }
 
     // Optional: Validate filepath doesn't contain dangerous characters
-    const invalidChars = /[<>:"|?*\x00-\x1F]/; // eslint-disable-line no-control-regex
+    const invalidChars = /[<>:"|?*\x00-\x1F]/; // eslint-disable-line no-control-regex -- control characters are what it rejects
     if (invalidChars.test(result.filepath.path)) {
       throw new Error(
         'JavaScript template result "filepath" contains invalid characters'

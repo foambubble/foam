@@ -46,6 +46,7 @@ let _expect: any = null;
 
 async function getExpect() {
   if (_expect) return _expect;
+  // eslint-disable-next-line foam/no-dynamic-import -- chai is ESM-only and this file compiles to CommonJS
   const chai = await import('chai');
   chai.use(JestChaiExpect);
   chai.use(JestExtend);

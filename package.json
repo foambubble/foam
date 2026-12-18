@@ -22,7 +22,8 @@
     "test:unit": "lerna run test:unit",
     "test:e2e": "lerna run test:e2e",
     "bench": "yarn workspaces run bench",
-    "lint": "lerna run lint",
+    "lint": "lerna run lint && yarn test:lint-rules",
+    "test:lint-rules": "node --test scripts/oxlint/foam-plugin.test.mjs",
     "format": "prettier --write \"**/*.ts\"",
     "watch": "lerna run watch --concurrency 20",
     "foam": "yarn workspace @foam/cli foam",
@@ -35,6 +36,7 @@
     "all-contributors-cli": "^6.16.1",
     "husky": "^9.1.7",
     "lerna": "^8.2.2",
+    "oxlint": "^1.57.0",
     "vite-tsconfig-paths": "^6.1.1"
   },
   "engines": {

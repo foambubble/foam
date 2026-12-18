@@ -1,6 +1,7 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
   "plugins": ["eslint", "typescript", "unicorn", "oxc", "jest"],
+  "jsPlugins": ["./scripts/oxlint/foam-plugin.mjs"],
   "categories": {
     "correctness": "error"
   },
@@ -26,6 +27,9 @@
     "typescript/no-unsafe-declaration-merging": "off",
     "unicorn/no-new-array": "off",
     "jest/no-focused-tests": "error",
+    "unicorn/no-abusive-eslint-disable": "error",
+    "foam/no-dynamic-import": "error",
+    "foam/require-disable-reason": "error",
     "jest/valid-expect": ["error", { "maxArgs": 2 }],
     "jest/no-standalone-expect": [
       "error",

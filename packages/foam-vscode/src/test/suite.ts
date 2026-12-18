@@ -83,6 +83,7 @@ export async function run(): Promise<void> {
   }
 
   try {
+    // eslint-disable-next-line foam/no-dynamic-import -- vitest/node is ESM-only and this file compiles to CommonJS
     const { startVitest } = await import('vitest/node');
 
     const vitest = await startVitest('test', [], {

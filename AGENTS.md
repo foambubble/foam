@@ -66,7 +66,7 @@ Lint is oxlint (`yarn lint`; the pre-push hook runs it too). Formatting is Prett
 `*.test.ts` are unit tests (Vitest, Node). `*.spec.ts` are integration tests needing the VS Code extension host. Both live alongside the code in `src/`. A test is integration if it depends on `vscode`, directly or transitively. A `*.spec.ts` starting with `/* @unit-ready */` can run against the mock `vscode` module — those run in both `test:unit` and `test:e2e`, intentionally. `*.ui.ts` are UI tests that drive a real VS Code window, for `_verify: ui_` criteria; a pull request's checks run only the ones it adds (all of them if it changes the UI test harness), so run any you add or change. Details in `docs/dev/testing-conventions.md`.
 
 - When a feature has a domain layer and a VS Code adapter, domain behavior (what is detected, which edits are produced) goes in `*.test.ts` and adapter plumbing (diagnostics collection, code actions, editor edits) in `*.spec.ts`. Don't re-assert domain results in the spec.
-- Keep mocking minimal. Never mock anything in `packages/foam-core`. Write code that's testable without mocks; use real I/O in temp directories when needed.
+- Keep mocking minimal. Write code that's testable without mocks; use real I/O in temp directories when needed.
 - Use the helpers in `packages/foam-vscode/src/test/` (`test-utils.ts`, `test-utils-vscode.ts`, `test-datastore.ts`) and `packages/foam-core/test/`.
 - Set up and tear down inside the test case rather than `beforeEach`, unless that's genuinely clearer.
 - Name test cases after the behavior being verified — they document expected behavior. Cover happy paths and edge cases.
@@ -75,13 +75,25 @@ Lint is oxlint (`yarn lint`; the pre-push hook runs it too). Formatting is Prett
 
 ## Conventions with teeth
 
+Some of these are checks, and a failing check says what to do instead. When the same correction comes up twice, add a check rather than a paragraph: Foam's own lint rules are in `scripts/oxlint/foam-plugin.mjs`, tested by `yarn test:lint-rules`.
+
+| Convention                                                                                                             | Enforced by                   |
+| ---------------------------------------------------------------------------------------------------------------------- | ----------------------------- |
+| Static imports only, no `import()`                                                                                     | `foam/no-dynamic-import`      |
+| No `URI.file` in `foam-vscode` source (fine in the CLI, the MCP server and tests)                                      | `foam/no-uri-file`            |
+| Nothing new in `foam-vscode/src/core/`, which only holds the `model/foam.ts` shim                                      | `foam/no-legacy-shim-files`   |
+| A disable directive says why, after `--`                                                                               | `foam/require-disable-reason` |
+| No `.only` left in tests                                                                                               | `jest/no-focused-tests`       |
+| `foam-core` tests don't mock modules (`vi.mock`): pass the dependency in, or use the real thing                        | `foam/no-module-mocks`        |
+| `foam-core` imports no Node built-ins; `foam-vscode` uses `workspace.fs`, and its domain folders don't import `vscode` | `no-restricted-imports`       |
+| Every lint rule is an error or off, and no disable directive is unused                                                 | the `lint` scripts' flags     |
+| Strict TypeScript in `foam-core`, `foam-cli` and `foam-mcp`                                                            | `tsc`                         |
+
 **`packages/foam-core` is the platform-agnostic core.** No `vscode` import. No Node `path` — it runs in browser and React Native too, so use the POSIX-safe helpers in `src/utils/path.ts` (`relativeTo`, `joinPath`, `getBasename`, `getExtension`, `getDirectory`). vm-dependent scripting exports (`TemplateLoader`, `resolveDailyNote`, `noteCreate`, `renderJsQuery`) live behind the `@foam/core/scripting` subpath to keep the main barrel bundler-safe.
 
 **Separate domain logic from VS Code bindings everywhere, not only in core.** In `foam-vscode`, `src/lint/` and `src/daily-note/` are domain code with no `vscode` import; `src/vscode/` is the adapter that reads config, registers commands and providers, and calls in. Domain functions take explicit parameters — the VS Code layer reads `getFoamVsCodeConfig` and passes values in; the domain function never reads config itself. A thin `vscode` dependency (progress, logging) doesn't make a file VS Code-specific: replace that one import with a small interface rather than moving the whole file into the adapter layer.
 
-`packages/foam-vscode/src/core/` is a legacy shim holding only `model/foam.ts` (extends core's `Foam` with `embeddings`). Don't add to it.
-
-**Changes don't carry changeset fragments.** Leave `.changeset/` alone: fragments are written at release time from the history on `main`, following `docs/dev/releasing-foam.md`. That includes its rule that a `@foam/core` bump also lists `foam-vscode` and `@foam/cli`, which bundle core and so aren't cascaded by Changesets.
+**Changeset fragments are written at release time** from the history on `main`, following `docs/dev/releasing-foam.md`. That includes its rule that a `@foam/core` bump also lists `foam-vscode` and `@foam/cli`, which bundle core and so aren't cascaded by Changesets.
 
 **URIs throughout, paths only at the edges.** Domain code takes and returns `URI`, not path strings — consistent with `FoamWorkspace.find(uri)`, `FoamGraph.getLinks(uri)`, `Resource.uri`.
 
@@ -91,10 +103,6 @@ function listOrphans(workspace, graph, rootDir: string): NoteItem[]; // ❌
 ```
 
 Path strings appear only at I/O boundaries (`IDataStore` converting URI ↔ fs path), external wire formats (CLI args, MCP inputs, JSON), and human-readable display fields alongside the URI.
-
-`URI.file(path)` is for paths on the local file system, so it's fine in the CLI, the MCP server and tests. Don't use it in `foam-vscode` source: a VS Code workspace may be virtual or in the browser, where `file:` is the wrong scheme. Take URIs from VS Code (`fromVsCodeUri`) or derive them from one (`root.joinPath(...)`, `root.forPath(...)`).
-
-**Static imports only.** No `await import(...)` or `import(...)` in source or tests. For late-bound mocks use a top-level `vi.mock`, dependency injection, or an explicit hook.
 
 **No wrappers that just rename a call.** Before extracting a helper, ask whether it adds clarity, reuse, or non-trivial logic. An `applyNoteEdits(text, issues)` that only calls `TextEdit.apply` is noise — call `TextEdit.apply`.
 

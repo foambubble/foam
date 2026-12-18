@@ -221,7 +221,8 @@ async function pickSaveLocation(
   const root = vscode.workspace.workspaceFolders?.[0]?.uri;
   const defaultUri = root
     ? vscode.Uri.joinPath(root, defaultName)
-    : vscode.Uri.file(defaultName);
+    : // eslint-disable-next-line foam/no-uri-file -- with no folder open there is no URI to derive from, and the dialog only takes the name from it
+      vscode.Uri.file(defaultName);
   const result = await vscode.window.showSaveDialog({
     defaultUri,
     filters: { 'HTML Document': ['html'] },

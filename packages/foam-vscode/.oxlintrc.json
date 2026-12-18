@@ -5,6 +5,9 @@
     "AbortController": "readonly",
     "AbortSignal": "readonly"
   },
+  "rules": {
+    "foam/no-uri-file": "error"
+  },
   "ignorePatterns": [
     "**/*.js",
     "out/**",
@@ -49,9 +52,28 @@
       }
     },
     {
-      "files": ["src/test/**/*.ts", "src/**/*.test.ts", "src/**/*.spec.ts"],
+      "files": [
+        "src/test/**/*.ts",
+        "src/**/*.test.ts",
+        "src/**/*.spec.ts",
+        "src/**/*.ui.ts",
+        "src/**/*.bench.ts"
+      ],
       "rules": {
-        "no-restricted-imports": "off"
+        "no-restricted-imports": "off",
+        "foam/no-uri-file": "off"
+      }
+    },
+    {
+      "files": ["src/core/**"],
+      "rules": {
+        "foam/no-legacy-shim-files": "error"
+      }
+    },
+    {
+      "files": ["src/core/model/foam.ts"],
+      "rules": {
+        "foam/no-legacy-shim-files": "off"
       }
     }
   ]

@@ -47,7 +47,8 @@
           }
         ]
       }
-    ]
+    ],
+    "foam/no-module-mocks": "error"
   },
   "overrides": [
     {

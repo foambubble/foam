@@ -227,17 +227,13 @@ describe('create-note command', () => {
   });
 
   it('throws an error if the template file does not exist (relative path)', async () => {
-    try {
-      const nonExistentTemplatePath = 'relative/non-existent-template.md';
-      await commands.executeCommand('foam-vscode.create-note', {
+    await expect(
+      commands.executeCommand('foam-vscode.create-note', {
         notePath: 'note-with-missing-template-relative.md',
-        templatePath: nonExistentTemplatePath,
+        templatePath: 'relative/non-existent-template.md',
         text: 'should not matter',
-      });
-      throw new Error('Expected an error to be thrown');
-    } catch (error) {
-      expect(error.message).toContain(`Failed to load template`); // eslint-disable-line jest/no-conditional-expect
-    }
+      })
+    ).rejects.toThrow('Failed to load template');
   });
 
   describe('content resolution', () => {
@@ -393,11 +389,9 @@ describe('create-note command', () => {
       expect(doc.uri.path).toEqual(existing.uri.path);
       expect(doc.getText()).toEqual('# Kept Title');
       expect(existsSync(existing.uri.toFsPath())).toBe(true);
-      // The mock writes edits through to disk and never marks a document
-      // dirty, so only VS Code (e2e) can show the original surviving until
-      // the save.
       if (doc.isDirty) {
-        expect(await readFile(existing.uri)).toEqual('ORIGINAL'); // eslint-disable-line jest/no-conditional-expect
+        // eslint-disable-next-line jest/no-conditional-expect -- the mock writes edits through to disk and never marks a document dirty, so only VS Code (e2e) can show the original surviving until the save
+        expect(await readFile(existing.uri)).toEqual('ORIGINAL');
       }
       await doc.save();
       expect(await readFile(existing.uri)).toEqual('# Kept Title');

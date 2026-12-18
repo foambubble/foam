@@ -4,7 +4,7 @@ Foam uses [Changesets](https://github.com/changesets/changesets) to manage versi
 
 ## Writing changesets
 
-Fragments are written at release time, reconstructed from the history on `main` since the last release: see [Generating fragments from git history](#generating-fragments-from-git-history). Changes don't carry them, so a pull request leaves `.changeset/` alone.
+Fragments are written at release time, reconstructed from the history on `main` since the last release: see [Generating fragments from git history](#generating-fragments-from-git-history). A pull request may carry one, but doesn't need to: whatever is missing gets written then.
 
 ### ⚠️ Changes to `@foam/core` must also bump its dependents
 

@@ -1,6 +1,6 @@
 /*global markdownit:readonly*/
 
-// eslint-disable-next-line no-restricted-imports
+// eslint-disable-next-line no-restricted-imports -- markdown-it renders synchronously, and workspace.fs has no synchronous read
 import { readFileSync } from 'fs';
 import { FoamWorkspace } from '@foam/core';
 import { FoamGraph } from '@foam/core';

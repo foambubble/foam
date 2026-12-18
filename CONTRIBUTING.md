@@ -116,7 +116,7 @@ Claude Code, Codex, Cursor, and similar tools pick up [AGENTS.md](AGENTS.md) aut
 - Bug fixes come with a test that failed before the fix.
 - Domain logic stays separate from VS Code bindings. `@foam/core` has no `vscode` or Node `path` imports.
 - Domain code passes `URI`s around; path strings appear only at I/O boundaries.
-- A changeset when a published package changes. A `@foam/core` change also lists `foam-vscode` and `@foam/cli`, because they bundle core and Changesets won't bump them for you. See [releasing Foam](docs/dev/releasing-foam.md).
+- A changeset is optional: maintainers write the missing ones at release time. One for a `@foam/core` change also lists `foam-vscode` and `@foam/cli`, because they bundle core and Changesets won't bump them for you. See [releasing Foam](docs/dev/releasing-foam.md).
 - Foam vocabulary: "workspace", never "vault".
 - `yarn lint` is clean (the pre-push hook runs it) and the code is formatted with Prettier (`yarn format`).
 
@@ -128,7 +128,7 @@ After you have made your changes to your copy of the project, it is time to try 
 2. GitHub should show you a button called "Compare & pull request" linking your forked repository to the community repository.
 3. Click that button and confirm that your repository is going to be merged into the community repository. See [this guide](https://blog.robsewell.com/blog/how-to-fork-a-github-repository-and-contribute-to-an-open-source-project/) for more specifics.
 4. Add as many relevant details to the PR message to make it clear to the project maintainers and other members of the community what you have accomplished with your new changes. Link to any issues the changes are related to.
-   - If your change affects users of any published package (extension, CLI, or `@foam/core`), include a changeset in the PR. Run `yarn changeset` from the repo root, pick the affected packages and bump type, and commit the generated `.changeset/*.md` file alongside your code. The accumulated changesets become the next release's CHANGELOG entries when a maintainer runs `yarn version-packages`.
+   - If your change affects users of any published package (extension, CLI, or `@foam/core`), you can include a changeset in the PR; if you don't, a maintainer writes one at release time. Run `yarn changeset` from the repo root, pick the affected packages and bump type, and commit the generated `.changeset/*.md` file alongside your code. The accumulated changesets become the next release's CHANGELOG entries when a maintainer runs `yarn version-packages`.
 5. Your PR will then need to be reviewed and accepted by the other members of the community. Any discussion about the changes will occur in your PR thread.
 6. Once reviewed and accepted you can complete the merge request!
 7. Finally rest and watch the sun rise on a grateful universe... Or start tackling the other open issues ;)

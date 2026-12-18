@@ -312,19 +312,6 @@ describe('parseFilter — jexl', () => {
     expect(pred(noteB)).toBe(false);
   });
 
-  it('jexl is evaluated regardless of the trusted flag', () => {
-    const noteA = createTestNote({ uri: '/a.md', type: 'type-1' });
-    const noteB = createTestNote({ uri: '/b.md', type: 'type-2' });
-    const { workspace, graph } = makeWorkspaceAndGraph([noteA, noteB]);
-
-    const { predicate: pred } = parseFilter(
-      { jexl: 'resource.type == "type-1"' },
-      workspace,
-      graph);
-    expect(pred(noteA)).toBe(true);
-    expect(pred(noteB)).toBe(false);
-  });
-
   it('jexl can access graph-derived backlinks', () => {
     const noteA = createTestNote({ uri: '/a.md', links: [{ slug: 'b' }] });
     const noteB = createTestNote({ uri: '/b.md' });
@@ -531,8 +518,7 @@ describe('executeQuery — warnings', () => {
     const { warnings } = executeQuery(
       { filter: { links_to: 'ghost' } },
       workspace,
-      graph,
-      { trusted: false }
+      graph
     );
     expect(warnings).toHaveLength(1);
     expect(warnings[0]).toContain('ghost');
@@ -553,8 +539,7 @@ describe('executeQuery — projection', () => {
     const { results } = executeQuery(
       { select: ['title', 'tags'] },
       workspace,
-      graph,
-      { trusted: false }
+      graph
     );
     expect(results).toHaveLength(1);
     expect(results[0].title).toBe('Alpha');
@@ -570,7 +555,7 @@ describe('executeQuery — projection', () => {
     const noteA = createTestNote({ uri: '/a.md', title: 'Alpha' });
     const { workspace, graph } = makeWorkspaceAndGraph([noteA]);
 
-    const { results: [result] } = executeQuery({}, workspace, graph, { trusted: false });
+    const { results: [result] } = executeQuery({}, workspace, graph);
     expect(result).toHaveProperty('title');
     expect(result).toHaveProperty('path');
     expect(result.uri).toBe(noteA.uri);
@@ -592,8 +577,7 @@ describe('executeQuery — projection', () => {
     const { results } = executeQuery(
       { select: ['path', 'filename', 'folder', 'extension'] },
       workspace,
-      graph,
-      { trusted: false }
+      graph
     );
     const byPath = Object.fromEntries(results.map(r => [r.path, r]));
 
@@ -619,8 +603,7 @@ describe('executeQuery — projection', () => {
     const { results } = executeQuery(
       { select: ['title', 'filename'] },
       workspace,
-      graph,
-      { trusted: false }
+      graph
     );
     expect(results[0].title).toBe('Completely Different Title');
     expect(results[0].filename).toBe('alpha');
@@ -641,8 +624,7 @@ describe('executeQuery — projection', () => {
     const { results } = executeQuery(
       { select: ['path', 'filename', 'folder'] },
       workspace,
-      graph,
-      { trusted: false }
+      graph
     );
     expect(results[0].path).toBe('/test/file.md');
     expect(results[0].folder).toBe('/test');
@@ -657,8 +639,7 @@ describe('executeQuery — projection', () => {
     const { results } = executeQuery(
       { select: ['path', 'folder'] },
       workspace,
-      graph,
-      { trusted: false }
+      graph
     );
     expect(results[0].path).toBe('/top.md');
     expect(results[0].folder).toBe('/');
@@ -672,8 +653,7 @@ describe('executeQuery — projection', () => {
     const { results } = executeQuery(
       { select: ['path', 'folder'] },
       workspace,
-      graph,
-      { trusted: false }
+      graph
     );
     expect(results[0].path).toBe('/D:/Other/stray.md');
     expect(results[0].folder).toBe('/D:/Other');
@@ -688,8 +668,7 @@ describe('executeQuery — projection', () => {
     const { results } = executeQuery(
       { select: ['path', 'folder'] },
       workspace,
-      graph,
-      { trusted: false }
+      graph
     );
     expect(results[0].path).toBe('/test/file.md');
     expect(results[0].folder).toBe('/test');
@@ -714,8 +693,7 @@ describe('executeQuery — projection', () => {
     const anchored = executeQuery(
       { filter: { path: '^/test/' }, select: ['path'] },
       workspace,
-      graph,
-      { trusted: false }
+      graph
     );
     expect(anchored.results.map(r => r.path)).toEqual(['/test/file.md']);
 
@@ -723,8 +701,7 @@ describe('executeQuery — projection', () => {
     const shorthand = executeQuery(
       { filter: '/^\\/test\\//', select: ['path'] },
       workspace,
-      graph,
-      { trusted: false }
+      graph
     );
     expect(shorthand.results.map(r => r.path)).toEqual(['/test/file.md']);
 
@@ -732,8 +709,7 @@ describe('executeQuery — projection', () => {
     const jexl = executeQuery(
       { filter: { jexl: 'resource.path == "/test/file.md"' }, select: ['path'] },
       workspace,
-      graph,
-      { trusted: true }
+      graph
     );
     expect(jexl.results.map(r => r.path)).toEqual(['/test/file.md']);
   });
@@ -746,8 +722,7 @@ describe('executeQuery — projection', () => {
     const { results } = executeQuery(
       { filter: { path: '/b.md' }, select: ['title', 'backlink-count'] },
       workspace,
-      graph,
-      { trusted: false }
+      graph
     );
     expect(results[0]['backlink-count']).toBe(1);
   });
@@ -764,8 +739,7 @@ describe('executeQuery — projection', () => {
     const { results } = executeQuery(
       { filter: { path: '/a.md' }, select: ['title', 'outlink-count'] },
       workspace,
-      graph,
-      { trusted: false }
+      graph
     );
     expect(results[0]['outlink-count']).toBe(2);
   });
@@ -777,8 +751,7 @@ describe('executeQuery — projection', () => {
     const { results: [result] } = executeQuery(
       { select: ['title', 'nonexistent'] },
       workspace,
-      graph,
-      { trusted: false }
+      graph
     );
     expect(result).toHaveProperty('nonexistent', undefined);
   });
@@ -796,8 +769,7 @@ describe('executeQuery — sorting', () => {
     const { results } = executeQuery(
       { sort: 'title', select: ['title'] },
       workspace,
-      graph,
-      { trusted: false }
+      graph
     );
     expect(results.map(r => r.title)).toEqual(['Alpha', 'Beta', 'Gamma']);
   });
@@ -813,8 +785,7 @@ describe('executeQuery — sorting', () => {
     const { results } = executeQuery(
       { sort: 'title DESC', select: ['title'] },
       workspace,
-      graph,
-      { trusted: false }
+      graph
     );
     expect(results.map(r => r.title)).toEqual(['Gamma', 'Beta', 'Alpha']);
   });
@@ -829,14 +800,12 @@ describe('executeQuery — sorting', () => {
     const { results: baseline } = executeQuery(
       { select: ['title'] },
       workspace,
-      graph,
-      { trusted: false }
+      graph
     );
     const { results: sorted } = executeQuery(
       { sort: 'nonexistent', select: ['title'] },
       workspace,
-      graph,
-      { trusted: false }
+      graph
     );
     expect(sorted.map(r => r.title)).toEqual(baseline.map(r => r.title));
   });
@@ -855,8 +824,7 @@ describe('executeQuery — pagination', () => {
     const { results } = executeQuery(
       { sort: 'title', limit: 2, select: ['title'] },
       workspace,
-      graph,
-      { trusted: false }
+      graph
     );
     expect(results).toHaveLength(2);
     expect(results.map(r => r.title)).toEqual(['A', 'B']);
@@ -867,8 +835,7 @@ describe('executeQuery — pagination', () => {
     const { results } = executeQuery(
       { sort: 'title', offset: 2, select: ['title'] },
       workspace,
-      graph,
-      { trusted: false }
+      graph
     );
     expect(results.map(r => r.title)).toEqual(['C', 'D']);
   });
@@ -878,8 +845,7 @@ describe('executeQuery — pagination', () => {
     const { results } = executeQuery(
       { sort: 'title', offset: 1, limit: 2, select: ['title'] },
       workspace,
-      graph,
-      { trusted: false }
+      graph
     );
     expect(results.map(r => r.title)).toEqual(['B', 'C']);
   });
@@ -889,8 +855,7 @@ describe('executeQuery — pagination', () => {
     const { results } = executeQuery(
       { limit: 100, select: ['title'] },
       workspace,
-      graph,
-      { trusted: false }
+      graph
     );
     expect(results).toHaveLength(4);
   });
@@ -899,7 +864,7 @@ describe('executeQuery — pagination', () => {
 describe('executeQuery — end to end', () => {
   it('returns empty array for an empty workspace', () => {
     const { workspace, graph } = makeWorkspaceAndGraph([]);
-    const { results } = executeQuery({}, workspace, graph, { trusted: false });
+    const { results } = executeQuery({}, workspace, graph);
     expect(results).toEqual([]);
   });
 
@@ -910,8 +875,7 @@ describe('executeQuery — end to end', () => {
     const { results } = executeQuery(
       { filter: { type: 'daily-note' } },
       workspace,
-      graph,
-      { trusted: false }
+      graph
     );
     expect(results).toEqual([]);
   });
@@ -931,7 +895,7 @@ describe('executeQuery — end to end', () => {
       sort: 'title DESC',
       limit: 2,
     };
-    const { results } = executeQuery(query, workspace, graph, { trusted: false });
+    const { results } = executeQuery(query, workspace, graph);
     expect(results).toHaveLength(2);
     expect(results.map(r => r.title)).toEqual(['Gamma', 'Beta']);
   });
@@ -962,7 +926,7 @@ describe('executeQuery — source-derived fields', () => {
       { select: ['body'] },
       workspace,
       graph,
-      { trusted: false, readSource: () => markdown }
+      { readSource: () => markdown }
     );
     expect(results).toHaveLength(1);
     expect(results[0].body).toContain('# Question');
@@ -982,7 +946,7 @@ describe('executeQuery — source-derived fields', () => {
       { select: ['content'] },
       workspace,
       graph,
-      { trusted: false, readSource: () => markdown }
+      { readSource: () => markdown }
     );
     expect(results[0].content).toContain('What is X?');
     expect(results[0].content).not.toContain('# Question');
@@ -1000,7 +964,7 @@ describe('executeQuery — source-derived fields', () => {
       { select: ['content'] },
       workspace,
       graph,
-      { trusted: false, readSource: () => markdown }
+      { readSource: () => markdown }
     );
     expect(results[0].content).toContain('<!-- note -->');
     expect(results[0].content).toContain('What is X?');
@@ -1018,7 +982,7 @@ describe('executeQuery — source-derived fields', () => {
       { select: ['content'] },
       workspace,
       graph,
-      { trusted: false, readSource: () => markdown }
+      { readSource: () => markdown }
     );
     expect(results[0].content).toBe('What is X?');
   });
@@ -1034,7 +998,7 @@ describe('executeQuery — source-derived fields', () => {
       { select: ['content'] },
       workspace,
       graph,
-      { trusted: false, readSource: () => markdown }
+      { readSource: () => markdown }
     );
     expect(results[0].content).toBe('## Intro\n\nText');
   });
@@ -1050,7 +1014,7 @@ describe('executeQuery — source-derived fields', () => {
       { select: ['content'] },
       workspace,
       graph,
-      { trusted: false, readSource: () => markdown }
+      { readSource: () => markdown }
     );
     expect(results[0].content).toBe('    code line\n\nText');
   });
@@ -1063,7 +1027,6 @@ describe('executeQuery — source-derived fields', () => {
     const graph = FoamGraph.fromWorkspace(workspace, false);
 
     const { results } = executeQuery({ select: ['body'] }, workspace, graph, {
-      trusted: false,
       readSource: () => markdown,
     });
     expect(results[0].body).toBe('    code line\n\nText');
@@ -1083,7 +1046,7 @@ describe('executeQuery — source-derived fields', () => {
       { select: ['body', 'content'] },
       workspace,
       graph,
-      { trusted: false, readSource: () => markdown }
+      { readSource: () => markdown }
     );
     expect(results[0].body).not.toContain('status: to_ask');
     expect(results[0].body).not.toContain('---');
@@ -1111,7 +1074,7 @@ describe('executeQuery — source-derived fields', () => {
       { select: ['body'] },
       workspace,
       graph,
-      { trusted: false, readSource: () => markdown }
+      { readSource: () => markdown }
     );
     expect(results[0].body).toBe('body line');
   });
@@ -1128,7 +1091,7 @@ describe('executeQuery — source-derived fields', () => {
       { select: ['section[Question]'] },
       workspace,
       graph,
-      { trusted: false, readSource: () => markdown }
+      { readSource: () => markdown }
     );
     // Heading line dropped; sub-section preserved; sibling "Other" not included.
     const value = results[0]['section[Question]'] as string;
@@ -1151,7 +1114,7 @@ describe('executeQuery — source-derived fields', () => {
       { select: ['section[Question]'] },
       workspace,
       graph,
-      { trusted: false, readSource: () => markdown }
+      { readSource: () => markdown }
     );
     const value = results[0]['section[Question]'] as string;
     expect(value).toContain('What is X?');
@@ -1170,7 +1133,7 @@ describe('executeQuery — source-derived fields', () => {
       { select: ['section[My Section]'] },
       workspace,
       graph,
-      { trusted: false, readSource: () => markdown }
+      { readSource: () => markdown }
     );
     expect(results[0]['section[My Section]']).toContain('Body here.');
   });
@@ -1186,7 +1149,7 @@ describe('executeQuery — source-derived fields', () => {
       { select: ['section[Missing]'] },
       workspace,
       graph,
-      { trusted: false, readSource: () => markdown }
+      { readSource: () => markdown }
     );
     expect(results[0]['section[Missing]']).toBeUndefined();
   });
@@ -1204,7 +1167,6 @@ describe('executeQuery — source-derived fields', () => {
       workspace,
       graph,
       {
-        trusted: false,
         readSource: () => {
           reads++;
           return markdown;
@@ -1226,7 +1188,6 @@ describe('executeQuery — source-derived fields', () => {
       workspace,
       graph,
       {
-        trusted: false,
         readSource: () => {
           reads++;
           return '';
@@ -1247,7 +1208,7 @@ describe('executeQuery — source-derived fields', () => {
       { select: ['body'] },
       workspace,
       graph,
-      { trusted: false, readSource: () => markdown }
+      { readSource: () => markdown }
     );
     const body = results[0].body as string;
     expect(body).not.toContain('---');
@@ -1266,7 +1227,7 @@ describe('executeQuery — source-derived fields', () => {
       { select: ['content'] },
       workspace,
       graph,
-      { trusted: false, readSource: () => markdown }
+      { readSource: () => markdown }
     );
     // `stripFrontMatter` drops leading blank lines and trailing whitespace;
     // the body stays intact.
@@ -1285,7 +1246,7 @@ describe('executeQuery — source-derived fields', () => {
       { select: ['section[Notes]'] },
       workspace,
       graph,
-      { trusted: false, readSource: () => markdown }
+      { readSource: () => markdown }
     );
     const value = results[0]['section[Notes]'] as string;
     expect(value).toContain('first block');
@@ -1308,7 +1269,7 @@ describe('executeQuery — source-derived fields', () => {
       },
       workspace,
       graph,
-      { trusted: false, readSource: () => markdown }
+      { readSource: () => markdown }
     );
     expect(results[0]['section[Question]']).toContain('What is X?');
     expect(results[0]['section[question]']).toBeUndefined();
@@ -1330,7 +1291,7 @@ describe('executeQuery — source-derived fields', () => {
       { select: ['section[Last]'] },
       workspace,
       graph,
-      { trusted: false, readSource: () => markdown }
+      { readSource: () => markdown }
     );
     expect(results[0]['section[Last]']).toContain('the last line');
     expect(results[0]['section[Last]']).not.toContain('## Last');
@@ -1347,7 +1308,7 @@ describe('executeQuery — source-derived fields', () => {
       { select: ['section[Foo]'] },
       workspace,
       graph,
-      { trusted: false, readSource: () => markdown }
+      { readSource: () => markdown }
     );
     expect(results[0]['section[Foo]']).toContain('inside foo');
     expect(results[0]['section[Foo]']).not.toContain('## Foo');
@@ -1374,7 +1335,6 @@ describe('executeQuery — source-derived fields', () => {
       workspace,
       graph,
       {
-        trusted: false,
         readSource: () => {
           reads++;
           return 'whatever';
@@ -1401,7 +1361,6 @@ describe('executeQuery — source-derived fields', () => {
       workspace,
       graph,
       {
-        trusted: false,
         readSource: () => {
           reads++;
           return 'whatever';
@@ -1436,7 +1395,6 @@ describe('executeQuery — source-derived fields', () => {
       workspace,
       graph,
       {
-        trusted: false,
         readSource: () => {
           reads++;
           return 'whatever';
@@ -1458,8 +1416,7 @@ describe('executeQuery — source-derived fields', () => {
     const { results } = executeQuery(
       { select: ['title', 'body', 'content', 'section[S]'] },
       workspace,
-      graph,
-      { trusted: false }
+      graph
     );
     expect(results[0].title).toBe('T');
     expect(results[0].body).toBeUndefined();
@@ -1497,7 +1454,7 @@ describe('QueryResult.toArray — source-derived fields', () => {
       return 'whatever';
     };
 
-    const qr = new QueryResult(workspace, graph, true, '*', readSource);
+    const qr = new QueryResult(workspace, graph, '*', readSource);
     qr.select(['body']).limit(1).toArray();
     expect(reads).toBe(1);
   });
@@ -1518,7 +1475,7 @@ describe('QueryResult.toArray — source-derived fields', () => {
       return 'whatever';
     };
 
-    const qr = new QueryResult(workspace, graph, true, '*', readSource);
+    const qr = new QueryResult(workspace, graph, '*', readSource);
     const out = qr
       .select(['title', 'body'])
       .sortBy('title', 'asc')
@@ -1549,7 +1506,7 @@ describe('QueryResult.toArray — source-derived fields', () => {
       return 'whatever';
     };
 
-    const qr = new QueryResult(workspace, graph, true, '*', readSource);
+    const qr = new QueryResult(workspace, graph, '*', readSource);
     qr.select(['body'])
       .where(() => true)
       .limit(1)
@@ -1566,7 +1523,7 @@ describe('QueryResult.select — label support', () => {
     const notes = [createTestNote({ uri: '/a.md', title: 'A' })];
     const { workspace, graph } = makeWorkspaceAndGraph(notes);
 
-    const qr = new QueryResult(workspace, graph, false, '*').select([
+    const qr = new QueryResult(workspace, graph, '*').select([
       'title',
       { field: 'properties.Status', label: 'State' },
       'section[Decision]',
@@ -1583,7 +1540,7 @@ describe('QueryResult.select — label support', () => {
     const notes = [createTestNote({ uri: '/a.md', title: 'A' })];
     const { workspace, graph } = makeWorkspaceAndGraph(notes);
 
-    const qr = new QueryResult(workspace, graph, false, '*').select([
+    const qr = new QueryResult(workspace, graph, '*').select([
       { field: 'properties.Status' },
       { field: 'section[Decision]' },
     ]);
@@ -1600,7 +1557,7 @@ describe('QueryResult.select — label support', () => {
     ];
     const { workspace, graph } = makeWorkspaceAndGraph(notes);
 
-    const rows = new QueryResult(workspace, graph, false, '*')
+    const rows = new QueryResult(workspace, graph, '*')
       .select([{ field: 'properties.Status', label: 'State' }])
       .toArray();
 

@@ -40,13 +40,6 @@ export class SmartFoldersProvider extends BaseTreeProvider<Element> {
     private graph: FoamGraph,
     private storage: SmartFolderStorage,
     state: vscode.Memento,
-    /**
-     * Reads the current workspace trust state at execution time. Smart Folder
-     * queries can contain Jexl expressions, which must only run in a trusted
-     * workspace (matches the same gate used by `foam-query` blocks).
-     * Defaults to `() => false` so callers that forget to pass it fail safe.
-     */
-    private isTrusted: () => boolean = () => false,
     registerCommands: boolean = true
   ) {
     super();
@@ -117,8 +110,7 @@ export class SmartFoldersProvider extends BaseTreeProvider<Element> {
       const { results, warnings } = executeQuery(
         loaded.query.descriptor,
         this.workspace,
-        this.graph,
-        { trusted: this.isTrusted() }
+        this.graph
       );
       if (warnings.length > 0) {
         Logger.warn(

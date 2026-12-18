@@ -562,7 +562,6 @@ export class QueryResult {
   constructor(
     private readonly workspace: FoamWorkspace,
     private readonly graph: FoamGraph,
-    private readonly trusted: boolean,
     filter?: QueryFilter,
     private readonly readSource?: SourceReader
   ) {
@@ -577,7 +576,6 @@ export class QueryResult {
     const c = new QueryResult(
       this.workspace,
       this.graph,
-      this.trusted,
       this._descriptor.filter,
       this.readSource
     );
@@ -653,7 +651,7 @@ export class QueryResult {
         },
         this.workspace,
         this.graph,
-        { trusted: this.trusted, readSource: this.readSource }
+        { readSource: this.readSource }
       ).results;
     }
 
@@ -669,7 +667,7 @@ export class QueryResult {
       },
       this.workspace,
       this.graph,
-      { trusted: this.trusted, readSource: this.readSource }
+      { readSource: this.readSource }
     ).results;
 
     for (const pred of this._jsPredicates) {
@@ -707,7 +705,7 @@ export function executeQuery(
   query: QueryDescriptor,
   workspace: FoamWorkspace,
   graph: FoamGraph,
-  options: { trusted: boolean; readSource?: SourceReader }
+  options: { readSource?: SourceReader } = {}
 ): QueryExecutionResult {
   const { predicate, warnings } = parseFilter(
     query.filter,

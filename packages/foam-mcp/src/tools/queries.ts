@@ -115,8 +115,7 @@ export function registerQueryTools(
       const { results, warnings } = executeQuery(
         descriptor,
         foam.workspace,
-        foam.graph,
-        { trusted: false }
+        foam.graph
       );
 
       return json({
@@ -132,9 +131,7 @@ export function registerQueryTools(
 
 function countMatches(descriptor: QueryDescriptor, foam: Foam): number {
   try {
-    const { results } = executeQuery(descriptor, foam.workspace, foam.graph, {
-      trusted: false,
-    });
+    const { results } = executeQuery(descriptor, foam.workspace, foam.graph);
     return results.length;
   } catch {
     return 0;

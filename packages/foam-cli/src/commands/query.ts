@@ -66,9 +66,7 @@ function countMatches(
   graph: FoamGraph
 ): number {
   try {
-    const { results } = executeQuery(query.descriptor, workspace, graph, {
-      trusted: false,
-    });
+    const { results } = executeQuery(query.descriptor, workspace, graph);
     return results.length;
   } catch {
     return 0;
@@ -177,8 +175,7 @@ async function runRun(
   const { results, warnings } = executeQuery(
     loaded.query.descriptor,
     foam.workspace,
-    foam.graph,
-    { trusted: false }
+    foam.graph
   );
   for (const w of warnings) logger.error(w);
 

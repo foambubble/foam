@@ -31,8 +31,7 @@ export default async function activate(
     foam.workspace,
     foam.graph,
     storage,
-    context.globalState,
-    () => vscode.workspace.isTrusted
+    context.globalState
   );
 
   const treeView = vscode.window.createTreeView('foam-vscode.smart-folders', {

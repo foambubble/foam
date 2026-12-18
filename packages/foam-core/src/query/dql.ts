@@ -166,7 +166,6 @@ function resolveCurrentSentinel(
 export interface RenderDqlQueryOptions {
   workspace: FoamWorkspace;
   graph: FoamGraph;
-  trusted: boolean;
   toHref: ToHref;
   currentResource?: URI | null;
   readSource?: SourceReader;
@@ -181,7 +180,6 @@ export function renderDqlQuery(
   const {
     workspace,
     graph,
-    trusted,
     toHref,
     currentResource,
     readSource,
@@ -322,7 +320,7 @@ export function renderDqlQuery(
     descriptor,
     workspace,
     graph,
-    { trusted, readSource }
+    { readSource }
   );
   // Filter warnings are plain text (they contain raw user input like
   // `filter.path`); escape before pushing into the HTML-fragment channel

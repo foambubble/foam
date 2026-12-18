@@ -58,7 +58,6 @@ describe('SmartFoldersProvider', () => {
       graph,
       stubStorage([{ id: 'wip', name: 'In Progress', filter: '#wip' }]),
       new MapBasedMemento(),
-      () => false,
       false
     );
 
@@ -97,7 +96,6 @@ describe('SmartFoldersProvider', () => {
       graph,
       stubStorage([{ id: 'wip', name: 'WIP', filter: '#wip' }]),
       new MapBasedMemento(),
-      () => false,
       false
     );
     provider.groupBy.update('off');
@@ -137,7 +135,6 @@ describe('SmartFoldersProvider', () => {
       graph,
       stubStorage([{ id: 'wip', name: 'WIP', filter: '#wip' }]),
       new MapBasedMemento(),
-      () => false,
       false
     );
     provider.groupBy.update('folder');
@@ -174,7 +171,6 @@ describe('SmartFoldersProvider', () => {
         },
       ]),
       new MapBasedMemento(),
-      () => false,
       false
     );
 
@@ -201,7 +197,6 @@ describe('SmartFoldersProvider', () => {
         { id: 'bad-regex', name: 'Bad', filter: '/[unbalanced/' },
       ]),
       new MapBasedMemento(),
-      () => false,
       false
     );
 

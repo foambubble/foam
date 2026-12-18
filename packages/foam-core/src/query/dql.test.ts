@@ -25,7 +25,7 @@ describe('renderDqlQuery — warning escaping', () => {
     // unescaped the preview would inject the tag into the DOM.
     const { html } = renderDqlQuery(
       `filter:\n  links_to: '<img src=x onerror=alert(1)>'`,
-      { workspace, graph, trusted: false, toHref: uri => uri.path }
+      { workspace, graph, toHref: uri => uri.path }
     );
 
     expect(html).not.toContain('<img src=x');
@@ -38,7 +38,7 @@ describe('renderDqlQuery — warning escaping', () => {
     ]);
     const { html } = renderDqlQuery(
       `filter:\n  path: '<script>(a+)+$'`,
-      { workspace, graph, trusted: false, toHref: uri => uri.path }
+      { workspace, graph, toHref: uri => uri.path }
     );
     expect(html).not.toContain('<script>');
     expect(html).toContain('&lt;script&gt;');
@@ -52,7 +52,7 @@ describe('renderDqlQuery — source-derived select fields', () => {
     ]);
     const { html } = renderDqlQuery(
       `filter: '*'\nselect: [title, body, content]`,
-      { workspace, graph, trusted: false, toHref: uri => uri.path }
+      { workspace, graph, toHref: uri => uri.path }
     );
     expect(html).not.toContain('Unknown select field');
   });
@@ -63,7 +63,7 @@ describe('renderDqlQuery — source-derived select fields', () => {
     ]);
     const { html } = renderDqlQuery(
       `filter: '*'\nselect: [title, 'section[My Section]']`,
-      { workspace, graph, trusted: false, toHref: uri => uri.path }
+      { workspace, graph, toHref: uri => uri.path }
     );
     expect(html).not.toContain('Unknown select field');
   });
@@ -74,7 +74,7 @@ describe('renderDqlQuery — source-derived select fields', () => {
     ]);
     const { html } = renderDqlQuery(
       `filter: '*'\nselect: [title, 'section[]']`,
-      { workspace, graph, trusted: false, toHref: uri => uri.path }
+      { workspace, graph, toHref: uri => uri.path }
     );
     expect(html).toContain('Unknown select field');
   });
@@ -85,7 +85,7 @@ describe('renderDqlQuery — source-derived select fields', () => {
     ]);
     const { html } = renderDqlQuery(
       `filter: '*'\nselect: [title, 'section[Foo']`,
-      { workspace, graph, trusted: false, toHref: uri => uri.path }
+      { workspace, graph, toHref: uri => uri.path }
     );
     expect(html).toContain('Unknown select field');
   });
@@ -119,7 +119,6 @@ describe('renderDqlQuery — end to end with source-derived fields', () => {
     const { html } = renderDqlQuery(`filter: '*'\nselect: [body]`, {
       workspace,
       graph,
-      trusted: false,
       toHref: uri => uri.path,
       readSource: () => markdown,
       renderMarkdown: fakeMd,
@@ -138,7 +137,6 @@ describe('renderDqlQuery — end to end with source-derived fields', () => {
     const { html } = renderDqlQuery(`filter: '*'\nselect: [title, content]`, {
       workspace,
       graph,
-      trusted: false,
       toHref: uri => uri.path,
       readSource: () => markdown,
       renderMarkdown: fakeMd,
@@ -160,7 +158,6 @@ describe('renderDqlQuery — end to end with source-derived fields', () => {
       {
         workspace,
         graph,
-        trusted: false,
         toHref: uri => uri.path,
         readSource: () => markdown,
         renderMarkdown: fakeMd,
@@ -179,7 +176,6 @@ describe('renderDqlQuery — end to end with source-derived fields', () => {
     const { html } = renderDqlQuery(`filter: '*'\nselect: [body]`, {
       workspace,
       graph,
-      trusted: false,
       toHref: uri => uri.path,
       readSource: () => markdown,
       // no renderMarkdown
@@ -200,7 +196,7 @@ describe('renderDqlQuery — column header labels', () => {
     ]);
     const { html } = renderDqlQuery(
       `filter: '*'\nselect: [title, 'section[Decision]']\nformat: table`,
-      { workspace, graph, trusted: false, toHref: uri => uri.path }
+      { workspace, graph, toHref: uri => uri.path }
     );
     expect(thText(html)).toEqual(['title', 'Decision']);
   });
@@ -211,7 +207,7 @@ describe('renderDqlQuery — column header labels', () => {
     ]);
     const { html } = renderDqlQuery(
       `filter: '*'\nselect: [title, properties.Status]\nformat: table`,
-      { workspace, graph, trusted: false, toHref: uri => uri.path }
+      { workspace, graph, toHref: uri => uri.path }
     );
     expect(thText(html)).toEqual(['title', 'Status']);
   });
@@ -231,7 +227,7 @@ describe('renderDqlQuery — column header labels', () => {
         `    label: Question status`,
         `format: table`,
       ].join('\n'),
-      { workspace, graph, trusted: false, toHref: uri => uri.path }
+      { workspace, graph, toHref: uri => uri.path }
     );
     expect(thText(html)).toEqual([
       'title',
@@ -252,7 +248,7 @@ describe('renderDqlQuery — column header labels', () => {
         `    link: true`,
         `format: table`,
       ].join('\n'),
-      { workspace, graph, trusted: false, toHref: uri => uri.path }
+      { workspace, graph, toHref: uri => uri.path }
     );
     expect(html).toContain('foam-note-link');
     expect(html).toContain('>alpha<');
@@ -270,7 +266,7 @@ describe('renderDqlQuery — column header labels', () => {
         `    link: false`,
         `format: table`,
       ].join('\n'),
-      { workspace, graph, trusted: false, toHref: uri => uri.path }
+      { workspace, graph, toHref: uri => uri.path }
     );
     expect(html).not.toContain('foam-note-link');
     expect(html).toContain('>A<');
@@ -288,7 +284,7 @@ describe('renderDqlQuery — column header labels', () => {
         `    label: '<script>x</script>'`,
         `format: table`,
       ].join('\n'),
-      { workspace, graph, trusted: false, toHref: uri => uri.path }
+      { workspace, graph, toHref: uri => uri.path }
     );
     expect(html).not.toContain('<script>x</script>');
     expect(html).toContain('&lt;script&gt;x&lt;/script&gt;');
@@ -309,7 +305,7 @@ describe('renderDqlQuery — column header labels', () => {
         `sort: properties.rank ASC`,
         `format: table`,
       ].join('\n'),
-      { workspace, graph, trusted: false, toHref: uri => uri.path }
+      { workspace, graph, toHref: uri => uri.path }
     );
     // First data row should be B (rank 1)
     const firstRowIdx = html.indexOf('<tbody>');
@@ -330,7 +326,7 @@ describe('renderDqlQuery — column header labels', () => {
         `  - label: orphan`,
         `format: table`,
       ].join('\n'),
-      { workspace, graph, trusted: false, toHref: uri => uri.path }
+      { workspace, graph, toHref: uri => uri.path }
     );
     expect(html).toContain('Unknown select field');
   });

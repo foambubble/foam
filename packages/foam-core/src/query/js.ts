@@ -120,7 +120,6 @@ export function renderJsQuery(
         new QueryResult(
           workspace,
           graph,
-          trusted,
           filter as QueryFilter,
           readSource
         ),

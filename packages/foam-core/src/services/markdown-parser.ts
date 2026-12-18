@@ -57,12 +57,16 @@ export type ParserCache = ICache<URI, ParserCacheEntry>;
  * Used by `LoadProfiler` to attribute workspace load time. Reported from the
  * outermost parser only, so a cache miss produces exactly one sample.
  */
-export type ParseObserver = (sample: {
+export type ParseObserver = (sample: ParseSample) => void;
+
+export interface ParseSample {
   uri: URI;
+  /** Length of the markdown source, in characters */
   chars: number;
   ms: number;
+  /** Whether the parser cache served this parse */
   cacheHit: boolean;
-}) => void;
+}
 
 /**
  * A wikilink, whose content closes at the first `[[` or `]]` after it, so that

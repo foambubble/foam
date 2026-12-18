@@ -1,5 +1,5 @@
-import { URI } from '../model/uri';
 import { IDataStore } from './datastore';
+import type { ParseSample } from './markdown-parser';
 
 /**
  * Records where time goes while the workspace is being loaded.
@@ -16,15 +16,6 @@ import { IDataStore } from './datastore';
 
 /** How many of the slowest notes to keep for the report. */
 const SLOWEST_COUNT = 10;
-
-export interface ParseSample {
-  uri: URI;
-  /** Length of the markdown source, in characters */
-  chars: number;
-  ms: number;
-  /** Whether the parser cache served this parse */
-  cacheHit: boolean;
-}
 
 export interface LoadProfileStats {
   /**

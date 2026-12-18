@@ -31,9 +31,10 @@ export type {
   ParserCache,
   ParserCacheEntry,
   ParseObserver,
+  ParseSample,
 } from './services/markdown-parser';
 export { LoadProfiler } from './services/load-profiler';
-export type { LoadProfileStats, ParseSample } from './services/load-profiler';
+export type { LoadProfileStats } from './services/load-profiler';
 export { EventLoopMonitor, formatMemoryUsage } from './services/host-metrics';
 export { MarkdownResourceProvider, createMarkdownReferences } from './services/markdown-provider';
 export {

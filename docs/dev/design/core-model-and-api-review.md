@@ -30,7 +30,7 @@ The roadmap at the end sequences these into four phases. Phase 1 (correctness + 
 
 **Proposal:** store exact-case keys in the trie with a case-insensitive lookup layer (bucket resources under the lowercased key), define identity policy in one place, and add the missing same-directory regression test.
 
-**Effort:** M · **Breaking:** No (fixes a currently-broken case) · **Impact:** High — silent data loss in the model; affects any vault with case-variant filenames (common on case-sensitive filesystems / git checkouts).
+**Effort:** M · **Breaking:** No (fixes a currently-broken case) · **Impact:** High — silent data loss in the model; affects any workspace with case-variant filenames (common on case-sensitive filesystems / git checkouts).
 
 ### 1.2 Incremental graph diverges from a rebuild when an added file changes a non-placeholder resolution
 
@@ -50,7 +50,7 @@ Three compounding defects:
 
 **Proposal:** dedupe edits by range before applying; make `TextEdit.apply` throw on overlaps; guard the `analyzeLink`/`createUpdateLinkEdit` call sites consistently. Add the `[a][ref] + [b][ref]` test.
 
-**Effort:** S · **Breaking:** No · **Impact:** High — these are the operations users trust most (rename heading/block across the vault); failure mode is silent file corruption.
+**Effort:** S · **Breaking:** No · **Impact:** High — these are the operations users trust most (rename heading/block across the workspace); failure mode is silent file corruption.
 
 ### 1.4 CLI/MCP rename leaves markdown-style links dangling
 
@@ -129,7 +129,7 @@ These target the two open perf axes tracked by the bench suite (`workspace-graph
 
 **Proposal:** gate `getDirectText` on a cheap "does this node's source range contain `^`" check; replace the `some` with a `Set`; split the source into lines once per parse and share with the footnote scan (`:237`).
 
-**Effort:** S · **Breaking:** No · **Impact:** High — directly attacks #1689/#1375; expected double-digit-% parse-time reduction on typical vaults, verifiable in `markdown-parser.bench.ts`.
+**Effort:** S · **Breaking:** No · **Impact:** High — directly attacks #1689/#1375; expected double-digit-% parse-time reduction on typical workspaces, verifiable in `markdown-parser.bench.ts`.
 
 ### 3.2 Parser cache hits still pay SHA-1 + full deserialize
 
@@ -141,7 +141,7 @@ These target the two open perf axes tracked by the bench suite (`workspace-graph
 
 ### 3.3 O(n·m) file matcher on the VS Code hot path
 
-`FileListBasedMatcher.match()` filters with `Array.includes` over a `string[]` (`datastore.ts:168-170`); `isMatch` is O(n) per call. This is the matcher VS Code selects in the common case (`editor.ts:495-502`) — on a 10k-file vault a single `match(allFiles)` is ~10⁸ comparisons. The class carries its own "to be refactored later" note (`:150`).
+`FileListBasedMatcher.match()` filters with `Array.includes` over a `string[]` (`datastore.ts:168-170`); `isMatch` is O(n) per call. This is the matcher VS Code selects in the common case (`editor.ts:495-502`) — on a 10k-file workspace a single `match(allFiles)` is ~10⁸ comparisons. The class carries its own "to be refactored later" note (`:150`).
 
 **Proposal:** back it with a `Set<string>`. While in there: its `include`/`exclude` fields are decorative (never consulted) — either wire or remove them. This is also the natural place to add **`.gitignore` support (#1388)**, the most-requested open datastore issue.
 
@@ -153,15 +153,15 @@ These target the two open perf axes tracked by the bench suite (`workspace-graph
 
 **Proposal:** incremental update using the `{old, new}` payload the workspace already provides (index tag locations by resource as well as label).
 
-**Effort:** M · **Breaking:** No · **Impact:** Medium — flattens per-edit cost in tag-heavy vaults; pairs with §2.4 and §4.6.
+**Effort:** M · **Breaking:** No · **Impact:** Medium — flattens per-edit cost in tag-heavy workspaces; pairs with §2.4 and §4.6.
 
 ### 3.5 `link-integrity` clones the whole workspace per rename
 
-`buildFutureWorkspace` (`link-integrity.ts:13-26`) copies every resource into a fresh `FoamWorkspace` to answer one identifier question — a full second index per rename on large vaults.
+`buildFutureWorkspace` (`link-integrity.ts:13-26`) copies every resource into a fresh `FoamWorkspace` to answer one identifier question — a full second index per rename on large workspaces.
 
 **Proposal:** an overlay resolver over the live workspace (consult the overlay first, fall through).
 
-**Effort:** M · **Breaking:** No · **Impact:** Medium — rename latency on large vaults.
+**Effort:** M · **Breaking:** No · **Impact:** Medium — rename latency on large workspaces.
 
 ### 3.6 Other measured/mechanical wins (batch)
 
@@ -232,7 +232,7 @@ Aliases are parsed (`markdown-parser.ts:700-712`), stored on `Resource`, offered
 
 **Proposal:** additive first — `onDidChangeBatch: Event<Change[]>` on the workspace, used by `clear()` and bulk load; a debounced aggregate `Foam.onDidChangeWorkspace` (the preview feature currently hand-rolls this from three subscriptions, `preview/index.ts:20-30`). Later, upgrade `onDidUpdate` to carry a delta (breaking for listeners).
 
-**Effort:** M (additive) + S (listener migration) · **Breaking:** Additive now; delta payload later is breaking · **Impact:** Medium-High — turns O(N) panel refresh storms into O(1); foundation for scaling to large vaults.
+**Effort:** M (additive) + S (listener migration) · **Breaking:** Additive now; delta payload later is breaking · **Impact:** Medium-High — turns O(N) panel refresh storms into O(1); foundation for scaling to large workspaces.
 
 ### 4.7 Type-model tightening
 

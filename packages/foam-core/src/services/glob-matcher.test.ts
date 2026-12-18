@@ -150,10 +150,10 @@ describe('GlobMatcher', () => {
 
   it('does not treat a sibling root sharing a name prefix as a match', () => {
     const matcher = new GlobMatcher([
-      { uri: URI.file('/vault'), include: ['**/*'], exclude: [] },
+      { uri: URI.file('/notes'), include: ['**/*'], exclude: [] },
     ]);
 
-    expect(matcher.isMatch(URI.file('/vault-backup/a.md'))).toBeFalsy();
+    expect(matcher.isMatch(URI.file('/notes-backup/a.md'))).toBeFalsy();
   });
 
   it('filters a list of uris down to the matching ones', () => {

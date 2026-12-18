@@ -452,7 +452,7 @@ export async function createMatcherAndDataStore(
   const listFiles = async () => {
     // Avoid spreading large arrays as variadic arguments (e.g. `arr.push(...other)`
     // or `[...a, ...b]`): on V8 this overflows the call stack around ~125k items,
-    // which is reachable on large vaults with many attachments. See issue #1645.
+    // which is reachable on large workspaces with many attachments. See issue #1645.
     const allFiles: Uri[] = [];
 
     for (const folder of workspace.workspaceFolders) {

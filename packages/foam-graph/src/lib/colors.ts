@@ -12,7 +12,7 @@ export function hashString(str: string): number {
   let hash = 0;
   for (let i = 0; i < str.length; i++) {
     const char = str.charCodeAt(i);
-    hash = ((hash << 5) - hash) + char;
+    hash = (hash << 5) - hash + char;
   }
   return Math.abs(hash);
 }
@@ -93,7 +93,8 @@ export function getNodeLabelColor(
   opacity: number,
   style: ResolvedStyle
 ): RGBColor {
-  if (state === 'highlighted') return rgb(style.lineColor).copy({ opacity }) as RGBColor;
+  if (state === 'highlighted')
+    return rgb(style.lineColor).copy({ opacity }) as RGBColor;
   return fill.copy({ opacity }) as RGBColor;
 }
 
@@ -106,7 +107,9 @@ export function getLinkColor(
   switch (linkState) {
     case 'regular':
       if (sourceType === 'tag' && targetType === 'tag') {
-        return hsl(getNodeTypeColor('tag', style)).copy({ opacity: 0.4 }).toString();
+        return hsl(getNodeTypeColor('tag', style))
+          .copy({ opacity: 0.4 })
+          .toString();
       }
       return hsl(style.lineColor).copy({ opacity: 0.4 }).toString();
     case 'highlighted':

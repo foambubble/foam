@@ -44,13 +44,9 @@ export class VsCodeWatcher implements IWatcher, IDisposable {
     this.vsCodeWatchers = [...fileWatchers, ...(folderWatch?.watchers ?? [])];
 
     for (const w of fileWatchers) {
-      w.onDidCreate(uri =>
-        this.onDidCreateEmitter.fire(fromVsCodeUri(uri))
-      );
+      w.onDidCreate(uri => this.onDidCreateEmitter.fire(fromVsCodeUri(uri)));
       w.onDidChange(uri => this.fireChange(fromVsCodeUri(uri)));
-      w.onDidDelete(uri =>
-        this.onDidDeleteEmitter.fire(fromVsCodeUri(uri))
-      );
+      w.onDidDelete(uri => this.onDidDeleteEmitter.fire(fromVsCodeUri(uri)));
     }
     onDidSaveTextDocument?.(doc => this.fireChange(fromVsCodeUri(doc.uri)));
 
@@ -60,9 +56,7 @@ export class VsCodeWatcher implements IWatcher, IDisposable {
           this.onDidCreateEmitter.fire(fromVsCodeUri(file));
         }
       });
-      w.onDidDelete(uri =>
-        this.onDidDeleteEmitter.fire(fromVsCodeUri(uri))
-      );
+      w.onDidDelete(uri => this.onDidDeleteEmitter.fire(fromVsCodeUri(uri)));
     }
   }
 

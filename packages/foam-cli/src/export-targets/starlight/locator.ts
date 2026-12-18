@@ -31,9 +31,7 @@ export const computeStarlightRoute = (
     uri.getExtension(),
     ''
   );
-  const segments = trimSlashes(withoutExtension)
-    .split('/')
-    .filter(Boolean);
+  const segments = trimSlashes(withoutExtension).split('/').filter(Boolean);
 
   if (segments.length === 0) {
     return '/';

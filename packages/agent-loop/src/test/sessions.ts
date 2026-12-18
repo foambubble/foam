@@ -13,7 +13,10 @@ export function scripted(...steps: Step[]): ScriptedSession {
   const session = (async (brief: string, context: SessionContext) => {
     const step = steps[briefs.length];
     briefs.push(brief);
-    if (!step) throw new Error(`${context.label}: no scripted step for call ${briefs.length}`);
+    if (!step)
+      throw new Error(
+        `${context.label}: no scripted step for call ${briefs.length}`
+      );
     return { output: await step(brief, context), costUsd: 0.01 };
   }) as ScriptedSession;
   Object.defineProperty(session, 'briefs', { get: () => briefs });
@@ -24,10 +27,14 @@ export function scripted(...steps: Step[]): ScriptedSession {
 export const clean = { findings: [] };
 
 export function mustFix(finding: string) {
-  return { findings: [{ path: 'src/a.ts', line: 1, tier: 'MUST_FIX', finding }] };
+  return {
+    findings: [{ path: 'src/a.ts', line: 1, tier: 'MUST_FIX', finding }],
+  };
 }
 
-export function done(outcomes: { id: string; outcome: 'fixed' | 'rejected'; reason: string }[] = []) {
+export function done(
+  outcomes: { id: string; outcome: 'fixed' | 'rejected'; reason: string }[] = []
+) {
   return { blocked: false, summary: 'done', outcomes };
 }
 

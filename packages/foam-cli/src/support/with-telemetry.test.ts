@@ -66,7 +66,9 @@ describe('withTelemetry', () => {
       })
     ).rejects.toThrow('boom');
 
-    const invokedEvent = reporter.events.find(e => e.name === 'cli.command-invoked');
+    const invokedEvent = reporter.events.find(
+      e => e.name === 'cli.command-invoked'
+    );
     expect(invokedEvent).toBeDefined();
     expect(invokedEvent?.properties?.exitCode).toBe('1');
   });

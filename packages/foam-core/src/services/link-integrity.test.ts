@@ -45,7 +45,12 @@ describe('computeWikilinkRenameEdits', () => {
     const { workspace, graph } = createWorkspaceAndGraph(noteA, noteB);
     const newUri = root.resolve('renamed-note-a.md');
 
-    const edits = computeWikilinkRenameEdits(workspace, graph, noteA.uri, newUri);
+    const edits = computeWikilinkRenameEdits(
+      workspace,
+      graph,
+      noteA.uri,
+      newUri
+    );
 
     expect(edits).toHaveLength(1);
     expect(edits[0].uri).toEqual(noteB.uri);
@@ -72,7 +77,12 @@ describe('computeWikilinkRenameEdits', () => {
     // Rename note-a to first/note-b — now ambiguous with second/note-b
     const newUri = root.resolve('refactor/wikilink/first/note-b.md');
 
-    const edits = computeWikilinkRenameEdits(workspace, graph, noteA.uri, newUri);
+    const edits = computeWikilinkRenameEdits(
+      workspace,
+      graph,
+      noteA.uri,
+      newUri
+    );
 
     expect(edits[0].edit.newText).toEqual('[[first/note-b]]');
   });
@@ -97,7 +107,12 @@ describe('computeWikilinkRenameEdits', () => {
     // Moving note-a into second/ — still unique, so short identifier suffices
     const newUri = root.resolve('refactor/wikilink/second/note-a.md');
 
-    const edits = computeWikilinkRenameEdits(workspace, graph, noteA.uri, newUri);
+    const edits = computeWikilinkRenameEdits(
+      workspace,
+      graph,
+      noteA.uri,
+      newUri
+    );
 
     expect(edits[0].edit.newText).toEqual('[[note-a]]');
   });
@@ -112,7 +127,12 @@ describe('computeWikilinkRenameEdits', () => {
     const { workspace, graph } = createWorkspaceAndGraph(noteA, noteB);
     const newUri = root.resolve('new-note-a.md');
 
-    const edits = computeWikilinkRenameEdits(workspace, graph, noteA.uri, newUri);
+    const edits = computeWikilinkRenameEdits(
+      workspace,
+      graph,
+      noteA.uri,
+      newUri
+    );
 
     expect(edits[0].edit.newText).toEqual('[[new-note-a|Alias]]');
   });
@@ -127,7 +147,12 @@ describe('computeWikilinkRenameEdits', () => {
     const { workspace, graph } = createWorkspaceAndGraph(noteA, noteB);
     const newUri = root.resolve('new-note-with-section.md');
 
-    const edits = computeWikilinkRenameEdits(workspace, graph, noteA.uri, newUri);
+    const edits = computeWikilinkRenameEdits(
+      workspace,
+      graph,
+      noteA.uri,
+      newUri
+    );
 
     expect(edits[0].edit.newText).toEqual('[[new-note-with-section#Section]]');
   });
@@ -142,7 +167,12 @@ describe('computeWikilinkRenameEdits', () => {
     const { workspace, graph } = createWorkspaceAndGraph(noteA, noteB);
     const newUri = root.resolve('renamed.md');
 
-    const edits = computeWikilinkRenameEdits(workspace, graph, noteA.uri, newUri);
+    const edits = computeWikilinkRenameEdits(
+      workspace,
+      graph,
+      noteA.uri,
+      newUri
+    );
 
     // Only the wikilink should produce an edit; the markdown link should be skipped
     expect(edits).toHaveLength(1);
@@ -184,7 +214,11 @@ describe('computeDirectoryWikilinkRenameEdits', () => {
       'Link to [[folderA/note-a]]',
       root
     );
-    const { workspace, graph } = createWorkspaceAndGraph(noteA, conflict, outside);
+    const { workspace, graph } = createWorkspaceAndGraph(
+      noteA,
+      conflict,
+      outside
+    );
     const oldDirUri = noteA.uri.getDirectory();
     const newDirUri = URI.file('/folderB');
 
@@ -245,7 +279,11 @@ describe('computeDirectoryWikilinkRenameEdits', () => {
       'Links to [[folderA/note]] and [[sub/note]]',
       root
     );
-    const { workspace, graph } = createWorkspaceAndGraph(noteA, noteSub, outside);
+    const { workspace, graph } = createWorkspaceAndGraph(
+      noteA,
+      noteSub,
+      outside
+    );
     const oldDirUri = noteA.uri.getDirectory();
     const newDirUri = URI.file('/folderB');
 
@@ -280,7 +318,11 @@ describe('computeDirectoryWikilinkRenameEdits', () => {
       'Link to [[folderA/note-a]]',
       root
     );
-    const { workspace, graph } = createWorkspaceAndGraph(noteA, conflict, noteB);
+    const { workspace, graph } = createWorkspaceAndGraph(
+      noteA,
+      conflict,
+      noteB
+    );
     const oldDirUri = noteA.uri.getDirectory();
     const newDirUri = URI.file('/folderB');
 
@@ -362,7 +404,11 @@ describe('computeDirectoryWikilinkRenameEdits', () => {
       'Link to [[folderA/note-a|My Alias]]',
       root
     );
-    const { workspace, graph } = createWorkspaceAndGraph(noteA, conflict, outside);
+    const { workspace, graph } = createWorkspaceAndGraph(
+      noteA,
+      conflict,
+      outside
+    );
     const oldDirUri = noteA.uri.getDirectory();
     const newDirUri = URI.file('/folderB');
 
@@ -392,7 +438,11 @@ describe('computeDirectoryWikilinkRenameEdits', () => {
       'Link to [[folderA/note-a#Section]]',
       root
     );
-    const { workspace, graph } = createWorkspaceAndGraph(noteA, conflict, outside);
+    const { workspace, graph } = createWorkspaceAndGraph(
+      noteA,
+      conflict,
+      outside
+    );
     const oldDirUri = noteA.uri.getDirectory();
     const newDirUri = URI.file('/folderB');
 
@@ -450,7 +500,11 @@ describe('listDirectoryRenamePairs', () => {
 
   it('does not match sibling directories that share a name prefix', () => {
     const inside = createNoteFromMarkdown('notes/a.md', 'inside', root);
-    const sibling = createNoteFromMarkdown('notes-archive/b.md', 'sibling', root);
+    const sibling = createNoteFromMarkdown(
+      'notes-archive/b.md',
+      'sibling',
+      root
+    );
     const { workspace } = createWorkspaceAndGraph(inside, sibling);
 
     const pairs = listDirectoryRenamePairs(

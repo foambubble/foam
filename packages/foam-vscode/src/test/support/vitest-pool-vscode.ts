@@ -68,9 +68,15 @@ async function getExpect() {
 const vi = {
   fn: viFn,
   spyOn: viSpyOn,
-  clearAllMocks: () => { for (const m of mocks) m.mockClear(); },
-  resetAllMocks: () => { for (const m of mocks) m.mockReset(); },
-  restoreAllMocks: () => { for (const m of mocks) m.mockRestore(); },
+  clearAllMocks: () => {
+    for (const m of mocks) m.mockClear();
+  },
+  resetAllMocks: () => {
+    for (const m of mocks) m.mockReset();
+  },
+  restoreAllMocks: () => {
+    for (const m of mocks) m.mockRestore();
+  },
   mock: (_id: string, _factory?: () => unknown) => {},
   unmock: (_id: string) => {},
   useFakeTimers: () => {},
@@ -109,7 +115,9 @@ export default function createPool(ctx: any) {
       teardownTimeout: 1000,
       // Map any configured setupFiles through toCompiledPath so they run
       // inside the extension host process alongside the test files.
-      setupFiles: ((ctx.config.setupFiles as string[]) ?? []).map(toCompiledPath),
+      setupFiles: ((ctx.config.setupFiles as string[]) ?? []).map(
+        toCompiledPath
+      ),
       sequence: { shuffle: false, concurrent: false, hooks: 'stack' as const },
     },
 
@@ -119,7 +127,11 @@ export default function createPool(ctx: any) {
         delete _require.cache[compiled];
         _require(compiled);
       } catch (e) {
-        console.error('[vitest-pool-vscode] importFile error:', path.basename(compiled), (e as Error).message);
+        console.error(
+          '[vitest-pool-vscode] importFile error:',
+          path.basename(compiled),
+          (e as Error).message
+        );
         throw e;
       }
     },
@@ -144,10 +156,16 @@ export default function createPool(ctx: any) {
         try {
           ctx.state?.collectFiles?.(project, files);
         } catch (e) {
-          console.warn('[vitest-pool-vscode] collectFiles error:', (e as Error).message);
+          console.warn(
+            '[vitest-pool-vscode] collectFiles error:',
+            (e as Error).message
+          );
         }
         ctx.report?.('onCollected', files).catch((e: Error) => {
-          console.warn('[vitest-pool-vscode] report onCollected error:', e.message);
+          console.warn(
+            '[vitest-pool-vscode] report onCollected error:',
+            e.message
+          );
         });
       }
     },
@@ -155,8 +173,13 @@ export default function createPool(ctx: any) {
     /** Forward task result packs to Vitest's state manager and reporters */
     onTaskUpdate(packs: any[]) {
       if (!packs.length) return;
-      try { ctx.state?.updateTasks?.(packs); } catch (e) {
-        console.warn('[vitest-pool-vscode] updateTasks error:', (e as Error).message);
+      try {
+        ctx.state?.updateTasks?.(packs);
+      } catch (e) {
+        console.warn(
+          '[vitest-pool-vscode] updateTasks error:',
+          (e as Error).message
+        );
       }
       // Broadcast onTestModuleEnd for completed file tasks so reporters can
       // emit per-file summaries and handle failures (TTY path uses printTestModule).
@@ -178,9 +201,15 @@ export default function createPool(ctx: any) {
   async function execTests(specs: any[]) {
     const expect = await getExpect();
     Object.assign(globalThis, {
-      describe, it, test,
-      beforeAll, afterAll, beforeEach, afterEach,
-      expect, vi,
+      describe,
+      it,
+      test,
+      beforeAll,
+      afterAll,
+      beforeEach,
+      afterEach,
+      expect,
+      vi,
     });
     const files = specs.map((s: any) => s.moduleId ?? s[1]);
     await startTests(files, runner as any);
@@ -188,8 +217,12 @@ export default function createPool(ctx: any) {
 
   return {
     name: 'vscode',
-    async runTests(specs: any[]) { await execTests(specs); },
-    async collectTests(specs: any[]) { await execTests(specs); },
+    async runTests(specs: any[]) {
+      await execTests(specs);
+    },
+    async collectTests(specs: any[]) {
+      await execTests(specs);
+    },
     async close() {},
   };
 }

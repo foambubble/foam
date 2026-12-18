@@ -75,10 +75,7 @@ function countMatches(
 
 // ─── run ──────────────────────────────────────────────────────────────────────
 
-function formatRunText(
-  workspace: FoamWorkspace,
-  uris: URI[]
-): string {
+function formatRunText(workspace: FoamWorkspace, uris: URI[]): string {
   return uris.map(u => pathColor(uriToWorkspacePath(u, workspace))).join('\n');
 }
 

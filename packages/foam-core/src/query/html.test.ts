@@ -1,4 +1,10 @@
-import { escapeHtml, noteLink, renderList, renderTable, renderResults } from './html';
+import {
+  escapeHtml,
+  noteLink,
+  renderList,
+  renderTable,
+  renderResults,
+} from './html';
 import { ResourceView } from '.';
 import { URI } from '../model/uri';
 
@@ -218,13 +224,21 @@ describe('noteLink', () => {
   });
 
   it('lets toHref return a `#fragment` so callers can target in-page anchors directly', () => {
-    const html = noteLink('Alpha', URI.file('/notes/alpha.md'), () => '#note-alpha');
+    const html = noteLink(
+      'Alpha',
+      URI.file('/notes/alpha.md'),
+      () => '#note-alpha'
+    );
     expect(html).toContain('href="#note-alpha"');
     expect(html).toContain('data-href="#note-alpha"');
   });
 
   it('renders escaped plain text when toHref returns null (the "no link" signal)', () => {
-    const html = noteLink('Alpha & co', URI.file('/notes/alpha.md'), () => null);
+    const html = noteLink(
+      'Alpha & co',
+      URI.file('/notes/alpha.md'),
+      () => null
+    );
     expect(html).toBe('Alpha &amp; co');
   });
 

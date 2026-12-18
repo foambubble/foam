@@ -10,7 +10,10 @@ describe('terminalFeedback', () => {
     input.write('use the date helper\n\n  cover leap years  \n');
     await setImmediate();
 
-    expect(feedback.take()).toEqual(['use the date helper', 'cover leap years']);
+    expect(feedback.take()).toEqual([
+      'use the date helper',
+      'cover leap years',
+    ]);
     expect(feedback.take()).toEqual([]);
     feedback.close();
   });

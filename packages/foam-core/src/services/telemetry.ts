@@ -11,7 +11,11 @@
 
 export interface ITelemetryReporter {
   trackEvent(name: string, properties?: Record<string, string>): void;
-  trackError(context: string, error: unknown, properties?: Record<string, string>): void;
+  trackError(
+    context: string,
+    error: unknown,
+    properties?: Record<string, string>
+  ): void;
   /**
    * Returns a sibling reporter that emits events tagged with a different
    * component. Implementations share underlying state (queue, identity)
@@ -76,8 +80,13 @@ export class InMemoryTelemetryReporter implements ITelemetryReporter {
     this.events.push({ name, properties });
   }
 
-  trackError(context: string, error: unknown, properties?: Record<string, string>): void {
-    const errorType = error instanceof Error ? error.constructor.name : 'UnknownError';
+  trackError(
+    context: string,
+    error: unknown,
+    properties?: Record<string, string>
+  ): void {
+    const errorType =
+      error instanceof Error ? error.constructor.name : 'UnknownError';
     this.errors.push({ context, errorType, properties });
   }
 
@@ -127,13 +136,7 @@ export function bucketNoteCount(count: number): WorkspaceSizeBucket {
 }
 
 export type DurationBucket =
-  | '0-10ms'
-  | '11-50ms'
-  | '51-300ms'
-  | '301-1000ms'
-  | '1-5s'
-  | '5-30s'
-  | '30s+';
+  '0-10ms' | '11-50ms' | '51-300ms' | '301-1000ms' | '1-5s' | '5-30s' | '30s+';
 
 export function bucketDuration(ms: number): DurationBucket {
   if (ms <= 10) return '0-10ms';
@@ -298,7 +301,9 @@ export interface AppInsightsConnection {
  * Parses an App Insights connection string. Throws on missing required fields
  * (`InstrumentationKey`, `IngestionEndpoint`).
  */
-export function parseAppInsightsConnectionString(connectionString: string): AppInsightsConnection {
+export function parseAppInsightsConnectionString(
+  connectionString: string
+): AppInsightsConnection {
   const pairs = connectionString
     .split(';')
     .map(p => p.trim())
@@ -317,10 +322,14 @@ export function parseAppInsightsConnectionString(connectionString: string): AppI
   const ingestionEndpoint = parsed['ingestionendpoint'];
 
   if (!instrumentationKey) {
-    throw new Error('App Insights connection string is missing InstrumentationKey');
+    throw new Error(
+      'App Insights connection string is missing InstrumentationKey'
+    );
   }
   if (!ingestionEndpoint) {
-    throw new Error('App Insights connection string is missing IngestionEndpoint');
+    throw new Error(
+      'App Insights connection string is missing IngestionEndpoint'
+    );
   }
 
   return {
@@ -356,7 +365,9 @@ export interface AppInsightsEventInput {
  * Pure — returns a plain object. Network and serialization happen in the
  * reporter.
  */
-export function buildAppInsightsEnvelope(input: AppInsightsEventInput): Record<string, unknown> {
+export function buildAppInsightsEnvelope(
+  input: AppInsightsEventInput
+): Record<string, unknown> {
   const tags: Record<string, string> = {};
   if (input.sdkVersion) tags['ai.internal.sdkVersion'] = input.sdkVersion;
   if (input.userId) tags['ai.user.id'] = input.userId;

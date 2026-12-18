@@ -47,7 +47,10 @@ export class NodeFileDataStore implements IDataStore {
     let uris = files.map(file => URI.file(file));
     if (pattern) {
       const absoluteGlob = path.posix.join(this.rootDir, pattern);
-      const matched = micromatch(uris.map(u => u.toFsPath()), [absoluteGlob]);
+      const matched = micromatch(
+        uris.map(u => u.toFsPath()),
+        [absoluteGlob]
+      );
       const matchedSet = new Set(matched);
       uris = uris.filter(u => matchedSet.has(u.toFsPath()));
     }

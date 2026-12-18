@@ -35,7 +35,8 @@ function nextOccurrenceOf(referenceDate: Date, dayIndex: number): Date {
  */
 function lastOccurrenceOf(referenceDate: Date, dayIndex: number): Date {
   const currentDay = referenceDate.getDay();
-  const distance = currentDay === dayIndex ? 7 : (7 + currentDay - dayIndex) % 7;
+  const distance =
+    currentDay === dayIndex ? 7 : (7 + currentDay - dayIndex) % 7;
   return addDays(referenceDate, -distance);
 }
 

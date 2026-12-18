@@ -198,8 +198,8 @@ export const createTemplate = async (): Promise<void> => {
       value.trim().length === 0
         ? 'Please enter a value'
         : (await fileExists(getTemplatesDir().forPath(value)))
-        ? 'File already exists'
-        : undefined,
+          ? 'File already exists'
+          : undefined,
   });
   if (filename === undefined) {
     return;

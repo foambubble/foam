@@ -1,10 +1,6 @@
 import { Resource } from '../../model/note';
 import { buildGraphData } from '../../services/graph-data-builder';
-import {
-  ExportContext,
-  ExportedGraphData,
-  ExportedRoute,
-} from '../types';
+import { ExportContext, ExportedGraphData, ExportedRoute } from '../types';
 
 export const buildExportedGraph = (
   context: ExportContext,

@@ -16,22 +16,32 @@ function parseArgs(argv: string[]): { rounds: number; instructions?: string } {
   const words: string[] = [];
   for (let i = 0; i < argv.length; i += 1) {
     if (argv[i] === '--rounds') rounds = Number(argv[++i]);
-    else if (argv[i].startsWith('--')) fail(`unknown option ${argv[i]}\n${USAGE}`);
+    else if (argv[i].startsWith('--'))
+      fail(`unknown option ${argv[i]}\n${USAGE}`);
     else words.push(argv[i]);
   }
-  if (!Number.isInteger(rounds) || rounds < 1) fail(`--rounds takes a whole number of at least 1\n${USAGE}`);
-  return { rounds, instructions: words.length > 0 ? words.join(' ') : undefined };
+  if (!Number.isInteger(rounds) || rounds < 1)
+    fail(`--rounds takes a whole number of at least 1\n${USAGE}`);
+  return {
+    rounds,
+    instructions: words.length > 0 ? words.join(' ') : undefined,
+  };
 }
 
 function git(cwd: string, ...args: string[]): string {
   const result = spawnSync('git', args, { cwd, encoding: 'utf8' });
-  if (result.status !== 0) fail(`git ${args.join(' ')} failed: ${result.stderr.trim()}`);
+  if (result.status !== 0)
+    fail(`git ${args.join(' ')} failed: ${result.stderr.trim()}`);
   return result.stdout.trim();
 }
 
 const args = parseArgs(process.argv.slice(2));
 // Under `yarn agent-loop` the process starts in this package; INIT_CWD is where yarn was run.
-const root = git(process.env.INIT_CWD ?? process.cwd(), 'rev-parse', '--show-toplevel');
+const root = git(
+  process.env.INIT_CWD ?? process.cwd(),
+  'rev-parse',
+  '--show-toplevel'
+);
 const branch = git(root, 'rev-parse', '--abbrev-ref', 'HEAD');
 
 // Leaked by editor terminals; it makes the VS Code test host start as plain Node.
@@ -51,6 +61,7 @@ try {
   });
   process.exit(0);
 } catch (error) {
-  if (error instanceof StartError || error instanceof LoopError) fail(error.message);
+  if (error instanceof StartError || error instanceof LoopError)
+    fail(error.message);
   throw error;
 }

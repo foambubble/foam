@@ -1,18 +1,17 @@
 import { describe, expect, it, vi } from 'vitest';
-import {
-  AppInsightsReporter,
-  type HttpPoster,
-} from './telemetry-reporter';
+import { AppInsightsReporter, type HttpPoster } from './telemetry-reporter';
 
 const TEST_CONN =
   'InstrumentationKey=58799bee-3769-4118-87f7-00947bd5db7b;IngestionEndpoint=https://example.com';
 
-function makeReporter(overrides: Partial<{
-  installationId: string | undefined;
-  poster: HttpPoster;
-  clock: () => string;
-  autoFlush: { maxQueueSize: number } | undefined;
-}> = {}) {
+function makeReporter(
+  overrides: Partial<{
+    installationId: string | undefined;
+    poster: HttpPoster;
+    clock: () => string;
+    autoFlush: { maxQueueSize: number } | undefined;
+  }> = {}
+) {
   return new AppInsightsReporter({
     connectionString: TEST_CONN,
     component: 'cli',

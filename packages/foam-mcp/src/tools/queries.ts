@@ -103,9 +103,9 @@ export function registerQueryTools(
         const loaded = await queryStore.load(queryStore.getFileUri(args.id));
         if (!loaded) {
           throw new FoamError(
-          'resource_not_found',
-          `Saved query "${args.id}" not found.`
-        );
+            'resource_not_found',
+            `Saved query "${args.id}" not found.`
+          );
         }
         descriptor = loaded.query.descriptor;
       } else {

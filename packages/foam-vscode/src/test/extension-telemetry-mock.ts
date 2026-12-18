@@ -11,6 +11,11 @@ export class TelemetryReporter {
     _appInsightsOptions?: unknown
   ) {}
   sendTelemetryEvent(_name: string, _props?: Record<string, string>): void {}
-  sendTelemetryErrorEvent(_name: string, _props?: Record<string, string>): void {}
-  dispose(): Promise<void> { return Promise.resolve(); }
+  sendTelemetryErrorEvent(
+    _name: string,
+    _props?: Record<string, string>
+  ): void {}
+  dispose(): Promise<void> {
+    return Promise.resolve();
+  }
 }

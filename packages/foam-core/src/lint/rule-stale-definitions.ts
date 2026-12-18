@@ -16,7 +16,7 @@ export function staleDefinitionsRule(
             message: 'Wikilink reference definitions are missing or outdated',
             range: edit.range,
             fix: [{ uri: note.uri, edit }],
-          } satisfies LintIssue)
+          }) satisfies LintIssue
       );
     },
   };

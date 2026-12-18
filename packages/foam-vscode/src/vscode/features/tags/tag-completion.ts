@@ -18,9 +18,7 @@ export default async function activate(
   );
 }
 
-export class TagCompletionProvider
-  implements vscode.CompletionItemProvider<vscode.CompletionItem>
-{
+export class TagCompletionProvider implements vscode.CompletionItemProvider<vscode.CompletionItem> {
   constructor(private foamTags: FoamTags) {}
 
   provideCompletionItems(

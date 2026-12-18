@@ -93,7 +93,10 @@ describe('readFoamConfig', () => {
 
   it('reads foam.files.notesExtensions as additional extensions alongside the default', () => {
     withTmpConfig(
-      { 'foam.files.defaultNoteExtension': 'md', 'foam.files.notesExtensions': 'txt org' },
+      {
+        'foam.files.defaultNoteExtension': 'md',
+        'foam.files.notesExtensions': 'txt org',
+      },
       dir => {
         const cfg = readFoamConfig(dir);
         expect(cfg.getNotesExtensions()).toEqual(

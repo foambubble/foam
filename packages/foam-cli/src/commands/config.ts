@@ -33,8 +33,7 @@ const KNOWN_KEYS: Record<
 > = {
   'telemetry.enabled': {
     parse: parseBoolean,
-    format: value =>
-      typeof value === 'boolean' ? String(value) : '(not set)',
+    format: value => (typeof value === 'boolean' ? String(value) : '(not set)'),
   },
 };
 

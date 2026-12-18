@@ -107,9 +107,7 @@ export class VsCodeFoamConfig implements IFoamConfig {
     return workspace
       .getConfiguration('foam')
       .get('dateSnippets.afterCompletion', 'createNote') as
-      | 'noop'
-      | 'createNote'
-      | 'navigateToNote';
+      'noop' | 'createNote' | 'navigateToNote';
   }
 
   getLinksDirectoryMode(): 'resolve' | 'disabled' {
@@ -129,10 +127,7 @@ export class VsCodeFoamConfig implements IFoamConfig {
   getEditLinkReferenceDefinitions(): WikilinkDefinitionSetting {
     return workspace
       .getConfiguration('foam')
-      .get(
-        'edit.linkReferenceDefinitions',
-        'off'
-      ) as WikilinkDefinitionSetting;
+      .get('edit.linkReferenceDefinitions', 'off') as WikilinkDefinitionSetting;
   }
 
   getCompletionLabel(): 'path' | 'title' | 'identifier' {
@@ -145,8 +140,7 @@ export class VsCodeFoamConfig implements IFoamConfig {
     return workspace
       .getConfiguration('foam')
       .get('completion.useAlias', 'never') as
-      | 'never'
-      | 'whenPathDiffersFromTitle';
+      'never' | 'whenPathDiffersFromTitle';
   }
 
   getCompletionLinkFormat(): 'wikilink' | 'link' {
@@ -156,17 +150,11 @@ export class VsCodeFoamConfig implements IFoamConfig {
   }
 
   getPreviewEmbedNoteType():
-    | 'full-inline'
-    | 'full-card'
-    | 'content-inline'
-    | 'content-card' {
+    'full-inline' | 'full-card' | 'content-inline' | 'content-card' {
     return workspace
       .getConfiguration('foam')
       .get('preview.embedNoteType', 'full-card') as
-      | 'full-inline'
-      | 'full-card'
-      | 'content-inline'
-      | 'content-card';
+      'full-inline' | 'full-card' | 'content-inline' | 'content-card';
   }
 
   getGraphOnStartup(): boolean {

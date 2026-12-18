@@ -14,10 +14,7 @@ import {
 import { Position as FoamPosition } from '@foam/core';
 import { Range as FoamRange } from '@foam/core';
 import { URI as FoamURI, fromFsPath } from '@foam/core';
-import {
-  TextEdit as FoamTextEdit,
-  WorkspaceTextEdit,
-} from '@foam/core';
+import { TextEdit as FoamTextEdit, WorkspaceTextEdit } from '@foam/core';
 import { LintIssue } from '@foam/core';
 import { FoamWorkspace } from '@foam/core';
 import { Logger } from '@foam/core';

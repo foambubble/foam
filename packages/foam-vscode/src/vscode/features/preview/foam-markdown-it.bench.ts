@@ -60,7 +60,9 @@ function makeNoteBody(lines: number): string {
   for (let i = 0; i < lines; i++) {
     if (i % 25 === 0) out.push(`## Section ${i / 25}`);
     if (i % 4 === 0) {
-      out.push(`- [[note-${i % 50}|alias ${i}]] and [[note-${(i + 3) % 50}]] #work`);
+      out.push(
+        `- [[note-${i % 50}|alias ${i}]] and [[note-${(i + 3) % 50}]] #work`
+      );
     } else {
       out.push(`- line ${i} with ordinary prose and a bit of length to render`);
     }

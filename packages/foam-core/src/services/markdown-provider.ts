@@ -96,8 +96,8 @@ export class MarkdownResourceProvider implements ResourceProvider {
         typeof link.definition === 'string'
           ? link.definition
           : ResourceLink.isResolvedReference(link)
-          ? link.definition.url
-          : link.rawText;
+            ? link.definition.url
+            : link.rawText;
       return URI.parse(url, 'external');
     }
     const { target, section, blockId } = MarkdownLink.analyzeLink(link);
@@ -115,9 +115,9 @@ export class MarkdownResourceProvider implements ResourceProvider {
           targetUri =
             target === ''
               ? resource.uri
-              : workspace.find(target, resource.uri)?.uri ??
+              : (workspace.find(target, resource.uri)?.uri ??
                 this._resolveDirectoryByIdentifier(workspace, target)?.uri ??
-                URI.placeholder(target);
+                URI.placeholder(target));
           if (blockId) {
             targetUri = targetUri.with({ fragment: `^${blockId}` });
           } else if (section) {

@@ -19,7 +19,10 @@ setColorsEnabled(false);
 describe('searchWorkspace', () => {
   it('returns all notes when no filters given', () =>
     withTmpWorkspace(
-      { 'alpha.md': '# Alpha\n\nSome content.', 'beta.md': '# Beta\n\nSome content.' },
+      {
+        'alpha.md': '# Alpha\n\nSome content.',
+        'beta.md': '# Beta\n\nSome content.',
+      },
       async ({ workspace }) => {
         const results = searchWorkspace(workspace, {});
         expect(results.length).toBe(2);
@@ -28,7 +31,11 @@ describe('searchWorkspace', () => {
 
   it('filters by title query (case-insensitive substring)', () =>
     withTmpWorkspace(
-      { 'project-management.md': '# Project Management\n', 'ideas.md': '# Project Ideas\n', 'diary.md': '# Diary\n' },
+      {
+        'project-management.md': '# Project Management\n',
+        'ideas.md': '# Project Ideas\n',
+        'diary.md': '# Diary\n',
+      },
       async ({ workspace }) => {
         const results = searchWorkspace(workspace, { query: 'project' });
         const titles = results.map(r => r.title);
@@ -40,7 +47,11 @@ describe('searchWorkspace', () => {
 
   it('filters by alias', () =>
     withTmpWorkspace(
-      { 'project-management.md': '---\nalias: [pm]\n---\n# Project Management\n', 'ideas.md': '# Ideas\n' },
+      {
+        'project-management.md':
+          '---\nalias: [pm]\n---\n# Project Management\n',
+        'ideas.md': '# Ideas\n',
+      },
       async ({ workspace }) => {
         const results = searchWorkspace(workspace, { query: 'pm' });
         expect(results).toHaveLength(1);
@@ -60,9 +71,15 @@ describe('searchWorkspace', () => {
 
   it('filters by multiple tags (AND)', () =>
     withTmpWorkspace(
-      { 'a.md': '# A\n\n#work #project\n', 'b.md': '# B\n\n#work\n', 'c.md': '# C\n\n#project\n' },
+      {
+        'a.md': '# A\n\n#work #project\n',
+        'b.md': '# B\n\n#work\n',
+        'c.md': '# C\n\n#project\n',
+      },
       async ({ workspace }) => {
-        const results = searchWorkspace(workspace, { tags: ['work', 'project'] });
+        const results = searchWorkspace(workspace, {
+          tags: ['work', 'project'],
+        });
         expect(results).toHaveLength(1);
         expect(results[0].title).toBe('A');
       }
@@ -70,7 +87,10 @@ describe('searchWorkspace', () => {
 
   it('filters by frontmatter property with value', () =>
     withTmpWorkspace(
-      { 'active.md': '---\nstatus: active\n---\n# Active\n', 'draft.md': '---\nstatus: draft\n---\n# Draft\n' },
+      {
+        'active.md': '---\nstatus: active\n---\n# Active\n',
+        'draft.md': '---\nstatus: draft\n---\n# Draft\n',
+      },
       async ({ workspace }) => {
         const filters: PropertyFilter[] = [{ key: 'status', value: 'active' }];
         const results = searchWorkspace(workspace, { properties: filters });
@@ -81,7 +101,10 @@ describe('searchWorkspace', () => {
 
   it('filters by frontmatter property existence (no value)', () =>
     withTmpWorkspace(
-      { 'has-status.md': '---\nstatus: done\n---\n# Has Status\n', 'no-status.md': '# No Status\n' },
+      {
+        'has-status.md': '---\nstatus: done\n---\n# Has Status\n',
+        'no-status.md': '# No Status\n',
+      },
       async ({ workspace }) => {
         const filters: PropertyFilter[] = [{ key: 'status' }];
         const results = searchWorkspace(workspace, { properties: filters });
@@ -193,27 +216,36 @@ describe('runSearchCommand', () => {
     }));
 
   it('prints grep-style text output', () =>
-    withTmpWorkspace({ 'project.md': '# My Project\n' }, async ({ rootDir }) => {
-      const logger = new TestLogger();
-      const code = await runSearchCommand(['project', '--workspace', rootDir], logger);
-      expect(code).toBe(0);
-      const out = logger.logs.join('\n');
-      expect(out).toMatch(/project\.md:1:/);
-      expect(out).toContain('# My Project');
-    }));
+    withTmpWorkspace(
+      { 'project.md': '# My Project\n' },
+      async ({ rootDir }) => {
+        const logger = new TestLogger();
+        const code = await runSearchCommand(
+          ['project', '--workspace', rootDir],
+          logger
+        );
+        expect(code).toBe(0);
+        const out = logger.logs.join('\n');
+        expect(out).toMatch(/project\.md:1:/);
+        expect(out).toContain('# My Project');
+      }
+    ));
 
   it('--no-line-number omits line number', () =>
-    withTmpWorkspace({ 'project.md': '# My Project\n' }, async ({ rootDir }) => {
-      const logger = new TestLogger();
-      const code = await runSearchCommand(
-        ['project', '--no-line-number', '--workspace', rootDir],
-        logger
-      );
-      expect(code).toBe(0);
-      const out = logger.logs.join('\n');
-      expect(out).not.toMatch(/:\d+:/);
-      expect(out).toContain('# My Project');
-    }));
+    withTmpWorkspace(
+      { 'project.md': '# My Project\n' },
+      async ({ rootDir }) => {
+        const logger = new TestLogger();
+        const code = await runSearchCommand(
+          ['project', '--no-line-number', '--workspace', rootDir],
+          logger
+        );
+        expect(code).toBe(0);
+        const out = logger.logs.join('\n');
+        expect(out).not.toMatch(/:\d+:/);
+        expect(out).toContain('# My Project');
+      }
+    ));
 
   it('returns JSON with required fields', () =>
     withTmpWorkspace(
@@ -240,24 +272,38 @@ describe('runSearchCommand', () => {
     ));
 
   it('JSON includes context_before/after with --context', () =>
-    withTmpWorkspace({ 'project.md': '# My Project\n' }, async ({ rootDir }) => {
-      const logger = new TestLogger();
-      const code = await runSearchCommand(
-        ['project', '--context', '2', '--format', 'json', '--workspace', rootDir],
-        logger
-      );
-      expect(code).toBe(0);
-      const result = JSON.parse(logger.logs[0]);
-      expect(result[0]).toHaveProperty('context_before');
-      expect(result[0]).toHaveProperty('context_after');
-    }));
+    withTmpWorkspace(
+      { 'project.md': '# My Project\n' },
+      async ({ rootDir }) => {
+        const logger = new TestLogger();
+        const code = await runSearchCommand(
+          [
+            'project',
+            '--context',
+            '2',
+            '--format',
+            'json',
+            '--workspace',
+            rootDir,
+          ],
+          logger
+        );
+        expect(code).toBe(0);
+        const result = JSON.parse(logger.logs[0]);
+        expect(result[0]).toHaveProperty('context_before');
+        expect(result[0]).toHaveProperty('context_after');
+      }
+    ));
 
   it('--tag filters results', () =>
     withTmpWorkspace(
       { 'a.md': '# Alpha\n\n#work\n', 'b.md': '# Beta\n\n#personal\n' },
       async ({ rootDir }) => {
         const logger = new TestLogger();
-        const code = await runSearchCommand(['--tag', 'work', '--workspace', rootDir], logger);
+        const code = await runSearchCommand(
+          ['--tag', 'work', '--workspace', rootDir],
+          logger
+        );
         expect(code).toBe(0);
         const out = logger.logs.join('\n');
         expect(out).toContain('# Alpha');
@@ -267,7 +313,10 @@ describe('runSearchCommand', () => {
 
   it('--property key=val filters by frontmatter value', () =>
     withTmpWorkspace(
-      { 'active.md': '---\nstatus: active\n---\n# Active\n', 'draft.md': '---\nstatus: draft\n---\n# Draft\n' },
+      {
+        'active.md': '---\nstatus: active\n---\n# Active\n',
+        'draft.md': '---\nstatus: draft\n---\n# Draft\n',
+      },
       async ({ rootDir }) => {
         const logger = new TestLogger();
         const code = await runSearchCommand(
@@ -283,7 +332,10 @@ describe('runSearchCommand', () => {
 
   it('--property key (no value) filters by property existence', () =>
     withTmpWorkspace(
-      { 'has-status.md': '---\nstatus: done\n---\n# Has Status\n', 'no-status.md': '# No Status\n' },
+      {
+        'has-status.md': '---\nstatus: done\n---\n# Has Status\n',
+        'no-status.md': '# No Status\n',
+      },
       async ({ rootDir }) => {
         const logger = new TestLogger();
         const code = await runSearchCommand(
@@ -300,7 +352,10 @@ describe('runSearchCommand', () => {
   it('returns exit 0 with no matches, prints nothing', () =>
     withTmpWorkspace({ 'a.md': '# Alpha\n' }, async ({ rootDir }) => {
       const logger = new TestLogger();
-      const code = await runSearchCommand(['xyzzy-no-match', '--workspace', rootDir], logger);
+      const code = await runSearchCommand(
+        ['xyzzy-no-match', '--workspace', rootDir],
+        logger
+      );
       expect(code).toBe(0);
       expect(logger.logs.join('')).toBe('');
     }));

@@ -1,9 +1,6 @@
 import MarkdownIt from 'markdown-it';
 import { URI } from '@foam/core';
-import {
-  createTestNote,
-  createTestWorkspace,
-} from '../../../test/test-utils';
+import { createTestNote, createTestWorkspace } from '../../../test/test-utils';
 import { installMarkdownLinkAnchors } from './markdown-link-anchors';
 import { slugForUri } from './slug';
 
@@ -165,7 +162,10 @@ describe('installMarkdownLinkAnchors', () => {
     const slugs = new Map<string, string>();
     for (const uri of reportSet) {
       // Use distinct slugs so the assertion can prove which one was picked.
-      slugs.set(uri.toString(), uri.path.includes('projA') ? 'a-glossary' : 'b-glossary');
+      slugs.set(
+        uri.toString(),
+        uri.path.includes('projA') ? 'a-glossary' : 'b-glossary'
+      );
     }
     const reportSlug = (uri: URI) => slugs.get(uri.toString()) ?? null;
 

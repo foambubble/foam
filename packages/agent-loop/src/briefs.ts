@@ -12,20 +12,24 @@ interface SpecPaths {
 function specLines({ specDir, planFile }: SpecPaths): string[] {
   return [
     `The spec is ${specDir}/spec.md.`,
-    ...(planFile ? [`The plan is ${planFile}. The reviewer cannot read it; you should.`] : []),
+    ...(planFile
+      ? [`The plan is ${planFile}. The reviewer cannot read it; you should.`]
+      : []),
   ];
 }
 
 function findingsBlock(findings: Finding[]): string[] {
-  const shown = findings.map(({ id, source, tier, path, line, finding, detail }) => ({
-    id,
-    from: source,
-    ...(tier ? { tier } : {}),
-    ...(path ? { path } : {}),
-    ...(line ? { line } : {}),
-    finding,
-    ...(detail ? { detail } : {}),
-  }));
+  const shown = findings.map(
+    ({ id, source, tier, path, line, finding, detail }) => ({
+      id,
+      from: source,
+      ...(tier ? { tier } : {}),
+      ...(path ? { path } : {}),
+      ...(line ? { line } : {}),
+      finding,
+      ...(detail ? { detail } : {}),
+    })
+  );
   return ['```json', JSON.stringify(shown, null, 2), '```'];
 }
 
@@ -71,7 +75,11 @@ export function coderFirstBrief({
   instructions,
   findings,
   ...paths
-}: SpecPaths & { rounds: number; instructions?: string; findings: Finding[] }): string {
+}: SpecPaths & {
+  rounds: number;
+  instructions?: string;
+  findings: Finding[];
+}): string {
   return [
     `You are the coder in an implement and review loop, round 1 of up to ${rounds}.`,
     `After you finish, the test suite runs, and then a separate reviewer reads`,
@@ -85,10 +93,24 @@ export function coderFirstBrief({
     `suite, and a consolidation pass over the whole diff. Steps 6 to 8 are not`,
     `yours.`,
     ...(instructions
-      ? [``, `The maintainer's instructions for this run, verbatim:`, ``, '<<<', instructions, '>>>']
+      ? [
+          ``,
+          `The maintainer's instructions for this run, verbatim:`,
+          ``,
+          '<<<',
+          instructions,
+          '>>>',
+        ]
       : []),
     ...(findings.length > 0
-      ? [``, `Answer these findings from the maintainer too:`, ``, ...findingsBlock(findings), ``, ...ADDRESSING]
+      ? [
+          ``,
+          `Answer these findings from the maintainer too:`,
+          ``,
+          ...findingsBlock(findings),
+          ``,
+          ...ADDRESSING,
+        ]
       : []),
     ``,
     ...closing(findings.length > 0),
@@ -172,7 +194,13 @@ export function reviewerBrief({
       ``,
       '```json',
       JSON.stringify(
-        previous.map(({ id, tier, path, finding, outcome }) => ({ id, tier, path, finding, answer: outcome ?? null })),
+        previous.map(({ id, tier, path, finding, outcome }) => ({
+          id,
+          tier,
+          path,
+          finding,
+          answer: outcome ?? null,
+        })),
         null,
         2
       ),

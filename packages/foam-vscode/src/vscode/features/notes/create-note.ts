@@ -82,10 +82,7 @@ interface CreateNoteArgs {
    * What to do if the new note path is relative
    */
   onRelativeNotePath?:
-    | 'resolve-from-root'
-    | 'resolve-from-current-dir'
-    | 'ask'
-    | 'cancel';
+    'resolve-from-root' | 'resolve-from-current-dir' | 'ask' | 'cancel';
 }
 
 /**
@@ -108,8 +105,8 @@ export async function createNote(args: CreateNoteArgs, foam: Foam) {
     typeof args.date === 'string'
       ? forceLocalDate(args.date)
       : args.date instanceof Date
-      ? args.date
-      : new Date();
+        ? args.date
+        : new Date();
 
   // Create appropriate trigger based on context
   const trigger = args.sourceLink
@@ -169,12 +166,12 @@ export async function createNote(args: CreateNoteArgs, foam: Foam) {
     args.notePath === undefined
       ? undefined
       : typeof args.notePath !== 'string'
-      ? args.notePath
-      : !notePathUri.isAbsolute()
-      ? notePathUri
-      : args.sourceLink
-      ? foam.workspace.resolveUri(args.notePath)
-      : foam.workspace.resolveNoteUri(args.notePath);
+        ? args.notePath
+        : !notePathUri.isAbsolute()
+          ? notePathUri
+          : args.sourceLink
+            ? foam.workspace.resolveUri(args.notePath)
+            : foam.workspace.resolveNoteUri(args.notePath);
 
   // Create resolver with all variables upfront
   const locale = getFoamVsCodeConfig<string>('dateLocale', 'default');

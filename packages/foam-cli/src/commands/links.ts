@@ -116,7 +116,9 @@ export async function runLinksCommand(
   const showIncoming = onlyIncoming || (!onlyOutgoing && !onlyIncoming);
 
   if (!identifier && !pathFlag) {
-    logger.error('Provide a note identifier or --path <path>.\n\n' + LINKS_HELP);
+    logger.error(
+      'Provide a note identifier or --path <path>.\n\n' + LINKS_HELP
+    );
     return 1;
   }
 

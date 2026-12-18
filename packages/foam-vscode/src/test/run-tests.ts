@@ -20,13 +20,19 @@ async function main() {
     // Passed to --extensionTestsPath
     const extensionTestsPath = path.join(__dirname, 'suite');
 
-    const testWorkspace = path.join(extensionDevelopmentPath, '.test-workspace');
+    const testWorkspace = path.join(
+      extensionDevelopmentPath,
+      '.test-workspace'
+    );
 
     // Use an isolated user data dir so the test VS Code instance doesn't touch
     // the real user profile. Pre-populate it with settings that disable local
     // file history, which otherwise races with test files being deleted during
     // cleanup and produces ENOENT errors in the output.
-    const userDataDir = path.join(extensionDevelopmentPath, '.vscode-test-user-data');
+    const userDataDir = path.join(
+      extensionDevelopmentPath,
+      '.vscode-test-user-data'
+    );
     const userSettingsDir = path.join(userDataDir, 'User');
     mkdirSync(userSettingsDir, { recursive: true });
     writeFileSync(

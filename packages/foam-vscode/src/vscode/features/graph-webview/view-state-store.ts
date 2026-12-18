@@ -1,5 +1,7 @@
 import { Memento } from 'vscode';
-import type { GraphViewState } from '@foam/graph-view/protocol' with { 'resolution-mode': 'import' };
+import type { GraphViewState } from '@foam/graph-view/protocol' with {
+  'resolution-mode': 'import',
+};
 
 export const VIEW_STATE_KEY = 'foam.graph.viewState';
 

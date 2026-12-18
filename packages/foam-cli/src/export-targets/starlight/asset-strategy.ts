@@ -13,10 +13,7 @@ import {
  */
 export const starlightAssetStrategy: AssetStrategy = {
   resolve(asset: Resource, context: ExportContext): AssetResolution {
-    const relativePath = getWorkspaceRelativePath(
-      asset.uri,
-      context.workspace
-    );
+    const relativePath = getWorkspaceRelativePath(asset.uri, context.workspace);
     return {
       kind: 'file',
       outputPath: `assets/${slugifyUrlPath(relativePath, { preserveExtension: true })}`,

@@ -26,7 +26,11 @@ export default async function activate(
   foamPromise: Promise<Foam>
 ) {
   const foam = await foamPromise;
-  const provider = new ConnectionsTreeDataProvider(foam.workspace, foam.graph, context.globalState);
+  const provider = new ConnectionsTreeDataProvider(
+    foam.workspace,
+    foam.graph,
+    context.globalState
+  );
   const treeView = vscode.window.createTreeView('foam-vscode.connections', {
     treeDataProvider: provider,
     showCollapseAll: true,
@@ -58,7 +62,8 @@ export default async function activate(
     onDidChangeActiveTab(() => onActiveTabChanged()),
     provider.onDidChangeTreeData(() => {
       treeView.title =
-        (titleMapping[provider.show.get()] || 'Connections') + ` (${provider.nValues})`;
+        (titleMapping[provider.show.get()] || 'Connections') +
+        ` (${provider.nValues})`;
     })
   );
 }
@@ -91,18 +96,27 @@ export class ConnectionsTreeDataProvider extends BaseTreeProvider<vscode.TreeIte
       return;
     }
     this.disposables.push(
-      vscode.commands.registerCommand(`foam-vscode.views.connections.show:all-links`, () => {
-        this.show.update('all links');
-        this.refresh();
-      }),
-      vscode.commands.registerCommand(`foam-vscode.views.connections.show:backlinks`, () => {
-        this.show.update('backlinks');
-        this.refresh();
-      }),
-      vscode.commands.registerCommand(`foam-vscode.views.connections.show:forward-links`, () => {
-        this.show.update('forward links');
-        this.refresh();
-      }),
+      vscode.commands.registerCommand(
+        `foam-vscode.views.connections.show:all-links`,
+        () => {
+          this.show.update('all links');
+          this.refresh();
+        }
+      ),
+      vscode.commands.registerCommand(
+        `foam-vscode.views.connections.show:backlinks`,
+        () => {
+          this.show.update('backlinks');
+          this.refresh();
+        }
+      ),
+      vscode.commands.registerCommand(
+        `foam-vscode.views.connections.show:forward-links`,
+        () => {
+          this.show.update('forward links');
+          this.refresh();
+        }
+      ),
       vscode.commands.registerCommand(
         `foam-vscode.views.connections.include:notes-only`,
         () => {
@@ -131,10 +145,14 @@ export class ConnectionsTreeDataProvider extends BaseTreeProvider<vscode.TreeIte
             this.graph,
             uri,
             (connection: Connection) => {
-              const isBacklink = connection.target.asPlain().isEqual(this.target);
+              const isBacklink = connection.target
+                .asPlain()
+                .isEqual(this.target);
 
               if (this.include.get() === 'notes-only') {
-                const otherEnd = isBacklink ? connection.source : connection.target;
+                const otherEnd = isBacklink
+                  ? connection.source
+                  : connection.target;
                 const other = this.workspace.find(otherEnd);
                 if (other && other.type !== 'note') {
                   return false;
@@ -184,7 +202,10 @@ export class ConnectionsTreeDataProvider extends BaseTreeProvider<vscode.TreeIte
             collapsibleState: vscode.TreeItemCollapsibleState.Expanded,
           });
       const children = items.sort((a, b) => {
-        return a.variant.localeCompare(b.variant) || Range.compareTo(a.range, b.range);
+        return (
+          a.variant.localeCompare(b.variant) ||
+          Range.compareTo(a.range, b.range)
+        );
       });
       item.getChildren = () => Promise.resolve(children);
       item.description = `(${items.length}) ${item.description}`;

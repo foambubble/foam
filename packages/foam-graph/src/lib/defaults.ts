@@ -1,7 +1,9 @@
 import type { ResolvedStyle } from './types';
 
 function getCSSVar(name: string): string {
-  return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  return getComputedStyle(document.documentElement)
+    .getPropertyValue(name)
+    .trim();
 }
 
 export function getDefaultStyle(): ResolvedStyle {

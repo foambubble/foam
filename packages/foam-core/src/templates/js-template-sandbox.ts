@@ -9,7 +9,7 @@ import dayjs from 'dayjs';
  * template-facing API surface (date/string utilities, a logging console, the
  * `URI` type, etc.).
  *
- * This is NOT a security sandbox. 
+ * This is NOT a security sandbox.
  */
 export function createTemplateGlobals(context: TemplateContext) {
   return {

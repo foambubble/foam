@@ -61,7 +61,9 @@ describe('foam CLI', () => {
       expect(exitCode).toBe(0);
       expect(logger.errors).toEqual([]);
       expect(
-        fs.existsSync(path.join(outputDir, 'src', 'content', 'docs', 'index.md'))
+        fs.existsSync(
+          path.join(outputDir, 'src', 'content', 'docs', 'index.md')
+        )
       ).toBe(true);
       expect(
         fs.existsSync(
@@ -113,5 +115,4 @@ describe('foam CLI', () => {
       fs.rmSync(tempRoot, { recursive: true, force: true });
     }
   });
-
 });

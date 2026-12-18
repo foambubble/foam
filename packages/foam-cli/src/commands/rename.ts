@@ -23,12 +23,7 @@ import type { CliLogger, Format } from '../support/types';
 import { dim, path as pathColor, success } from '../support/colors';
 
 // Re-export domain functions
-export {
-  renameNote,
-  renameTag,
-  renameSection,
-  renameBlock,
-} from '@foam/core';
+export { renameNote, renameTag, renameSection, renameBlock } from '@foam/core';
 
 // ─── Help ────────────────────────────────────────────────────────────────────
 
@@ -197,9 +192,7 @@ export async function runRenameCommand(
       const oldBlockId = parsed.positionals[1];
       const newBlockId = parsed.positionals[2];
       if (!oldBlockId || !newBlockId) {
-        logger.error(
-          'Usage: foam rename block <identifier> <old-id> <new-id>'
-        );
+        logger.error('Usage: foam rename block <identifier> <old-id> <new-id>');
         return 1;
       }
       const result = await renameBlock(

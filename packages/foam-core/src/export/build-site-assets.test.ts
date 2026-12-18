@@ -18,19 +18,19 @@ describe('export buildSite asset handling', () => {
 
     const noteUri = root.joinPath('note-a.md');
     const assetUri = root.joinPath('files', 'doc.pdf');
-    const noteContent = ['# Note A', '', '[Manual](./files/doc.pdf)'].join('\n');
+    const noteContent = ['# Note A', '', '[Manual](./files/doc.pdf)'].join(
+      '\n'
+    );
 
     dataStore.set(noteUri, noteContent);
 
-    workspace
-      .set(createNoteFromMarkdown('note-a.md', noteContent, root))
-      .set(
-        createTestNote({
-          uri: '/files/doc.pdf',
-          title: 'Manual',
-          type: 'attachment',
-        })
-      );
+    workspace.set(createNoteFromMarkdown('note-a.md', noteContent, root)).set(
+      createTestNote({
+        uri: '/files/doc.pdf',
+        title: 'Manual',
+        type: 'attachment',
+      })
+    );
 
     const result = await buildSite(
       {
@@ -60,7 +60,9 @@ describe('export buildSite asset handling', () => {
     const homeUri = root.joinPath('user', 'index.md');
     const linkedAssetUri = root.joinPath('assets', 'logo.png');
     const unrelatedAssetUri = root.joinPath('private', 'secret.pdf');
-    const homeContent = ['# Home', '', '![Logo](../assets/logo.png)'].join('\n');
+    const homeContent = ['# Home', '', '![Logo](../assets/logo.png)'].join(
+      '\n'
+    );
 
     dataStore.set(homeUri, homeContent);
 
@@ -97,9 +99,13 @@ describe('export buildSite asset handling', () => {
       },
     ]);
     expect(
-      result.assets.find(asset => asset.sourceUri.path === unrelatedAssetUri.path)
+      result.assets.find(
+        asset => asset.sourceUri.path === unrelatedAssetUri.path
+      )
     ).toBeUndefined();
-    expect(result.notes[0].markdown).toContain('![Logo](/assets/assets/logo.png)');
+    expect(result.notes[0].markdown).toContain(
+      '![Logo](/assets/assets/logo.png)'
+    );
   });
 
   it('supports a content-scoped linked-asset helper', async () => {

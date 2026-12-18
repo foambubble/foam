@@ -43,9 +43,9 @@ describe('slugForUri', () => {
     // Defensive case — a single-note report whose base resolves to the note
     // itself shouldn't produce an empty slug. The extension is still stripped
     // at the slug step so the result is just the file stem.
-    expect(
-      slugForUri(URI.file('/notes/alpha.md'), '/notes/alpha.md')
-    ).toBe('alpha');
+    expect(slugForUri(URI.file('/notes/alpha.md'), '/notes/alpha.md')).toBe(
+      'alpha'
+    );
   });
 });
 
@@ -77,7 +77,10 @@ describe('commonPathBase', () => {
   it('stops at the last `/` so a shared filename stem does not survive', () => {
     // `/wiki/foo` is shared as a string but only `/wiki` is a directory.
     expect(
-      commonPathBase([URI.file('/wiki/foo-one.md'), URI.file('/wiki/foo-two.md')])
+      commonPathBase([
+        URI.file('/wiki/foo-one.md'),
+        URI.file('/wiki/foo-two.md'),
+      ])
     ).toBe('/wiki');
   });
 });

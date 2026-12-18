@@ -48,9 +48,7 @@ export interface PublishLocator {
  * - `skip`: drop the link entirely.
  */
 export type AssetResolution =
-  | { kind: 'file'; outputPath: string }
-  | { kind: 'inline' }
-  | { kind: 'skip' };
+  { kind: 'file'; outputPath: string } | { kind: 'inline' } | { kind: 'skip' };
 
 /**
  * **Phase invariant.** Asset strategies run after the locator phase, so
@@ -100,8 +98,7 @@ export interface ResolvedLink {
  * should be left as-is (Foam's default markdown still works).
  */
 export type LinkRewriteResult =
-  | { kind: 'edit'; edit: TextEdit }
-  | { kind: 'leave' };
+  { kind: 'edit'; edit: TextEdit } | { kind: 'leave' };
 
 export interface SourceLinkRewriter {
   rewrite(

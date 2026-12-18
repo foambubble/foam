@@ -43,21 +43,9 @@ describe('selectWhere', () => {
   it('keeps notes matching the predicate, in workspace order', () => {
     const root = URI.file('/');
     const workspace = createTestWorkspace([root])
-      .set(
-        createNoteFromMarkdown(
-          'a.md',
-          '---\ndraft: true\n---\n# A',
-          root
-        )
-      )
+      .set(createNoteFromMarkdown('a.md', '---\ndraft: true\n---\n# A', root))
       .set(createNoteFromMarkdown('b.md', '# B', root))
-      .set(
-        createNoteFromMarkdown(
-          'c.md',
-          '---\ndraft: true\n---\n# C',
-          root
-        )
-      );
+      .set(createNoteFromMarkdown('c.md', '---\ndraft: true\n---\n# C', root));
     const graph = FoamGraph.fromWorkspace(workspace);
     const result = selectWhere(r => r.properties.draft !== true)(
       workspace,
@@ -93,10 +81,10 @@ describe('selectByUris', () => {
       .set(createNoteFromMarkdown('b.md', '# B', root))
       .set(createNoteFromMarkdown('c.md', '# C', root));
     const graph = FoamGraph.fromWorkspace(workspace);
-    const result = selectByUris([
-      root.joinPath('c.md'),
-      root.joinPath('a.md'),
-    ])(workspace, graph);
+    const result = selectByUris([root.joinPath('c.md'), root.joinPath('a.md')])(
+      workspace,
+      graph
+    );
     expect(result.map(r => r.uri.getBasename())).toEqual(['c.md', 'a.md']);
   });
 

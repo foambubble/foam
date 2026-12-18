@@ -77,13 +77,13 @@ export const markdownItWikilinkNavigation = (
         const formattedFragment = blockId
           ? `#^${blockId}`
           : section
-          ? `#${section}`
-          : '';
+            ? `#${section}`
+            : '';
         const linkFragment = blockId
           ? `#__${blockId}`
           : section
-          ? `#${toSlug(section)}`
-          : '';
+            ? `#${toSlug(section)}`
+            : '';
         const label = isEmpty(alias) ? `${target}${formattedFragment}` : alias;
 
         // [[#section]] and [[#^blockid]] links (same-file self-references)

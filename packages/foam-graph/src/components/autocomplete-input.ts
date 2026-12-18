@@ -84,8 +84,15 @@ export class AutocompleteInput extends LitElement {
         type="text"
         placeholder=${this.placeholder}
         .value=${this.value}
-        @focus=${() => { this._open = true; this._index = -1; }}
-        @blur=${() => { setTimeout(() => { this._open = false; }, 150); }}
+        @focus=${() => {
+          this._open = true;
+          this._index = -1;
+        }}
+        @blur=${() => {
+          setTimeout(() => {
+            this._open = false;
+          }, 150);
+        }}
         @input=${(e: Event) => {
           this.value = (e.target as HTMLInputElement).value;
           this._open = true;
@@ -110,16 +117,24 @@ export class AutocompleteInput extends LitElement {
           }
         }}
       />
-      ${this._open && filtered.length > 0 ? html`
-        <ul>
-          ${filtered.map((o, idx) => html`
-            <li
-              class=${idx === this._index ? 'active' : ''}
-              @mousedown=${() => this._select(o)}
-            >${o}</li>
-          `)}
-        </ul>
-      ` : ''}
+      ${
+        this._open && filtered.length > 0
+          ? html`
+              <ul>
+                ${filtered.map(
+                  (o, idx) => html`
+                    <li
+                      class=${idx === this._index ? 'active' : ''}
+                      @mousedown=${() => this._select(o)}
+                    >
+                      ${o}
+                    </li>
+                  `
+                )}
+              </ul>
+            `
+          : ''
+      }
     `;
   }
 }

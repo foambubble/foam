@@ -67,7 +67,9 @@ describe('Link Conversion Commands', () => {
     });
 
     it('should use title#section as alias when wikilink has a section', async () => {
-      const noteA = await createFile('# Note A\n## Introduction', ['note-a.md']);
+      const noteA = await createFile('# Note A\n## Introduction', [
+        'note-a.md',
+      ]);
       const { uri } = await createFile(
         'Text before [[note-a#Introduction]] text after'
       );

@@ -35,8 +35,20 @@ describe('deriveNodeTypeFilters', () => {
     const graph = createGraphModel(
       makeGraph({
         nodeInfo: {
-          note: { id: 'note', type: 'note', title: 'Note', properties: {}, tags: [] },
-          image: { id: 'image', type: 'image', title: 'Image', properties: {}, tags: [] },
+          note: {
+            id: 'note',
+            type: 'note',
+            title: 'Note',
+            properties: {},
+            tags: [],
+          },
+          image: {
+            id: 'image',
+            type: 'image',
+            title: 'Image',
+            properties: {},
+            tags: [],
+          },
           attachment: {
             id: 'attachment',
             type: 'attachment',
@@ -103,7 +115,9 @@ describe('deriveNodeTypeFilters', () => {
 
     const filters = deriveNodeTypeFilters(
       graph,
-      makeStyle({ node: { note: '#00f', placeholder: '#333', tag: '#ff0', book: '#0f0' } }),
+      makeStyle({
+        node: { note: '#00f', placeholder: '#333', tag: '#ff0', book: '#0f0' },
+      }),
       { article: false, stale: true }
     );
 
@@ -146,7 +160,13 @@ describe('computeVisibleGraph', () => {
       },
     ];
 
-    const visible = computeVisibleGraph(graph, { note: true }, groups, null, 'full');
+    const visible = computeVisibleGraph(
+      graph,
+      { note: true },
+      groups,
+      null,
+      'full'
+    );
 
     expect(visible.nodes.map(node => node.id)).toEqual(['public']);
     expect(visible.nodeInfo.archived).toBeUndefined();
@@ -169,7 +189,9 @@ describe('computeVisibleGraph', () => {
       })
     );
 
-    const visible = computeVisibleGraph(graph, { note: true }, [], 'a', { depth: 1 });
+    const visible = computeVisibleGraph(graph, { note: true }, [], 'a', {
+      depth: 1,
+    });
 
     expect(visible.nodes.map(node => node.id).sort()).toEqual(['a', 'b']);
     expect(visible.links).toEqual([{ source: 'a', target: 'b' }]);

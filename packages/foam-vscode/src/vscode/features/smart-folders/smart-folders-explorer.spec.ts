@@ -101,9 +101,7 @@ describe('SmartFoldersProvider', () => {
     provider.groupBy.update('off');
 
     const [folder] = (await provider.getChildren()) as SmartFolderTreeItem[];
-    const children = (await provider.getChildren(
-      folder
-    )) as ResourceTreeItem[];
+    const children = (await provider.getChildren(folder)) as ResourceTreeItem[];
     expect(children).toHaveLength(2);
     const paths = children.map(c => c.resource.uri.path).sort();
     expect(paths).toEqual([a.uri.path, b.uri.path].sort());
@@ -193,9 +191,7 @@ describe('SmartFoldersProvider', () => {
       graph,
       // Invalid filter — the engine returns warnings, not a throw,
       // but the result list should still be sensible.
-      stubStorage([
-        { id: 'bad-regex', name: 'Bad', filter: '/[unbalanced/' },
-      ]),
+      stubStorage([{ id: 'bad-regex', name: 'Bad', filter: '/[unbalanced/' }]),
       new MapBasedMemento(),
       false
     );

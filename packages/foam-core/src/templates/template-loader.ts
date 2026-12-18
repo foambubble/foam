@@ -45,9 +45,8 @@ export class TemplateLoader {
    * Loads a JavaScript template
    */
   private async loadJavaScriptTemplate(template: URI): Promise<Template> {
-    const createNoteFunction = await this.jsTemplateLoader.loadFunction(
-      template
-    );
+    const createNoteFunction =
+      await this.jsTemplateLoader.loadFunction(template);
 
     // Ensure the function returns a Promise
     const createNote = async (

@@ -10,11 +10,7 @@ import type {
   PublishLocation,
   PublishTarget,
 } from '../target';
-import {
-  ExportAssetMatcher,
-  ExportConfig,
-  ExportContext,
-} from '../types';
+import { ExportAssetMatcher, ExportConfig, ExportContext } from '../types';
 
 const resolveContentRoot = (config: ExportConfig): URI | null => {
   if (!config.contentRoot) {

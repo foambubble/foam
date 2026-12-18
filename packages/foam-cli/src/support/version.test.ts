@@ -88,25 +88,40 @@ describe('State.readUpdateCheck and State.writeUpdateCheck', () => {
 
   it('returns null when state.json has no updateCheck entry', () => {
     const statePath = path.join(tmpDir, 'state.json');
-    fs.writeFileSync(statePath, JSON.stringify({ installationId: 'x' }), 'utf8');
+    fs.writeFileSync(
+      statePath,
+      JSON.stringify({ installationId: 'x' }),
+      'utf8'
+    );
     expect(State.readUpdateCheck()).toBeNull();
   });
 
   it('returns null when updateCheck has an unexpected shape', () => {
     const statePath = path.join(tmpDir, 'state.json');
-    fs.writeFileSync(statePath, JSON.stringify({ updateCheck: { foo: 'bar' } }), 'utf8');
+    fs.writeFileSync(
+      statePath,
+      JSON.stringify({ updateCheck: { foo: 'bar' } }),
+      'utf8'
+    );
     expect(State.readUpdateCheck()).toBeNull();
   });
 
   it('round-trips: writeUpdateCheckCache then readUpdateCheckCache', () => {
-    const data = { lastChecked: '2026-01-01T00:00:00.000Z', latestVersion: '0.41.0' };
+    const data = {
+      lastChecked: '2026-01-01T00:00:00.000Z',
+      latestVersion: '0.41.0',
+    };
     State.writeUpdateCheck(data);
     expect(State.readUpdateCheck()).toEqual(data);
   });
 
   it('preserves other state keys (notably installationId)', () => {
     const statePath = path.join(tmpDir, 'state.json');
-    fs.writeFileSync(statePath, JSON.stringify({ installationId: 'preserve-me' }), 'utf8');
+    fs.writeFileSync(
+      statePath,
+      JSON.stringify({ installationId: 'preserve-me' }),
+      'utf8'
+    );
     State.writeUpdateCheck({
       lastChecked: '2026-01-01T00:00:00.000Z',
       latestVersion: '0.41.0',
@@ -119,7 +134,9 @@ describe('State.readUpdateCheck and State.writeUpdateCheck', () => {
   it('swallows write errors without throwing', () => {
     // Make state.json a directory so the atomic rename will fail.
     fs.mkdirSync(path.join(tmpDir, 'state.json'), { recursive: true });
-    expect(() => State.writeUpdateCheck({ lastChecked: '', latestVersion: '' })).not.toThrow();
+    expect(() =>
+      State.writeUpdateCheck({ lastChecked: '', latestVersion: '' })
+    ).not.toThrow();
   });
 });
 
@@ -136,14 +153,16 @@ describe('fetchLatestVersion', () => {
     const req = new EventEmitter() as any;
     req.socket = { unref: vi.fn() };
     req.destroy = vi.fn();
-    vi.mocked(https.get).mockImplementation((_url: any, _opts: any, cb: any) => {
-      cb(res);
-      setTimeout(() => {
-        res.emit('data', body);
-        res.emit('end');
-      }, 0);
-      return req;
-    });
+    vi.mocked(https.get).mockImplementation(
+      (_url: any, _opts: any, cb: any) => {
+        cb(res);
+        setTimeout(() => {
+          res.emit('data', body);
+          res.emit('end');
+        }, 0);
+        return req;
+      }
+    );
   }
 
   function mockHttpsGetError(error: Error) {
@@ -151,14 +170,18 @@ describe('fetchLatestVersion', () => {
     const req = new EventEmitter() as any;
     req.socket = { unref: vi.fn() };
     req.destroy = vi.fn();
-    vi.mocked(https.get).mockImplementation((_url: any, _opts: any, _cb: any) => {
-      setTimeout(() => req.emit('error', error), 0);
-      return req;
-    });
+    vi.mocked(https.get).mockImplementation(
+      (_url: any, _opts: any, _cb: any) => {
+        setTimeout(() => req.emit('error', error), 0);
+        return req;
+      }
+    );
   }
 
   it('resolves with the version from the registry', async () => {
-    mockHttpsGetSuccess(JSON.stringify({ version: '0.41.0', name: 'foam-cli' }));
+    mockHttpsGetSuccess(
+      JSON.stringify({ version: '0.41.0', name: 'foam-cli' })
+    );
     const v = await fetchLatestVersion();
     expect(v).toBe('0.41.0');
   });
@@ -203,13 +226,15 @@ describe('checkForUpdateNotice', () => {
     tmpDir = mkdtempSync(path.join(tmpdir(), 'foam-version-test-'));
     process.env.FOAM_CONFIG_HOME = tmpDir;
     // Prevent background fetch from making real network calls
-    vi.mocked(https.get).mockImplementation((_url: any, _opts: any, _cb: any) => {
-      const { EventEmitter } = require('node:events');
-      const req = new EventEmitter() as any;
-      req.socket = { unref: vi.fn() };
-      req.destroy = vi.fn();
-      return req;
-    });
+    vi.mocked(https.get).mockImplementation(
+      (_url: any, _opts: any, _cb: any) => {
+        const { EventEmitter } = require('node:events');
+        const req = new EventEmitter() as any;
+        req.socket = { unref: vi.fn() };
+        req.destroy = vi.fn();
+        return req;
+      }
+    );
   });
 
   afterEach(() => {

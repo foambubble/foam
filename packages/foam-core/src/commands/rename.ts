@@ -1,7 +1,4 @@
-import {
-  TextEdit,
-  WorkspaceTextEdit,
-} from '../services/text-edit';
+import { TextEdit, WorkspaceTextEdit } from '../services/text-edit';
 import { computeWikilinkRenameEdits } from '../services/link-integrity';
 import { HeadingEdit } from '../services/heading-edit';
 import { TagEdit } from '../services/tag-edit';

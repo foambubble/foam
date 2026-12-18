@@ -1,6 +1,8 @@
 import path from 'path';
 import { downloadAndUnzipVSCode } from '@vscode/test-electron';
-import type { TestProject } from 'vitest/node' with { 'resolution-mode': 'import' };
+import type { TestProject } from 'vitest/node' with {
+  'resolution-mode': 'import',
+};
 import {
   VSCODE_TEST_VERSION,
   getVSCodePlatform,

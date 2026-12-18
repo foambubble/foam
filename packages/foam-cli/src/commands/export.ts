@@ -34,10 +34,7 @@ export interface ExportCommandOptions {
   siteUrl?: string;
 }
 
-function getStringOption(
-  options: Map<string, string | boolean>,
-  name: string
-) {
+function getStringOption(options: Map<string, string | boolean>, name: string) {
   const value = options.get(name);
   return typeof value === 'string' ? value : undefined;
 }

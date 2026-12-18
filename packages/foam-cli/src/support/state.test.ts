@@ -43,7 +43,10 @@ describe('State', () => {
     it('patch merges with existing state instead of replacing', () => {
       State.patch({ installationId: 'first' });
       State.patch({
-        updateCheck: { lastChecked: '2026-01-01T00:00:00.000Z', latestVersion: '0.41.0' },
+        updateCheck: {
+          lastChecked: '2026-01-01T00:00:00.000Z',
+          latestVersion: '0.41.0',
+        },
       });
       const state = State.read();
       expect(state.installationId).toBe('first');
@@ -99,5 +102,4 @@ describe('State', () => {
       expect(state.installationId).toBeTruthy();
     });
   });
-
 });

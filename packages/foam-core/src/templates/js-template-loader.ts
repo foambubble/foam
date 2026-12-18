@@ -8,7 +8,10 @@ import { Logger } from '../utils/log';
  * Error thrown when there are issues loading or executing JavaScript templates
  */
 export class JSTemplateError extends Error {
-  constructor(message: string, public readonly templatePath: string) {
+  constructor(
+    message: string,
+    public readonly templatePath: string
+  ) {
     super(`JavaScript template error in ${templatePath}: ${message}`);
     this.name = 'JSTemplateError';
   }
@@ -18,8 +21,8 @@ export class JSTemplateError extends Error {
  * Loader for JavaScript template functions.
  *
  * Execution uses Node's `vm` module. This is NOT a security sandbox — `vm` is
- * not a security boundary, but provides a clean global namespace and 
- * a wall-clock execution timeout that interrupts an accidental infinite loop. 
+ * not a security boundary, but provides a clean global namespace and
+ * a wall-clock execution timeout that interrupts an accidental infinite loop.
  */
 export class JSTemplateLoader {
   private static readonly EXECUTION_TIMEOUT = 10000; // 10 seconds
@@ -28,9 +31,7 @@ export class JSTemplateLoader {
     displayErrors: true,
   };
 
-  constructor(
-    private readonly readFile: (uri: URI) => Promise<string>
-  ) {}
+  constructor(private readonly readFile: (uri: URI) => Promise<string>) {}
 
   /**
    * Loads and returns a note creation function from a JavaScript template file
@@ -69,7 +70,7 @@ export class JSTemplateLoader {
    * Creates a note creation function from JavaScript code
    * SECURITY: This is not a sandbox; this runs with full RCE potential and
    * should only be called behind a trust gate (e.g. VS Code Workspace Trust).
-   * 
+   *
    * @param code The JavaScript code containing the createNote function
    * @param template Path for error reporting
    * @returns The createNote function

@@ -25,7 +25,9 @@ export const transformNote = async (
       ? { ...note.properties }
       : {};
   const description =
-    typeof properties.description === 'string' ? properties.description : undefined;
+    typeof properties.description === 'string'
+      ? properties.description
+      : undefined;
 
   if (!location) {
     throw new Error(`Missing exported location for ${note.uri.path}`);

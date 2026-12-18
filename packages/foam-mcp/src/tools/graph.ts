@@ -159,7 +159,9 @@ export function registerGraphTools(
         .sort((a, b) => b[1] - a[1])
         .slice(0, 10)
         .map(([uriPath, count]) => {
-          const resource = foam.workspace.list().find(r => r.uri.path === uriPath);
+          const resource = foam.workspace
+            .list()
+            .find(r => r.uri.path === uriPath);
           return resource
             ? {
                 uri: uriToOutputString(resource.uri, rootUri),

@@ -69,12 +69,16 @@ describe('matchesGroup — path property', () => {
 
   it('matches path with regex', () => {
     const node = makeNode({ id: '/work/2024-01-15.md' });
-    expect(matchesGroup(node, makeRule('path', '/\\d{4}-\\d{2}-\\d{2}/'))).toBe(true);
+    expect(matchesGroup(node, makeRule('path', '/\\d{4}-\\d{2}-\\d{2}/'))).toBe(
+      true
+    );
   });
 
   it('does not match path with non-matching regex', () => {
     const node = makeNode({ id: '/work/project-a.md' });
-    expect(matchesGroup(node, makeRule('path', '/\\d{4}-\\d{2}-\\d{2}/'))).toBe(false);
+    expect(matchesGroup(node, makeRule('path', '/\\d{4}-\\d{2}-\\d{2}/'))).toBe(
+      false
+    );
   });
 });
 
@@ -178,14 +182,16 @@ describe('resolveGroupColor', () => {
   });
 
   it('returns undefined for a matching but disabled group', () => {
-    const groups = [makeRule('type', 'project', { color: '#aabbcc', enabled: false })];
+    const groups = [
+      makeRule('type', 'project', { color: '#aabbcc', enabled: false }),
+    ];
     expect(resolveGroupColor(node, groups)).toBeUndefined();
   });
 
   it('last matching group wins when multiple groups match', () => {
     const groups = [
       makeRule('type', 'project', { id: 'g1', color: '#111111' }),
-      makeRule('path', 'work',    { id: 'g2', color: '#222222' }),
+      makeRule('path', 'work', { id: 'g2', color: '#222222' }),
     ];
     // both match — g2 comes last so its color wins
     expect(resolveGroupColor(node, groups)).toBe('#222222');
@@ -194,7 +200,7 @@ describe('resolveGroupColor', () => {
   it('skips disabled groups when computing last-match winner', () => {
     const groups = [
       makeRule('type', 'project', { id: 'g1', color: '#111111' }),
-      makeRule('path', 'work',    { id: 'g2', color: '#222222', enabled: false }),
+      makeRule('path', 'work', { id: 'g2', color: '#222222', enabled: false }),
     ];
     // g2 matches but is disabled — g1 wins
     expect(resolveGroupColor(node, groups)).toBe('#111111');
@@ -202,7 +208,7 @@ describe('resolveGroupColor', () => {
 
   it('a non-matching group does not affect the result', () => {
     const groups = [
-      makeRule('type', 'note',    { id: 'g1', color: '#111111' }),
+      makeRule('type', 'note', { id: 'g1', color: '#111111' }),
       makeRule('type', 'project', { id: 'g2', color: '#222222' }),
     ];
     // g1 does not match (node is 'project'), g2 does

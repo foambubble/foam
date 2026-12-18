@@ -3,10 +3,7 @@ import * as vscode from 'vscode';
 import { Foam } from '@foam/core';
 import { Block, ResourceParser } from '@foam/core';
 import { FoamWorkspace } from '@foam/core';
-import {
-  fromVsCodeUri,
-  lintIssueToDiagnostic,
-} from '../../utils/vsc-utils';
+import { fromVsCodeUri, lintIssueToDiagnostic } from '../../utils/vsc-utils';
 import {
   AMBIGUOUS_IDENTIFIER_CODE,
   UNKNOWN_SECTION_CODE,

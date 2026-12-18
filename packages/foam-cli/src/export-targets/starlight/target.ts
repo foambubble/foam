@@ -1,7 +1,4 @@
-import {
-  ExportArtifactSet,
-  PublishTarget,
-} from '@foam/core';
+import { ExportArtifactSet, PublishTarget } from '@foam/core';
 import { starlightAssetStrategy } from './asset-strategy';
 import { writeStarlightSite } from './index';
 import { starlightLinkRewriter } from './link-rewriter';

@@ -19,9 +19,7 @@ describe('GlobMatcher', () => {
     ]);
 
     expect(matcher.isMatch(root.joinPath('notes/a.md'))).toBeTruthy();
-    expect(
-      matcher.isMatch(root.joinPath('node_modules/pkg/a.md'))
-    ).toBeFalsy();
+    expect(matcher.isMatch(root.joinPath('node_modules/pkg/a.md'))).toBeFalsy();
   });
 
   it('rejects files that match no include glob', () => {
@@ -58,9 +56,7 @@ describe('GlobMatcher', () => {
       { uri: root, include: ['**/*'], exclude: ['**/.foam/**'] },
     ]);
 
-    expect(
-      matcher.isMatch(root.joinPath('.foam/templates/t.md'))
-    ).toBeFalsy();
+    expect(matcher.isMatch(root.joinPath('.foam/templates/t.md'))).toBeFalsy();
     expect(matcher.isMatch(root.joinPath('notes/a.md'))).toBeTruthy();
   });
 

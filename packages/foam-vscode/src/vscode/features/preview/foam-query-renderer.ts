@@ -97,9 +97,7 @@ export function markdownItFoamQuery(
         info === 'foam-query'
           ? renderDqlQuery(token.content, queryOpts)
           : renderJsQuery(token.content, queryOpts);
-      return onDidRender
-        ? onDidRender({ info, html, shape })
-        : html;
+      return onDidRender ? onDidRender({ info, html, shape }) : html;
     } catch (e) {
       Logger.error(`[foam-query] error rendering ${info} block`, e);
       const html = `<div class="foam-query-error">Query error: ${escapeHtml(

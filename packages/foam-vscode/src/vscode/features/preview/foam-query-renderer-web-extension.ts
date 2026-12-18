@@ -23,7 +23,9 @@ function selectMentionsSourceField(content: string): boolean {
   // Strip line continuations and pick out anything that looks like a token
   // inside a `select:` block. Quoted fields (e.g. 'section[X]') are caught by
   // the same scan.
-  const tokens = content.match(/(?:^|[\s,[\-'"])([A-Za-z][\w.-]*(?:\[[^\]]*\])?)/g);
+  const tokens = content.match(
+    /(?:^|[\s,[\-'"])([A-Za-z][\w.-]*(?:\[[^\]]*\])?)/g
+  );
   if (!tokens) return false;
   return tokens.some(t => requiresSource(t.replace(/^[\s,[\-'"]+/, '')));
 }

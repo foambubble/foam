@@ -6,7 +6,10 @@ import {
   GroupedResourcesConfig,
   GroupedResourcesTreeDataProvider,
 } from '../../utils/tree-views/grouped-resources-tree-data-provider';
-import { ResourceTreeItem, UriTreeItem } from '../../utils/tree-views/tree-view-utils';
+import {
+  ResourceTreeItem,
+  UriTreeItem,
+} from '../../utils/tree-views/tree-view-utils';
 import { IMatcher } from '@foam/core';
 import { FoamWorkspace } from '@foam/core';
 import { FoamGraph } from '@foam/core';

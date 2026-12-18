@@ -65,7 +65,11 @@ function renderPropertyValue(value: unknown): string {
 
 function renderProperties(properties: Record<string, unknown>) {
   const entries = Object.entries(properties).filter(
-    ([key, value]) => !EXCLUDED_PROPERTIES.has(key) && value !== null && value !== undefined && value !== ''
+    ([key, value]) =>
+      !EXCLUDED_PROPERTIES.has(key) &&
+      value !== null &&
+      value !== undefined &&
+      value !== ''
   );
 
   if (entries.length === 0) {

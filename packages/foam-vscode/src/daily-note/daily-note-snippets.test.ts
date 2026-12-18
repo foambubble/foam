@@ -65,12 +65,16 @@ describe('getDayOfWeekSnippets', () => {
 
   describe('future targets', () => {
     it('/wednesday on a Wednesday returns today (distance 0)', () => {
-      const s = getDayOfWeekSnippets(ANCHOR).find(s => s.trigger === '/wednesday');
+      const s = getDayOfWeekSnippets(ANCHOR).find(
+        s => s.trigger === '/wednesday'
+      );
       expect(sameDay(s.date, ANCHOR)).toBe(true);
     });
 
     it('/thursday on a Wednesday returns the next day', () => {
-      const s = getDayOfWeekSnippets(ANCHOR).find(s => s.trigger === '/thursday');
+      const s = getDayOfWeekSnippets(ANCHOR).find(
+        s => s.trigger === '/thursday'
+      );
       expect(sameDay(s.date, offsetDate(ANCHOR, 1))).toBe(true);
     });
 
@@ -80,44 +84,60 @@ describe('getDayOfWeekSnippets', () => {
     });
 
     it('/tuesday on a Wednesday returns 6 days ahead', () => {
-      const s = getDayOfWeekSnippets(ANCHOR).find(s => s.trigger === '/tuesday');
+      const s = getDayOfWeekSnippets(ANCHOR).find(
+        s => s.trigger === '/tuesday'
+      );
       expect(sameDay(s.date, offsetDate(ANCHOR, 6))).toBe(true);
     });
   });
 
   describe('past targets', () => {
     it('/-wednesday on a Wednesday returns 7 days ago (not today)', () => {
-      const s = getDayOfWeekSnippets(ANCHOR).find(s => s.trigger === '/-wednesday');
+      const s = getDayOfWeekSnippets(ANCHOR).find(
+        s => s.trigger === '/-wednesday'
+      );
       expect(sameDay(s.date, offsetDate(ANCHOR, -7))).toBe(true);
     });
 
     it('/-tuesday on a Wednesday returns 1 day ago', () => {
-      const s = getDayOfWeekSnippets(ANCHOR).find(s => s.trigger === '/-tuesday');
+      const s = getDayOfWeekSnippets(ANCHOR).find(
+        s => s.trigger === '/-tuesday'
+      );
       expect(sameDay(s.date, offsetDate(ANCHOR, -1))).toBe(true);
     });
 
     it('/-monday on a Wednesday returns 2 days ago', () => {
-      const s = getDayOfWeekSnippets(ANCHOR).find(s => s.trigger === '/-monday');
+      const s = getDayOfWeekSnippets(ANCHOR).find(
+        s => s.trigger === '/-monday'
+      );
       expect(sameDay(s.date, offsetDate(ANCHOR, -2))).toBe(true);
     });
 
     it('/-sunday on a Wednesday returns 3 days ago', () => {
-      const s = getDayOfWeekSnippets(ANCHOR).find(s => s.trigger === '/-sunday');
+      const s = getDayOfWeekSnippets(ANCHOR).find(
+        s => s.trigger === '/-sunday'
+      );
       expect(sameDay(s.date, offsetDate(ANCHOR, -3))).toBe(true);
     });
 
     it('/-saturday on a Wednesday returns 4 days ago', () => {
-      const s = getDayOfWeekSnippets(ANCHOR).find(s => s.trigger === '/-saturday');
+      const s = getDayOfWeekSnippets(ANCHOR).find(
+        s => s.trigger === '/-saturday'
+      );
       expect(sameDay(s.date, offsetDate(ANCHOR, -4))).toBe(true);
     });
 
     it('/-friday on a Wednesday returns 5 days ago', () => {
-      const s = getDayOfWeekSnippets(ANCHOR).find(s => s.trigger === '/-friday');
+      const s = getDayOfWeekSnippets(ANCHOR).find(
+        s => s.trigger === '/-friday'
+      );
       expect(sameDay(s.date, offsetDate(ANCHOR, -5))).toBe(true);
     });
 
     it('/-thursday on a Wednesday returns 6 days ago', () => {
-      const s = getDayOfWeekSnippets(ANCHOR).find(s => s.trigger === '/-thursday');
+      const s = getDayOfWeekSnippets(ANCHOR).find(
+        s => s.trigger === '/-thursday'
+      );
       expect(sameDay(s.date, offsetDate(ANCHOR, -6))).toBe(true);
     });
   });

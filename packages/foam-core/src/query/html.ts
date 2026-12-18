@@ -81,11 +81,7 @@ export function escapeHtml(text: string): string {
  * report). A thrown error is still caught as a safety net and falls back to
  * plain text too, but `null` is the documented path.
  */
-export function noteLink(
-  title: string,
-  uri: URI,
-  toHref: ToHref
-): string {
+export function noteLink(title: string, uri: URI, toHref: ToHref): string {
   let href: string | null;
   try {
     href = toHref(uri);
@@ -141,12 +137,7 @@ function cellValue(
  *   `render(value)` arbitrarily many times with arbitrary inputs, so the
  *   output is an opaque concatenation.
  */
-export type QueryResultShape =
-  | 'table'
-  | 'list'
-  | 'count'
-  | 'empty'
-  | 'unknown';
+export type QueryResultShape = 'table' | 'list' | 'count' | 'empty' | 'unknown';
 
 /** What every query renderer in this module returns: the HTML plus the
  * shape that produced it. Errors are not represented here — they're a
@@ -199,7 +190,9 @@ export function renderList(
   const items = results
     .map(r => {
       const parts = entries
-        .map(entry => cellValue(entry, r[entry.field], r, toHref, renderMarkdown, context))
+        .map(entry =>
+          cellValue(entry, r[entry.field], r, toHref, renderMarkdown, context)
+        )
         .filter(Boolean);
       return parts.length > 0 ? `<li>${parts.join(' · ')}</li>` : null;
     })
@@ -225,9 +218,7 @@ export function renderTable(
     return EMPTY_RESULT;
   }
   const entries = fields.map(normalizeSelectEntry);
-  const headers = entries
-    .map(e => `<th>${escapeHtml(e.label)}</th>`)
-    .join('');
+  const headers = entries.map(e => `<th>${escapeHtml(e.label)}</th>`).join('');
   const rows = results
     .map(r => {
       const cells = entries

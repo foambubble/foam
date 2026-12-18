@@ -42,12 +42,18 @@ describe('dispatch failure telemetry', () => {
 
   it('does not emit cli.command-invoked for unknown commands (the command word is unbounded free text)', async () => {
     const reporter = new InMemoryTelemetryReporter();
-    const exitCode = await runCli(['not-a-command'], new TestLogger(), reporter);
+    const exitCode = await runCli(
+      ['not-a-command'],
+      new TestLogger(),
+      reporter
+    );
 
     // The dispatcher still prints "Unknown command" and exits 1, but no
     // telemetry event fires — typos must not flow into cli.command-invoked.
     expect(exitCode).toBe(1);
-    expect(reporter.events.find(e => e.name === 'cli.command-invoked')).toBeUndefined();
+    expect(
+      reporter.events.find(e => e.name === 'cli.command-invoked')
+    ).toBeUndefined();
   });
 
   it('does not emit cli.command-invoked when --help appears in the args', async () => {
@@ -56,7 +62,9 @@ describe('dispatch failure telemetry', () => {
     // command never runs, so we don't count it as an invocation.
     await runCli(['mcp', '--help'], new TestLogger(), reporter);
 
-    expect(reporter.events.find(e => e.name === 'cli.command-invoked')).toBeUndefined();
+    expect(
+      reporter.events.find(e => e.name === 'cli.command-invoked')
+    ).toBeUndefined();
   });
 
   it('successful commands do not carry errorType / errorContext', async () => {

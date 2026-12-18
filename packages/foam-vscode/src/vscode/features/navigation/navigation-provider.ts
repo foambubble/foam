@@ -1,5 +1,9 @@
 import * as vscode from 'vscode';
-import { toVsCodeRange, toVsCodeUri, fromVsCodeUri } from '../../utils/vsc-utils';
+import {
+  toVsCodeRange,
+  toVsCodeUri,
+  fromVsCodeUri,
+} from '../../utils/vsc-utils';
 import { Foam } from '@foam/core';
 import { FoamWorkspace } from '@foam/core';
 import {
@@ -334,9 +338,9 @@ export class NavigationProvider
 
     // Wikilinks and reference-style links to attachments (PDFs, docs, etc.)
     // and images are surfaced as DocumentLinks that invoke the `vscode.open`
-    // command (the same mechanism used by the built-in Markdown extension) 
+    // command (the same mechanism used by the built-in Markdown extension)
     // resolves the editor correctly at every settings scope.
-    // Direct markdown links ([text](file.pdf)) are handled by the built-in Markdown 
+    // Direct markdown links ([text](file.pdf)) are handled by the built-in Markdown
     // extension
     // See: https://github.com/foambubble/foam/issues/1675
     const attachmentLinks: vscode.DocumentLink[] = targets

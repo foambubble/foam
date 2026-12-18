@@ -26,7 +26,9 @@ export function isNewerVersion(candidate: string, current: string): boolean {
   return cPat > rPat;
 }
 
-export function fetchLatestVersion(options: { allowProcessExit?: boolean } = {}): Promise<string> {
+export function fetchLatestVersion(
+  options: { allowProcessExit?: boolean } = {}
+): Promise<string> {
   return new Promise((resolve, reject) => {
     const req = https.get(
       `https://registry.npmjs.org/${NPM_PACKAGE}/latest`,
@@ -72,7 +74,8 @@ export function checkForUpdateNotice(): string | null {
   const cache = State.readUpdateCheck();
 
   const shouldFetch =
-    !cache || Date.now() - new Date(cache.lastChecked).getTime() > CHECK_INTERVAL_MS;
+    !cache ||
+    Date.now() - new Date(cache.lastChecked).getTime() > CHECK_INTERVAL_MS;
 
   if (shouldFetch) {
     // Fire-and-forget background refresh — never awaited
@@ -95,7 +98,9 @@ export function checkForUpdateNotice(): string | null {
 
   // Rate-limit: show the notice at most once per NOTIFY_INTERVAL_MS, regardless
   // of how often the user invokes the CLI.
-  const lastNotifiedMs = cache.lastNotified ? new Date(cache.lastNotified).getTime() : 0;
+  const lastNotifiedMs = cache.lastNotified
+    ? new Date(cache.lastNotified).getTime()
+    : 0;
   if (Date.now() - lastNotifiedMs < NOTIFY_INTERVAL_MS) {
     return null;
   }

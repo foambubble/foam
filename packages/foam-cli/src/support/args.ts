@@ -73,15 +73,16 @@ export function parseArgs(argv: string[]): ParsedArgs {
 }
 
 export function getString(parsed: ParsedArgs, name: string): string | undefined;
-export function getString(options: Map<string, string | boolean>, name: string): string | undefined;
+export function getString(
+  options: Map<string, string | boolean>,
+  name: string
+): string | undefined;
 export function getString(
   parsedOrOptions: ParsedArgs | Map<string, string | boolean>,
   name: string
 ): string | undefined {
   const options =
-    parsedOrOptions instanceof Map
-      ? parsedOrOptions
-      : parsedOrOptions.options;
+    parsedOrOptions instanceof Map ? parsedOrOptions : parsedOrOptions.options;
   const v = options.get(name);
   return typeof v === 'string' ? v : undefined;
 }
@@ -92,21 +93,24 @@ export function getStrings(parsed: ParsedArgs, name: string): string[] {
 }
 
 export function getFlag(parsed: ParsedArgs, name: string): boolean;
-export function getFlag(options: Map<string, string | boolean>, name: string): boolean;
+export function getFlag(
+  options: Map<string, string | boolean>,
+  name: string
+): boolean;
 export function getFlag(
   parsedOrOptions: ParsedArgs | Map<string, string | boolean>,
   name: string
 ): boolean {
   const options =
-    parsedOrOptions instanceof Map
-      ? parsedOrOptions
-      : parsedOrOptions.options;
+    parsedOrOptions instanceof Map ? parsedOrOptions : parsedOrOptions.options;
   return options.get(name) === true;
 }
 
 /** Resolve workspace dir from --workspace flag, FOAM_WORKSPACE env, or cwd. */
 export function resolveWorkspaceDir(parsed: ParsedArgs): string;
-export function resolveWorkspaceDir(options: Map<string, string | boolean>): string;
+export function resolveWorkspaceDir(
+  options: Map<string, string | boolean>
+): string;
 export function resolveWorkspaceDir(
   parsedOrOptions: ParsedArgs | Map<string, string | boolean>
 ): string {

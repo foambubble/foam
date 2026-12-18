@@ -17,9 +17,9 @@ describe('truncateLabel', () => {
   });
 
   it('truncates a placeholder-style path label like any other', () => {
-    expect(
-      truncateLabel('/F:/Directory/sub/dir/some-file.html', 10)
-    ).toBe('/F:/Direct...');
+    expect(truncateLabel('/F:/Directory/sub/dir/some-file.html', 10)).toBe(
+      '/F:/Direct...'
+    );
   });
 
   it('renders the full label when the limit is 0', () => {

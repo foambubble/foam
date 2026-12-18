@@ -75,7 +75,10 @@ describe('buildGraphData with folder roots', () => {
       uri: '/ws/assets/manual.pdf',
       type: 'attachment',
     });
-    const image = createTestNote({ uri: '/ws/assets/diagram.png', type: 'image' });
+    const image = createTestNote({
+      uri: '/ws/assets/diagram.png',
+      type: 'image',
+    });
     const note = createTestNote({
       uri: '/ws/index.md',
       links: [{ slug: 'missing-note' }],
@@ -111,9 +114,7 @@ describe('buildGraphData with folder roots', () => {
     expect(notes).toHaveLength(2);
     expect(
       notes.map(folder => linksOutOf(data, folder.id).map(link => link.target))
-    ).toEqual(
-      expect.arrayContaining([[inA.uri.path], [inB.uri.path]])
-    );
+    ).toEqual(expect.arrayContaining([[inA.uri.path], [inB.uri.path]]));
   });
 
   // AC-5: the view keys a tag node by its label, one per level of nesting

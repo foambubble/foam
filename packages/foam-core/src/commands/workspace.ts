@@ -23,10 +23,7 @@ export type NoteRef = { uri: URI } | { identifier: string };
  * multi-root workspace, the correct base depends on which root the
  * resource lives in.
  */
-export function getRootUriFor(
-  workspace: FoamWorkspace,
-  uri: URI
-): URI {
+export function getRootUriFor(workspace: FoamWorkspace, uri: URI): URI {
   const containing = workspace.roots.find(root => isWithinPath(uri, root));
   return containing ?? workspace.roots[0];
 }
@@ -43,10 +40,7 @@ export function getRootUriFor(
  * A placeholder whose path is not absolute holds a wikilink's target, not a
  * path, and is returned as it is.
  */
-export function uriToWorkspacePath(
-  uri: URI,
-  workspace: FoamWorkspace
-): string {
+export function uriToWorkspacePath(uri: URI, workspace: FoamWorkspace): string {
   if (uri.isPlaceholder() && !isAbsolute(uri.path)) {
     return uri.path;
   }
@@ -61,10 +55,7 @@ export function uriToWorkspacePath(
  * - `resource_not_found` when no note matches
  * - `ambiguous_identifier` when the identifier matches multiple notes
  */
-export function resolveNote(
-  workspace: FoamWorkspace,
-  ref: NoteRef
-): Resource {
+export function resolveNote(workspace: FoamWorkspace, ref: NoteRef): Resource {
   if ('uri' in ref) {
     const resource = workspace.find(ref.uri);
     if (!resource) {

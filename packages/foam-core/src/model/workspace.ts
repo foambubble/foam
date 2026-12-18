@@ -55,7 +55,10 @@ export class FoamWorkspace implements IDisposable {
    * @param roots The root URIs of the workspace (e.g. VS Code workspace folders)
    * @param defaultExtension The default extension for notes in this workspace (e.g. `.md`)
    */
-  constructor(roots: URI[] = [], public defaultExtension: string = '.md') {
+  constructor(
+    roots: URI[] = [],
+    public defaultExtension: string = '.md'
+  ) {
     this.roots = roots;
   }
 

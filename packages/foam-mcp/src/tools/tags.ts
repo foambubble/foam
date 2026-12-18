@@ -10,10 +10,7 @@ import {
   renameTag,
   searchWorkspace,
 } from '@foam/core';
-import {
-  parseUriInput,
-  uriToOutputString,
-} from '../serializers';
+import { parseUriInput, uriToOutputString } from '../serializers';
 import type { ToolRegistrar } from '../server';
 
 const json = (data: unknown) => ({
@@ -86,7 +83,7 @@ export function registerTagTools(
     'add_tags',
     {
       description:
-        'Add tags to a note\'s frontmatter (deduplicating). Returns the resulting tag list.',
+        "Add tags to a note's frontmatter (deduplicating). Returns the resulting tag list.",
       inputSchema: {
         uri: z.string(),
         tags: z.array(z.string()).min(1),
@@ -112,7 +109,7 @@ export function registerTagTools(
   register(
     'remove_tags',
     {
-      description: 'Remove tags from a note\'s frontmatter.',
+      description: "Remove tags from a note's frontmatter.",
       inputSchema: {
         uri: z.string(),
         tags: z.array(z.string()).min(1),

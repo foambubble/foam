@@ -16,7 +16,9 @@ export function isNotNull<T>(value: T | null): value is T {
  * @param value - The value to check.
  * @returns True if the value is not null, undefined, or void, otherwise false.
  */
-export function isSome<T>(value: T | null | undefined | void): value is NonNullable<T> {
+export function isSome<T>(
+  value: T | null | undefined | void
+): value is NonNullable<T> {
   return value != null;
 }
 
@@ -26,7 +28,9 @@ export function isSome<T>(value: T | null | undefined | void): value is NonNulla
  * @param value - The value to check.
  * @returns True if the value is null, undefined, or void, otherwise false.
  */
-export function isNone<T>(value: T | null | undefined | void): value is null | undefined | void {
+export function isNone<T>(
+  value: T | null | undefined | void
+): value is null | undefined | void {
   return value == null;
 }
 
@@ -102,13 +106,15 @@ export async function mapWithConcurrency<T, R>(
   }
   const results: R[] = new Array(items.length);
   let next = 0;
-  const workers = new Array(Math.min(limit, items.length)).fill(0).map(async () => {
-    while (true) {
-      const i = next++;
-      if (i >= items.length) return;
-      results[i] = await fn(items[i]);
-    }
-  });
+  const workers = new Array(Math.min(limit, items.length))
+    .fill(0)
+    .map(async () => {
+      while (true) {
+        const i = next++;
+        if (i >= items.length) return;
+        results[i] = await fn(items[i]);
+      }
+    });
   await Promise.all(workers);
   return results;
 }

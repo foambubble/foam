@@ -1,5 +1,10 @@
 import { FoamGraph, resolveNote } from '@foam/core';
-import { createTestNote, createInMemoryWorkspace, withTmpWorkspace, TestLogger } from '../test/test-utils';
+import {
+  createTestNote,
+  createInMemoryWorkspace,
+  withTmpWorkspace,
+  TestLogger,
+} from '../test/test-utils';
 import { linksData, runLinksCommand } from './links';
 import { setColorsEnabled } from '../support/colors';
 
@@ -64,33 +69,51 @@ describe('runLinksCommand', () => {
   });
 
   it('shows both directions by default as text', () =>
-    withTmpWorkspace({ 'a.md': '# A\n\n[[b]]', 'b.md': '# B' }, async ({ rootDir }) => {
-      const logger = new TestLogger();
-      const code = await runLinksCommand(['a', '--workspace', rootDir], logger);
-      expect(code).toBe(0);
-      const out = logger.logs.join('\n');
-      expect(out).toContain('Outgoing');
-      expect(out).toContain('Incoming');
-    }));
+    withTmpWorkspace(
+      { 'a.md': '# A\n\n[[b]]', 'b.md': '# B' },
+      async ({ rootDir }) => {
+        const logger = new TestLogger();
+        const code = await runLinksCommand(
+          ['a', '--workspace', rootDir],
+          logger
+        );
+        expect(code).toBe(0);
+        const out = logger.logs.join('\n');
+        expect(out).toContain('Outgoing');
+        expect(out).toContain('Incoming');
+      }
+    ));
 
   it('shows only outgoing with --outgoing', () =>
-    withTmpWorkspace({ 'a.md': '# A\n\n[[b]]', 'b.md': '# B' }, async ({ rootDir }) => {
-      const logger = new TestLogger();
-      const code = await runLinksCommand(['a', '--outgoing', '--workspace', rootDir], logger);
-      expect(code).toBe(0);
-      const out = logger.logs.join('\n');
-      expect(out).toContain('Outgoing');
-      expect(out).not.toContain('Incoming');
-    }));
+    withTmpWorkspace(
+      { 'a.md': '# A\n\n[[b]]', 'b.md': '# B' },
+      async ({ rootDir }) => {
+        const logger = new TestLogger();
+        const code = await runLinksCommand(
+          ['a', '--outgoing', '--workspace', rootDir],
+          logger
+        );
+        expect(code).toBe(0);
+        const out = logger.logs.join('\n');
+        expect(out).toContain('Outgoing');
+        expect(out).not.toContain('Incoming');
+      }
+    ));
 
   it('returns JSON with id, outgoing, incoming', () =>
-    withTmpWorkspace({ 'a.md': '# A\n\n[[b]]', 'b.md': '# B' }, async ({ rootDir }) => {
-      const logger = new TestLogger();
-      const code = await runLinksCommand(['a', '--format', 'json', '--workspace', rootDir], logger);
-      expect(code).toBe(0);
-      const result = JSON.parse(logger.logs[0]);
-      expect(result).toHaveProperty('id', 'a');
-      expect(Array.isArray(result.outgoing)).toBe(true);
-      expect(Array.isArray(result.incoming)).toBe(true);
-    }));
+    withTmpWorkspace(
+      { 'a.md': '# A\n\n[[b]]', 'b.md': '# B' },
+      async ({ rootDir }) => {
+        const logger = new TestLogger();
+        const code = await runLinksCommand(
+          ['a', '--format', 'json', '--workspace', rootDir],
+          logger
+        );
+        expect(code).toBe(0);
+        const result = JSON.parse(logger.logs[0]);
+        expect(result).toHaveProperty('id', 'a');
+        expect(Array.isArray(result.outgoing)).toBe(true);
+        expect(Array.isArray(result.incoming)).toBe(true);
+      }
+    ));
 });

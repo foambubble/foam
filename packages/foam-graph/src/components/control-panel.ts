@@ -3,7 +3,12 @@ import { customElement, property } from 'lit/decorators.js';
 import './autocomplete-input';
 import { getTypeColor } from '../lib/colors';
 import { DEFAULT_LABEL_MAX_LENGTH } from '../lib/labels';
-import type { ResolvedStyle, Forces, Selection, GraphScope } from '../lib/types';
+import type {
+  ResolvedStyle,
+  Forces,
+  Selection,
+  GraphScope,
+} from '../lib/types';
 import type { GroupRule, GroupMatch } from '../protocol';
 
 export interface GroupDraft {
@@ -30,7 +35,9 @@ export class ControlPanel extends LitElement {
       user-select: none;
       transform-origin: top right;
       /* allow-discrete holds display: block until the fade-out ends */
-      transition: opacity 150ms ease-out, scale 150ms ease-out,
+      transition:
+        opacity 150ms ease-out,
+        scale 150ms ease-out,
         display 150ms allow-discrete;
     }
 
@@ -433,29 +440,31 @@ export class ControlPanel extends LitElement {
   render() {
     return html`
       <div class="panel-actions">
-        ${this.viewChanged
-          ? html`<button
-              class="reset-view"
-              title="Reset view"
-              aria-label="Reset view"
-              @click=${() => this._emit('reset-view', null)}
-            >
-              <svg
-                width="10"
-                height="10"
-                viewBox="0 0 10 10"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.5"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
+        ${
+          this.viewChanged
+            ? html`<button
+                class="reset-view"
+                title="Reset view"
+                aria-label="Reset view"
+                @click=${() => this._emit('reset-view', null)}
               >
-                <path d="M1.5 5.25 A3.5 3.5 0 1 0 5 1.75" />
-                <path d="M6.5 0.5 L5 1.75 L6.5 3" />
-              </svg>
-            </button>`
-          : null}
+                <svg
+                  width="10"
+                  height="10"
+                  viewBox="0 0 10 10"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M1.5 5.25 A3.5 3.5 0 1 0 5 1.75" />
+                  <path d="M6.5 0.5 L5 1.75 L6.5 3" />
+                </svg>
+              </button>`
+            : null
+        }
         <button
           class="hide-controls"
           title="Hide the controls panel"
@@ -483,9 +492,7 @@ export class ControlPanel extends LitElement {
               @change=${(e: Event) =>
                 this._emit('style-change', {
                   colorMode: (e.target as HTMLSelectElement).value as
-                    | 'none'
-                    | 'directory'
-                    | 'type',
+                    'none' | 'directory' | 'type',
                 })}
             >
               <option value="none">None</option>
@@ -510,37 +517,39 @@ export class ControlPanel extends LitElement {
                   >${ControlPanel._SPECIAL_LABELS[type]}
                   (${this.nodeTypeCounts[type] ?? 0})</span
                 >
-                ${this.style.colorMode !== 'directory' ||
-                type === 'tag' ||
-                type === 'placeholder'
-                  ? html`<span
-                      class="group-dot"
-                      title="Click to change color"
-                      @click=${(e: MouseEvent) => {
-                        const input = (
-                          e.currentTarget as HTMLElement
-                        ).querySelector(
-                          'input[type="color"]'
-                        ) as HTMLInputElement | null;
-                        input?.showPicker?.();
-                      }}
-                    >
-                      <span style="color: ${getTypeColor(type, this.style)}"
-                        >●</span
+                ${
+                  this.style.colorMode !== 'directory' ||
+                  type === 'tag' ||
+                  type === 'placeholder'
+                    ? html`<span
+                        class="group-dot"
+                        title="Click to change color"
+                        @click=${(e: MouseEvent) => {
+                          const input = (
+                            e.currentTarget as HTMLElement
+                          ).querySelector(
+                            'input[type="color"]'
+                          ) as HTMLInputElement | null;
+                          input?.showPicker?.();
+                        }}
                       >
-                      <input
-                        type="color"
-                        .value=${getTypeColor(type, this.style)}
-                        @input=${(e: Event) =>
-                          this._emit('style-change', {
-                            node: {
-                              ...this.style.node,
-                              [type]: (e.target as HTMLInputElement).value,
-                            },
-                          })}
-                      />
-                    </span>`
-                  : ''}
+                        <span style="color: ${getTypeColor(type, this.style)}"
+                          >●</span
+                        >
+                        <input
+                          type="color"
+                          .value=${getTypeColor(type, this.style)}
+                          @input=${(e: Event) =>
+                            this._emit('style-change', {
+                              node: {
+                                ...this.style.node,
+                                [type]: (e.target as HTMLInputElement).value,
+                              },
+                            })}
+                        />
+                      </span>`
+                    : ''
+                }
               </div>
             `
           )}
@@ -558,7 +567,8 @@ export class ControlPanel extends LitElement {
                 />
                 <span
                   style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"
-                  >${group.label} (${this.groupMatchCounts[group.id] ?? 0})</span
+                  >${group.label}
+                  (${this.groupMatchCounts[group.id] ?? 0})</span
                 >
                 <span
                   class="group-dot"
@@ -597,67 +607,72 @@ export class ControlPanel extends LitElement {
               </div>
             `
           )}
-          ${this.groupDraft.active
-            ? html`
-                <div class="add-group-form">
-                  <div class="add-group-form-row">
-                    <select
-                      .value=${this.groupDraft.property}
-                      @change=${(e: Event) =>
-                        this._emitDraftChange({
-                          property: (e.target as HTMLSelectElement)
-                            .value as GroupMatch['property'],
-                        })}
-                    >
-                      <option value="type">type</option>
-                      <option value="path">path</option>
-                      <option value="tag">tag</option>
-                      <option value="title">title</option>
-                    </select>
-                    <foam-autocomplete-input
-                      .value=${this.groupDraft.value}
-                      .options=${this.autocompleteOptions}
-                      placeholder=${ControlPanel._MATCH_HINT[
-                        this.groupDraft.property
-                      ] ?? 'exact'}
-                      @value-change=${(e: CustomEvent<string>) =>
-                        this._emitDraftChange({ value: e.detail })}
-                      @keydown=${(e: KeyboardEvent) => {
-                        if (e.key === 'Enter') this._emit('add-group', null);
-                      }}
-                    ></foam-autocomplete-input>
+          ${
+            this.groupDraft.active
+              ? html`
+                  <div class="add-group-form">
+                    <div class="add-group-form-row">
+                      <select
+                        .value=${this.groupDraft.property}
+                        @change=${(e: Event) =>
+                          this._emitDraftChange({
+                            property: (e.target as HTMLSelectElement)
+                              .value as GroupMatch['property'],
+                          })}
+                      >
+                        <option value="type">type</option>
+                        <option value="path">path</option>
+                        <option value="tag">tag</option>
+                        <option value="title">title</option>
+                      </select>
+                      <foam-autocomplete-input
+                        .value=${this.groupDraft.value}
+                        .options=${this.autocompleteOptions}
+                        placeholder=${
+                          ControlPanel._MATCH_HINT[this.groupDraft.property] ??
+                          'exact'
+                        }
+                        @value-change=${(e: CustomEvent<string>) =>
+                          this._emitDraftChange({ value: e.detail })}
+                        @keydown=${(e: KeyboardEvent) => {
+                          if (e.key === 'Enter') this._emit('add-group', null);
+                        }}
+                      ></foam-autocomplete-input>
+                    </div>
+                    <div class="add-group-form-actions">
+                      ${
+                        this.groupDraft.value
+                          ? html`<span style="opacity:0.6;font-size:11px;flex:1"
+                              >${this.previewMatchCount}
+                              note${this.previewMatchCount === 1 ? '' : 's'}
+                              match</span
+                            >`
+                          : html`<span style="flex:1"></span>`
+                      }
+                      <button
+                        class="btn btn-secondary"
+                        @click=${() => this._emit('cancel-draft', null)}
+                      >
+                        Cancel
+                      </button>
+                      <button
+                        class="btn"
+                        @click=${() => this._emit('add-group', null)}
+                      >
+                        Add
+                      </button>
+                    </div>
                   </div>
-                  <div class="add-group-form-actions">
-                    ${this.groupDraft.value
-                      ? html`<span style="opacity:0.6;font-size:11px;flex:1"
-                          >${this.previewMatchCount}
-                          note${this.previewMatchCount === 1 ? '' : 's'}
-                          match</span
-                        >`
-                      : html`<span style="flex:1"></span>`}
-                    <button
-                      class="btn btn-secondary"
-                      @click=${() => this._emit('cancel-draft', null)}
-                    >
-                      Cancel
-                    </button>
-                    <button
-                      class="btn"
-                      @click=${() => this._emit('add-group', null)}
-                    >
-                      Add
-                    </button>
-                  </div>
-                </div>
-              `
-            : html`
-                <button
-                  class="add-group-btn"
-                  @click=${() => this._emit('start-draft', null)}
-                >
-                  + Add group
-                </button>
-              `}
+                `
+              : html`
+                  <button
+                    class="add-group-btn"
+                    @click=${() => this._emit('start-draft', null)}
+                  >
+                    + Add group
+                  </button>
+                `
+          }
         </div>
       </details>
 
@@ -886,23 +901,27 @@ export class ControlPanel extends LitElement {
             />
             <span>Focus graph</span>
           </label>
-          ${this.graphScope !== 'full'
-            ? html`<label class="slider-row">
-                <span>Focus depth</span>
-                <input
-                  type="range"
-                  min="1"
-                  max="3"
-                  step="1"
-                  .value=${String((this.graphScope as { depth: number }).depth)}
-                  @input=${(e: Event) =>
-                    this._emit('graph-scope-change', {
-                      depth: parseInt((e.target as HTMLInputElement).value),
-                    })}
-                />
-                <span class="value">${(this.graphScope as { depth: number }).depth}</span>
-              </label>`
-            : null}
+          ${
+            this.graphScope !== 'full'
+              ? html`<label class="slider-row">
+                  <span>Focus depth</span>
+                  <input
+                    type="range"
+                    min="1"
+                    max="3"
+                    step="1"
+                    .value=${String((this.graphScope as { depth: number }).depth)}
+                    @input=${(e: Event) =>
+                      this._emit('graph-scope-change', {
+                        depth: parseInt((e.target as HTMLInputElement).value),
+                      })}
+                  />
+                  <span class="value"
+                    >${(this.graphScope as { depth: number }).depth}</span
+                  >
+                </label>`
+              : null
+          }
         </div>
       </details>
     `;

@@ -82,9 +82,7 @@ export default async function activate(
   );
 }
 
-export class SectionCompletionProvider
-  implements vscode.CompletionItemProvider<vscode.CompletionItem>
-{
+export class SectionCompletionProvider implements vscode.CompletionItemProvider<vscode.CompletionItem> {
   constructor(private ws: FoamWorkspace) {}
 
   provideCompletionItems(
@@ -162,10 +160,11 @@ export class SectionCompletionProvider
   }
 }
 
-export class WikilinkCompletionProvider
-  implements vscode.CompletionItemProvider<vscode.CompletionItem>
-{
-  constructor(private ws: FoamWorkspace, private graph: FoamGraph) {}
+export class WikilinkCompletionProvider implements vscode.CompletionItemProvider<vscode.CompletionItem> {
+  constructor(
+    private ws: FoamWorkspace,
+    private graph: FoamGraph
+  ) {}
 
   provideCompletionItems(
     document: vscode.TextDocument,
@@ -217,10 +216,10 @@ export class WikilinkCompletionProvider
       const label = !resourceIsDocument
         ? identifier
         : labelStyle === 'path'
-        ? vscode.workspace.asRelativePath(toVsCodeUri(resource.uri))
-        : labelStyle === 'title'
-        ? resource.title
-        : identifier;
+          ? vscode.workspace.asRelativePath(toVsCodeUri(resource.uri))
+          : labelStyle === 'title'
+            ? resource.title
+            : identifier;
 
       const item = new ResourceCompletionItem(
         label,

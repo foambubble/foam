@@ -9,10 +9,7 @@ import {
   SmartFolderTreeItem,
   SmartFoldersProvider,
 } from './smart-folders-explorer';
-import {
-  createSmartFolder,
-  deleteSmartFolder,
-} from './create-smart-folder';
+import { createSmartFolder, deleteSmartFolder } from './create-smart-folder';
 
 export default async function activate(
   context: vscode.ExtensionContext,
@@ -56,9 +53,7 @@ export default async function activate(
     vscode.commands.registerCommand(
       'foam-vscode.views.smart-folders.edit',
       async (item?: SmartFolderTreeItem | SmartFolderErrorTreeItem) => {
-        const target =
-          item?.loaded?.uri ??
-          (await pickSmartFolderUri(storage));
+        const target = item?.loaded?.uri ?? (await pickSmartFolderUri(storage));
         if (target) {
           await vscode.window.showTextDocument(toVsCodeUri(target));
         }
@@ -92,7 +87,11 @@ async function pickSmartFolderUri(storage: SmartFolderStorage) {
   const list = storage.list();
   if (list.length === 0) return undefined;
   const pick = await vscode.window.showQuickPick(
-    list.map(l => ({ label: l.query.name, description: l.query.id, uri: l.uri })),
+    list.map(l => ({
+      label: l.query.name,
+      description: l.query.id,
+      uri: l.uri,
+    })),
     { title: 'Select a Smart Folder to edit' }
   );
   return pick?.uri;

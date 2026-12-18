@@ -24,7 +24,7 @@ export interface FirstRunPromptOptions {
 const defaultIsInteractive = (): boolean =>
   Boolean(
     (process.stdin as NodeJS.ReadStream & { isTTY?: boolean }).isTTY &&
-      (process.stderr as NodeJS.WriteStream & { isTTY?: boolean }).isTTY
+    (process.stderr as NodeJS.WriteStream & { isTTY?: boolean }).isTTY
   );
 
 /**
@@ -57,7 +57,11 @@ export async function promptFirstRunConsent(
   stderr.write(TELEMETRY_FIRST_RUN_NOTICE + '\n\nEnable telemetry? [Y/n]: ');
 
   const answer = await new Promise<string>(resolve => {
-    const rl = readline.createInterface({ input: stdin, output: stderr, terminal: false });
+    const rl = readline.createInterface({
+      input: stdin,
+      output: stderr,
+      terminal: false,
+    });
     let gotLine = false;
     rl.once('line', line => {
       gotLine = true;

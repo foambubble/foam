@@ -5,7 +5,8 @@ import path from 'node:path';
 
 export function git(cwd: string, ...args: string[]): string {
   const result = spawnSync('git', args, { cwd, encoding: 'utf8' });
-  if (result.status !== 0) throw new Error(`git ${args.join(' ')}: ${result.stderr}`);
+  if (result.status !== 0)
+    throw new Error(`git ${args.join(' ')}: ${result.stderr}`);
   return result.stdout.trim();
 }
 
@@ -32,7 +33,10 @@ export function makeRepo({ slug = 'demo', plan = false } = {}): TestRepo {
 
   const specDir = `specs/${slug}`;
   mkdirSync(path.join(root, specDir), { recursive: true });
-  writeFileSync(path.join(root, specDir, 'spec.md'), '# Demo\n\n- **AC-1**: it works.\n');
+  writeFileSync(
+    path.join(root, specDir, 'spec.md'),
+    '# Demo\n\n- **AC-1**: it works.\n'
+  );
   if (plan) writeFileSync(path.join(root, specDir, 'plan.md'), '# Plan\n');
   git(root, 'add', '.');
   git(root, 'commit', '-q', '-m', 'spec');

@@ -1,8 +1,5 @@
 import { FoamGraph } from '@foam/core';
-import {
-  createTestNote,
-  createTestWorkspace,
-} from '../../../test/test-utils';
+import { createTestNote, createTestWorkspace } from '../../../test/test-utils';
 import { collectInReportBacklinks } from './backlinks';
 
 function makeWorkspace(...notes: ReturnType<typeof createTestNote>[]) {

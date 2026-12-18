@@ -90,9 +90,9 @@ describe('export buildSite metadata and homepage selection', () => {
         draft: false,
       },
     });
-    expect(result.notes.find(note => note.route === '/guide')?.properties).toEqual(
-      {}
-    );
+    expect(
+      result.notes.find(note => note.route === '/guide')?.properties
+    ).toEqual({});
     expect(result.notes.find(note => note.route === '/draft')).toBeUndefined();
   });
 

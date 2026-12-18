@@ -64,4 +64,3 @@ export interface GraphStates {
   /** Keyed by "sourceId->targetId" for identity-safe lookup across copied link objects. */
   linkStates: Map<string, LinkState>;
 }
-

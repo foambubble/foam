@@ -24,21 +24,29 @@ describe('findSpec', () => {
 
   it('finds a spec under specs.local/', () => {
     const root = rootWith('specs.local/agent-loop');
-    expect(findSpec(root, 'feature/agent-loop').specDir).toBe('specs.local/agent-loop');
+    expect(findSpec(root, 'feature/agent-loop').specDir).toBe(
+      'specs.local/agent-loop'
+    );
   });
 
   it('prefers the tracked spec when both exist', () => {
     const root = rootWith('specs/agent-loop', 'specs.local/agent-loop');
-    expect(findSpec(root, 'feature/agent-loop').specDir).toBe('specs/agent-loop');
+    expect(findSpec(root, 'feature/agent-loop').specDir).toBe(
+      'specs/agent-loop'
+    );
   });
 
   it('refuses the default branch, saying where it looked and naming /write-spec', () => {
     const root = rootWith('specs/other');
-    expect(() => findSpec(root, 'main')).toThrow(/specs\/main\/spec\.md.*specs\.local\/main\/spec\.md[\s\S]*\/write-spec/);
+    expect(() => findSpec(root, 'main')).toThrow(
+      /specs\/main\/spec\.md.*specs\.local\/main\/spec\.md[\s\S]*\/write-spec/
+    );
   });
 
   it('refuses a branch with no spec', () => {
     const root = rootWith();
-    expect(() => findSpec(root, 'claude/some-fix')).toThrow(/no spec[\s\S]*\/write-spec/);
+    expect(() => findSpec(root, 'claude/some-fix')).toThrow(
+      /no spec[\s\S]*\/write-spec/
+    );
   });
 });

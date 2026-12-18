@@ -91,7 +91,8 @@ class StateStore {
         data &&
         typeof data.lastChecked === 'string' &&
         typeof data.latestVersion === 'string' &&
-        (data.lastNotified === undefined || typeof data.lastNotified === 'string')
+        (data.lastNotified === undefined ||
+          typeof data.lastNotified === 'string')
       ) {
         return data;
       }

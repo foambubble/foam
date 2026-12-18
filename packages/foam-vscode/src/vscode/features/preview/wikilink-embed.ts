@@ -202,8 +202,8 @@ function getNoteContent(
         noteStyle === 'card'
           ? cardFormatter
           : noteStyle === 'inline'
-          ? inlineFormatter
-          : cardFormatter;
+            ? inlineFormatter
+            : cardFormatter;
 
       content = withLinksRelativeToWorkspaceRoot(
         includedNote.uri,

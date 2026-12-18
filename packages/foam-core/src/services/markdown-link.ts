@@ -147,7 +147,7 @@ export abstract class MarkdownLink {
           const defBlockMatch = defFragment?.match(/^\^([a-zA-Z0-9-]+)$/);
           return {
             target: definitionUri.path, // Base path from definition
-            section: defBlockMatch ? '' : defFragment ?? '',
+            section: defBlockMatch ? '' : (defFragment ?? ''),
             blockId: defBlockMatch?.[1] ?? '',
             alias: alias, // Alias from rawText
           };
@@ -265,7 +265,7 @@ export abstract class MarkdownLink {
         ? '\\|'
         : '|';
     const aliasDivider = newAlias ? pipe : '';
-    const embed = delta.isEmbed ?? link.isEmbed ? '!' : '';
+    const embed = (delta.isEmbed ?? link.isEmbed) ? '!' : '';
     const type = delta.type ?? link.type;
     if (type === 'wikilink') {
       return {
@@ -280,7 +280,7 @@ export abstract class MarkdownLink {
       const useAngles = newTarget.includes(' ') || newSection.includes(' ');
       // A title the link carried, as written. Only a link has one, so it goes
       // when converting to a wikilink, which cannot hold it.
-      const keptTitle = type === link.type ? title ?? '' : '';
+      const keptTitle = type === link.type ? (title ?? '') : '';
       return {
         newText: `${embed}[${newAlias ? newAlias : defaultAlias()}](${
           useAngles ? '<' : ''

@@ -16,8 +16,7 @@ export interface ExportSiteContext extends ExportRuntimeContext {
 }
 
 export type ExportValueResolver<TValue, TContext> =
-  | TValue
-  | ((context: TContext) => TValue);
+  TValue | ((context: TContext) => TValue);
 
 /**
  * Selects the notes that make it into the export, in the order they should

@@ -66,9 +66,7 @@ describe('NodeWatcher', () => {
       writeFileSync(file, '# v2');
       writeFileSync(file, '# v3');
       await wait(400);
-      const matchingChanges = events.changed.filter(
-        u => u.toFsPath() === file
-      );
+      const matchingChanges = events.changed.filter(u => u.toFsPath() === file);
       expect(matchingChanges.length).toBeGreaterThanOrEqual(1);
       expect(matchingChanges.length).toBeLessThanOrEqual(2);
     } finally {

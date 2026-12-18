@@ -83,7 +83,9 @@ export function getNeighbors(
       if (node) {
         for (const n of node.neighbors) newNeighbors.add(n);
       } else {
-        console.debug(`getNeighbors: node '${id}' not found in nodeInfo, skipping.`);
+        console.debug(
+          `getNeighbors: node '${id}' not found in nodeInfo, skipping.`
+        );
       }
     }
     for (const n of newNeighbors) neighbors.add(n);
@@ -186,7 +188,10 @@ export function computeGraphStates(
     if (focusNodes.size === 0) {
       linkStates.set(key, 'regular');
     } else {
-      linkStates.set(key, highlightedLinks.has(key) ? 'highlighted' : 'lessened');
+      linkStates.set(
+        key,
+        highlightedLinks.has(key) ? 'highlighted' : 'lessened'
+      );
     }
   }
 

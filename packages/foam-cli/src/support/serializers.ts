@@ -78,10 +78,7 @@ export function serializeLinkEntry(
   };
 }
 
-export function serializeLinksResult(
-  r: LinksResult,
-  workspace: FoamWorkspace
-) {
+export function serializeLinksResult(r: LinksResult, workspace: FoamWorkspace) {
   return {
     id: r.id,
     uri: r.uri.toFsPath(),
@@ -124,10 +121,7 @@ export function serializeNoteDetail(d: NoteDetail, workspace: FoamWorkspace) {
   };
 }
 
-export function serializeSearchMatch(
-  m: SearchMatch,
-  workspace: FoamWorkspace
-) {
+export function serializeSearchMatch(m: SearchMatch, workspace: FoamWorkspace) {
   return {
     id: m.id,
     uri: m.uri.toFsPath(),

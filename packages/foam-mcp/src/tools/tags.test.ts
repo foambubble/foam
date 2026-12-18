@@ -9,9 +9,10 @@ const SEED = {
 describe('tag tools', () => {
   it('list_tags returns counts sorted by frequency', () =>
     withMcpServer(SEED, async ctx => {
-      const tags = await ctx.callToolJson<Array<{ tag: string; count: number }>>(
-        'list_tags'
-      );
+      const tags =
+        await ctx.callToolJson<Array<{ tag: string; count: number }>>(
+          'list_tags'
+        );
       const project = tags.find(t => t.tag === 'project');
       expect(project!.count).toBe(2);
     }));

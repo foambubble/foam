@@ -75,15 +75,13 @@ describe('createExportContext', () => {
 
     dataStore.set(homeUri, homeContent);
 
-    workspace
-      .set(createNoteFromMarkdown('index.md', homeContent, root))
-      .set(
-        createTestNote({
-          uri: '/assets/logo.png',
-          title: 'logo.png',
-          type: 'image',
-        })
-      );
+    workspace.set(createNoteFromMarkdown('index.md', homeContent, root)).set(
+      createTestNote({
+        uri: '/assets/logo.png',
+        title: 'logo.png',
+        type: 'image',
+      })
+    );
 
     const context = createExportContext(
       {

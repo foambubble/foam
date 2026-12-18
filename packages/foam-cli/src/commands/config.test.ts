@@ -66,23 +66,20 @@ describe('foam config', () => {
   describe('get', () => {
     it('reports (not set) when the key has no value yet', async () => {
       const logger = makeLogger();
-      const code = await runConfigCommand(
-        ['get', 'telemetry.enabled'],
-        logger
-      );
+      const code = await runConfigCommand(['get', 'telemetry.enabled'], logger);
       expect(code).toBe(0);
       expect(logger.info).toHaveBeenCalledWith('(not set)');
     });
 
     it('prints the stored boolean', async () => {
       // Seed config via set, then read back.
-      await runConfigCommand(['set', 'telemetry.enabled', 'false'], new NoOpLogger());
+      await runConfigCommand(
+        ['set', 'telemetry.enabled', 'false'],
+        new NoOpLogger()
+      );
 
       const logger = makeLogger();
-      const code = await runConfigCommand(
-        ['get', 'telemetry.enabled'],
-        logger
-      );
+      const code = await runConfigCommand(['get', 'telemetry.enabled'], logger);
       expect(code).toBe(0);
       expect(logger.info).toHaveBeenCalledWith('false');
     });
@@ -147,10 +144,7 @@ describe('foam config', () => {
 
     it('rejects unknown keys', async () => {
       const logger = makeLogger();
-      const code = await runConfigCommand(
-        ['set', 'made.up', 'true'],
-        logger
-      );
+      const code = await runConfigCommand(['set', 'made.up', 'true'], logger);
       expect(code).toBe(1);
     });
 
@@ -175,9 +169,9 @@ describe('foam config', () => {
     it('errors on missing args', async () => {
       const logger = makeLogger();
       expect(await runConfigCommand(['set'], logger)).toBe(1);
-      expect(
-        await runConfigCommand(['set', 'telemetry.enabled'], logger)
-      ).toBe(1);
+      expect(await runConfigCommand(['set', 'telemetry.enabled'], logger)).toBe(
+        1
+      );
     });
   });
 });

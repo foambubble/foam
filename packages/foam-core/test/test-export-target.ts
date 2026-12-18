@@ -51,9 +51,7 @@ export const testExportTarget = (
         resource.uri.getExtension(),
         ''
       );
-      const segments = trimSlashes(withoutExtension)
-        .split('/')
-        .filter(Boolean);
+      const segments = trimSlashes(withoutExtension).split('/').filter(Boolean);
 
       let href: string;
       if (segments.length === 0) {
@@ -78,7 +76,10 @@ export const testExportTarget = (
 
   const assetStrategy: AssetStrategy = {
     resolve(asset: Resource, context: ExportContext): AssetResolution {
-      const relativePath = getWorkspaceRelativePath(asset.uri, context.workspace);
+      const relativePath = getWorkspaceRelativePath(
+        asset.uri,
+        context.workspace
+      );
       return {
         kind: 'file',
         outputPath: `assets/${slugifyUrlPath(relativePath, { preserveExtension: true })}`,
@@ -87,10 +88,7 @@ export const testExportTarget = (
   };
 
   const linkRewriter: SourceLinkRewriter = {
-    rewrite(
-      resolved: ResolvedLink,
-      note: Resource
-    ): LinkRewriteResult {
+    rewrite(resolved: ResolvedLink, note: Resource): LinkRewriteResult {
       const { original: link } = resolved;
       const analyzed = MarkdownLink.analyzeLink(link);
 
@@ -102,7 +100,9 @@ export const testExportTarget = (
       }
       if (resolved.resolution.kind === 'in-set') {
         const { targetResource, location } = resolved.resolution;
-        const target = targetResource.uri.isEqual(note.uri) ? '' : location.href;
+        const target = targetResource.uri.isEqual(note.uri)
+          ? ''
+          : location.href;
         return {
           kind: 'edit',
           edit: MarkdownLink.createUpdateLinkEdit(link, {
@@ -142,4 +142,3 @@ export const testExportTarget = (
     },
   };
 };
-

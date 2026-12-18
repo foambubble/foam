@@ -125,7 +125,9 @@ export function computeAutocompleteOptions(
   }
   if (property === 'tag') {
     return [
-      ...new Set(nodes.flatMap(node => (node.tags ?? []).map(tag => tag.label))),
+      ...new Set(
+        nodes.flatMap(node => (node.tags ?? []).map(tag => tag.label))
+      ),
     ].sort();
   }
   return [];
@@ -144,8 +146,9 @@ export function computePreviewMatchCount(
     enabled: true,
     match: { property, value },
   };
-  return Object.values(graphModel.nodeInfo).filter(node => matchesGroup(node, rule))
-    .length;
+  return Object.values(graphModel.nodeInfo).filter(node =>
+    matchesGroup(node, rule)
+  ).length;
 }
 
 /**

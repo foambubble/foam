@@ -4,13 +4,7 @@
  */
 
 export type NodeType =
-  | 'note'
-  | 'tag'
-  | 'placeholder'
-  | 'image'
-  | 'attachment'
-  | 'folder'
-  | string;
+  'note' | 'tag' | 'placeholder' | 'image' | 'attachment' | 'folder' | string;
 
 export interface NodeInfo {
   /** A `folder` node's id is `folder:` followed by the folder's path. */

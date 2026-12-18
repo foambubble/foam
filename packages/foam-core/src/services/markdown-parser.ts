@@ -316,7 +316,11 @@ export function createMarkdownParser(
           if (entry) {
             entry.references.push(ref);
           } else {
-            footnoteMap.set(id, { id, definitionRange: null, references: [ref] });
+            footnoteMap.set(id, {
+              id,
+              definitionRange: null,
+              references: [ref],
+            });
           }
         }
       }
@@ -486,8 +490,7 @@ const tagsPlugin: ParserPlugin = {
         const nodeStart = astPointToFoamPosition(node.position!.start);
         const preceding = text.slice(0, tag.offset);
         const lastBreak = preceding.lastIndexOf('\n');
-        const lineBreaks =
-          lastBreak < 0 ? 0 : preceding.split('\n').length - 1;
+        const lineBreaks = lastBreak < 0 ? 0 : preceding.split('\n').length - 1;
         const start: Position = {
           line: nodeStart.line + lineBreaks,
           character:
@@ -711,8 +714,8 @@ const blocksPlugin: ParserPlugin = {
     // paragraph's line, not necessarily the listItem's last line.
     const markerEndPos =
       blockType === 'list-item'
-        ? (node as any).children?.find((c: any) => c.type === 'paragraph')
-            ?.position?.end ?? node.position!.end
+        ? ((node as any).children?.find((c: any) => c.type === 'paragraph')
+            ?.position?.end ?? node.position!.end)
         : node.position!.end;
 
     const markerRange =
@@ -1034,7 +1037,7 @@ export const getBlockFor = (
   const nLines = startLine === -1 ? 1 : endLine - startLine;
   const block =
     startLine === -1
-      ? lines[searchLine] ?? ''
+      ? (lines[searchLine] ?? '')
       : lines.slice(startLine, endLine).join('\n');
 
   return { block, nLines };

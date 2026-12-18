@@ -55,7 +55,9 @@ export async function run(): Promise<void> {
   process.stderr.write = (buffer: string) => {
     const lines = (remaining + buffer).split('\n');
     remaining = lines.pop() as string;
-    lines.forEach(l => { if (l.trim()) console.log(l.substr(0, 300)); });
+    lines.forEach(l => {
+      if (l.trim()) console.log(l.substr(0, 300));
+    });
     return true;
   };
 
@@ -86,20 +88,25 @@ export async function run(): Promise<void> {
     // eslint-disable-next-line foam/no-dynamic-import -- vitest/node is ESM-only and this file compiles to CommonJS
     const { startVitest } = await import('vitest/node');
 
-    const vitest = await startVitest('test', [], {
-      root: rootDir,
-      include: ['src/**/*.spec.ts'],
-      exclude: ['src/test/web/**', 'node_modules/**', '.vscode-test/**'],
-      // Custom in-process pool: runs tests in the extension host main process
-      // so that require('vscode') resolves via VS Code's Module._load patch.
-      pool: path.join(rootDir, 'src/test/support/vitest-pool-vscode.ts'),
-      poolOptions: { vscode: { outDir: 'out' } },
-      globals: true,
-      testTimeout: 30000,
-      fileParallelism: false,
-      watch: false,
-      reporter: 'verbose',
-    } as any, { configFile: false } as any);
+    const vitest = await startVitest(
+      'test',
+      [],
+      {
+        root: rootDir,
+        include: ['src/**/*.spec.ts'],
+        exclude: ['src/test/web/**', 'node_modules/**', '.vscode-test/**'],
+        // Custom in-process pool: runs tests in the extension host main process
+        // so that require('vscode') resolves via VS Code's Module._load patch.
+        pool: path.join(rootDir, 'src/test/support/vitest-pool-vscode.ts'),
+        poolOptions: { vscode: { outDir: 'out' } },
+        globals: true,
+        testTimeout: 30000,
+        fileParallelism: false,
+        watch: false,
+        reporter: 'verbose',
+      } as any,
+      { configFile: false } as any
+    );
 
     if (!vitest) {
       throw new Error('Failed to start Vitest');

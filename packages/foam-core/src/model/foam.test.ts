@@ -130,7 +130,10 @@ describe('bootstrap file-watching', () => {
 
       // Coalescing must not drop the real work: matched notes are still added,
       // and the unmatched file is skipped.
-      expect(added.sort()).toEqual(['/workspace/note-a.md', '/workspace/note-b.md']);
+      expect(added.sort()).toEqual([
+        '/workspace/note-a.md',
+        '/workspace/note-b.md',
+      ]);
     } finally {
       foam.dispose();
     }

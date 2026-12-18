@@ -10,10 +10,7 @@ import { Resource } from '@foam/core';
 import { FoamGraph } from '@foam/core';
 import { foldForMatching } from '@foam/core';
 import { ContextMemento, toVsCodeUri } from '../../utils/vsc-utils';
-import {
-  getActiveTabUri,
-  onDidChangeActiveTab,
-} from '../../services/editor';
+import { getActiveTabUri, onDidChangeActiveTab } from '../../services/editor';
 import {
   Folder,
   FolderTreeItem,
@@ -164,9 +161,7 @@ export function findTreeItemByUri<I, T>(
 }
 
 export type NotesTreeItems =
-  | ResourceTreeItem
-  | FolderTreeItem<Resource>
-  | ResourceRangeTreeItem;
+  ResourceTreeItem | FolderTreeItem<Resource> | ResourceRangeTreeItem;
 
 export class NotesProvider extends FolderTreeProvider<
   NotesTreeItems,

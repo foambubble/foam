@@ -24,10 +24,7 @@ interface FoamConfigData {
   completionUseAlias: 'never' | 'whenPathDiffersFromTitle';
   completionLinkFormat: 'wikilink' | 'link';
   previewEmbedNoteType:
-    | 'full-inline'
-    | 'full-card'
-    | 'content-inline'
-    | 'content-card';
+    'full-inline' | 'full-card' | 'content-inline' | 'content-card';
   graphOnStartup: boolean;
   graphNavigateToPreview: boolean;
   graphStyle: object;
@@ -212,8 +209,7 @@ export function foamConfigFromVsCodeSettings(settings: unknown): IFoamConfig {
       .split(' ')
       .map(e => '.' + e.trim()),
     newNotePath: (getString(raw, 'foam.files.newNotePath') ?? 'root') as
-      | 'root'
-      | 'currentDir',
+      'root' | 'currentDir',
     templatesFolder:
       getString(raw, 'foam.templates.folder') ?? '.foam/templates',
     legacyDailyNoteSettings: {
@@ -241,19 +237,14 @@ export function foamConfigFromVsCodeSettings(settings: unknown): IFoamConfig {
       'foam.edit.linkReferenceDefinitions'
     ) ?? 'off') as WikilinkDefinitionSetting,
     completionLabel: (getString(raw, 'foam.completion.label') ?? 'path') as
-      | 'path'
-      | 'title'
-      | 'identifier',
+      'path' | 'title' | 'identifier',
     completionUseAlias: (getString(raw, 'foam.completion.useAlias') ??
       'never') as 'never' | 'whenPathDiffersFromTitle',
     completionLinkFormat: (getString(raw, 'foam.completion.linkFormat') ??
       'wikilink') as 'wikilink' | 'link',
     previewEmbedNoteType: (getString(raw, 'foam.preview.embedNoteType') ??
       'full-card') as
-      | 'full-inline'
-      | 'full-card'
-      | 'content-inline'
-      | 'content-card',
+      'full-inline' | 'full-card' | 'content-inline' | 'content-card',
     graphOnStartup: getBoolean(raw, 'foam.graph.onStartup', false),
     graphNavigateToPreview: getBoolean(
       raw,

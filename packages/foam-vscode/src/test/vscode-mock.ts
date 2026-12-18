@@ -79,8 +79,7 @@ export class Position implements FoamPosition {
 
   translate(
     lineDeltaOrChange?:
-      | number
-      | { lineDelta?: number; characterDelta?: number },
+      number | { lineDelta?: number; characterDelta?: number },
     characterDelta?: number
   ): Position {
     let lineDelta: number;
@@ -297,24 +296,33 @@ export const Uri = {
 
 // VS Code Location class
 export class Location {
-  constructor(public uri: Uri, public range: Range) {}
+  constructor(
+    public uri: Uri,
+    public range: Range
+  ) {}
 }
 
 // VS Code DocumentLink class
 export class DocumentLink {
   public tooltip?: string;
-  constructor(public range: Range, public target?: Uri) {}
+  constructor(
+    public range: Range,
+    public target?: Uri
+  ) {}
 }
 
 export class RelativePattern {
   public baseUri: Uri;
-  constructor(base: Uri | { uri: Uri } | string, public pattern: string) {
+  constructor(
+    base: Uri | { uri: Uri } | string,
+    public pattern: string
+  ) {
     this.baseUri =
       typeof base === 'string'
         ? createVSCodeUri(URI.file(base))
         : 'uri' in base
-        ? base.uri
-        : base;
+          ? base.uri
+          : base;
   }
 }
 
@@ -1194,7 +1202,10 @@ class MockTextEditor implements TextEditor {
 // ===== TextEdit =====
 
 export class TextEdit {
-  constructor(public range: Range, public newText: string) {}
+  constructor(
+    public range: Range,
+    public newText: string
+  ) {}
 
   static replace(range: Range, newText: string): TextEdit {
     return new TextEdit(range, newText);
@@ -2235,9 +2246,7 @@ export const workspace = {
 
   async openTextDocument(
     uriOrFileNameOrOptions:
-      | Uri
-      | string
-      | { language?: string; content?: string }
+      Uri | string | { language?: string; content?: string }
   ): Promise<TextDocument> {
     let uri: Uri;
     let content: string | undefined;

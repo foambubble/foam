@@ -72,7 +72,10 @@ describe('cascadeFoamConfig', () => {
     const defaults = new DefaultFoamConfig();
     const override: IFoamConfigSource = { getDateLocale: () => 'fr-FR' };
 
-    const config = cascadeFoamConfig([override, defaults], new DefaultFoamConfig());
+    const config = cascadeFoamConfig(
+      [override, defaults],
+      new DefaultFoamConfig()
+    );
 
     expect(config.getDateLocale()).toBe('fr-FR');
     expect(config.getCompletionLinkFormat()).toBe('wikilink');

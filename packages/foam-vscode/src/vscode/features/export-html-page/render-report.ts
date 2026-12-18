@@ -75,7 +75,9 @@ interface RenderedNote {
  * Renders the report as a single self-contained HTML string. Caller writes
  * it to disk and (optionally) opens it.
  */
-export async function renderReport(options: RenderReportOptions): Promise<string> {
+export async function renderReport(
+  options: RenderReportOptions
+): Promise<string> {
   const {
     workspace,
     graph,
@@ -103,8 +105,7 @@ export async function renderReport(options: RenderReportOptions): Promise<string
   // notes (link-anchors plugin, foam-query's `toHref`).
   const slugFor = (uri: URI) =>
     includedSlugs.get(uri.toString()) ?? slugForUri(uri, slugBase);
-  const reportSlug = (uri: URI) =>
-    includedSlugs.get(uri.toString()) ?? null;
+  const reportSlug = (uri: URI) => includedSlugs.get(uri.toString()) ?? null;
 
   const linkResolver = createHtmlPageLinkResolver(noteUris, slugFor);
 
@@ -125,7 +126,8 @@ export async function renderReport(options: RenderReportOptions): Promise<string
   // section-anchor plugin reads the slug off the same pointer.
   let currentResource: Resource | null = null;
   const getCurrentResource = () => currentResource;
-  const getCurrentNoteSlug = () => (currentResource ? slugFor(currentResource.uri) : null);
+  const getCurrentNoteSlug = () =>
+    currentResource ? slugFor(currentResource.uri) : null;
 
   const getCurrentNoteUri = () => currentResource?.uri ?? null;
 
@@ -217,7 +219,10 @@ async function inlineAttachments(args: InlineAttachmentsArgs): Promise<void> {
   // Phase 1: collect every attachment ref across every included note, grouped
   // by attachment URI. We need every raw-target string each URI was referenced
   // with so the inline-src lookup hits at render time.
-  const rawTargetsByUri = new Map<string, { uri: URI; rawTargets: Set<string> }>();
+  const rawTargetsByUri = new Map<
+    string,
+    { uri: URI; rawTargets: Set<string> }
+  >();
   for (const noteUri of noteUris) {
     const resource = workspace.find(noteUri);
     if (!resource) continue;
@@ -342,7 +347,10 @@ function mimeForExtension(path: string): string {
   }
 }
 
-function installImageInliner(md: markdownit, inlinedSrc: Map<string, string>): void {
+function installImageInliner(
+  md: markdownit,
+  inlinedSrc: Map<string, string>
+): void {
   const original = md.normalizeLink;
   md.normalizeLink = (url: string) => {
     const normalized = original.call(md, url);
@@ -388,7 +396,12 @@ function renderSection(
   graph: FoamGraph,
   includedUris: URI[]
 ): string {
-  const backlinks = collectInReportBacklinks(workspace, graph, note.uri, includedUris);
+  const backlinks = collectInReportBacklinks(
+    workspace,
+    graph,
+    note.uri,
+    includedUris
+  );
   const backlinksHtml =
     backlinks.length === 0
       ? ''
@@ -399,7 +412,8 @@ ${backlinks
   .map(
     bl =>
       `      <li><a href="#note-${escapeAttr(
-        allNotes.find(n => n.uri.toString() === bl.sourceUri.toString())?.slug ?? ''
+        allNotes.find(n => n.uri.toString() === bl.sourceUri.toString())
+          ?.slug ?? ''
       )}">${escapeText(bl.sourceTitle)}</a></li>`
   )
   .join('\n')}
@@ -472,7 +486,8 @@ function createNonce(): string {
 }
 
 function wrapDocument(args: WrapDocumentArgs): string {
-  const { title, generatedAt, noteCount, tocHtml, sectionsHtml, previewsHtml } = args;
+  const { title, generatedAt, noteCount, tocHtml, sectionsHtml, previewsHtml } =
+    args;
   const nonce = createNonce();
   const timestamp = generatedAt.toISOString();
   const humanDate = generatedAt.toISOString().slice(0, 10);

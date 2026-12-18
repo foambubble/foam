@@ -93,12 +93,12 @@ export function buildGraphData(
       id,
       type:
         resource.type === 'note'
-          ? resource.properties.type ?? 'note'
+          ? (resource.properties.type ?? 'note')
           : resource.type,
       title,
       properties: transformProperties
         ? transformProperties(resource.properties ?? {}, resource)
-        : resource.properties ?? {},
+        : (resource.properties ?? {}),
       tags: resource.tags.map(tag => ({ label: tag.label })),
     };
 
@@ -157,7 +157,10 @@ export function buildGraphData(
       continue;
     }
 
-    links.set(`${sourceId}->${targetId}`, { source: sourceId, target: targetId });
+    links.set(`${sourceId}->${targetId}`, {
+      source: sourceId,
+      target: targetId,
+    });
   }
 
   return { nodeInfo, links: Array.from(links.values()) };

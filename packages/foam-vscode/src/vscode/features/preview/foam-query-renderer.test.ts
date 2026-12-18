@@ -393,7 +393,10 @@ describe('markdownItFoamQuery', () => {
   });
 
   describe('foam-query — DQL $current', () => {
-    const targetNote = createTestNote({ uri: '/test-workspace/target.md', title: 'Target' });
+    const targetNote = createTestNote({
+      uri: '/test-workspace/target.md',
+      title: 'Target',
+    });
     const linkingNote = createTestNote({
       uri: '/test-workspace/linking.md',
       title: 'Linking',
@@ -458,7 +461,10 @@ describe('markdownItFoamQuery', () => {
     });
 
     it('can be used as a filter to query pages linking to the current note', () => {
-      const targetNote = createTestNote({ uri: '/test-workspace/target.md', title: 'Target' });
+      const targetNote = createTestNote({
+        uri: '/test-workspace/target.md',
+        title: 'Target',
+      });
       const linkingNote = createTestNote({
         uri: '/test-workspace/linking.md',
         title: 'Linking',
@@ -607,7 +613,7 @@ describe('markdownItFoamQuery', () => {
     const createInnerMd = () =>
       ({
         render: (text: string) => `<INNER>${text}</INNER>`,
-      } as unknown as MarkdownIt);
+      }) as unknown as MarkdownIt;
 
     const mdWithSource = markdownItFoamQuery(MarkdownIt(), ws2, graph2, {
       isTrusted: () => true,
@@ -660,7 +666,7 @@ describe('markdownItFoamQuery', () => {
             captured.push(text);
             return text;
           },
-        } as unknown as MarkdownIt);
+        }) as unknown as MarkdownIt;
 
       const mdWithRewrite = markdownItFoamQuery(MarkdownIt(), ws2, graph2, {
         isTrusted: () => true,
@@ -843,7 +849,7 @@ describe('markdownItFoamQuery', () => {
         // no createInnerMd
       });
       const result = mdWithoutInner.render(
-        "```foam-query\nfilter:\n  path: alpha\nselect: [body]\n```"
+        '```foam-query\nfilter:\n  path: alpha\nselect: [body]\n```'
       );
       expect(result).not.toContain('<INNER>');
       // Raw markdown shown escaped — the `#` survives but no HTML tags emitted

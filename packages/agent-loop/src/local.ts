@@ -35,7 +35,13 @@ export async function runLocal(options: LocalOptions): Promise<LoopResult> {
 
   const feedback = terminalFeedback(options.input);
   try {
-    const result = await runLoop({ ...options, slug, specDir, feedback, progress: print });
+    const result = await runLoop({
+      ...options,
+      slug,
+      specDir,
+      feedback,
+      progress: print,
+    });
     const summary = render(result);
     writeFileSync(path.join(result.runDir, 'summary.md'), `${summary}\n`);
     print('');

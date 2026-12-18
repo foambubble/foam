@@ -169,8 +169,7 @@ export function registerResourceTools(
         nextContent = args.content;
       } else {
         const existing = (await dataStore.read(uri)) ?? '';
-        const base =
-          args.content !== undefined ? args.content : existing;
+        const base = args.content !== undefined ? args.content : existing;
         nextContent = args.properties
           ? mergeFrontmatter(
               base,

@@ -1,9 +1,6 @@
 import { PassThrough } from 'node:stream';
 import { describe, expect, it } from 'vitest';
-import {
-  parsePromptResponse,
-  promptFirstRunConsent,
-} from './first-run';
+import { parsePromptResponse, promptFirstRunConsent } from './first-run';
 
 describe('parsePromptResponse', () => {
   it.each([

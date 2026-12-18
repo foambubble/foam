@@ -82,7 +82,8 @@ export async function runSearchCommand(
   }
 
   const [first, ...rest] = argv;
-  const isFlag = first === undefined || first.startsWith('--') || first === '-h';
+  const isFlag =
+    first === undefined || first.startsWith('--') || first === '-h';
   const query = isFlag ? undefined : first;
   const parsed = parseArgs(isFlag ? argv : rest);
 

@@ -7,14 +7,20 @@ import { GlobMatcher } from './glob-matcher';
 import { withTmpWorkspace } from '../test/test-utils';
 import { loadWorkspaceFromDirectory, NodeFileDataStore } from './filesystem';
 
-function createTmpDir(files: Record<string, string>): { rootDir: string; cleanup: () => void } {
+function createTmpDir(files: Record<string, string>): {
+  rootDir: string;
+  cleanup: () => void;
+} {
   const rootDir = mkdtempSync(path.join(tmpdir(), 'foam-datastore-test-'));
   for (const [name, content] of Object.entries(files)) {
     const filePath = path.join(rootDir, name);
     mkdirSync(path.dirname(filePath), { recursive: true });
     writeFileSync(filePath, content, 'utf8');
   }
-  return { rootDir, cleanup: () => rmSync(rootDir, { recursive: true, force: true }) };
+  return {
+    rootDir,
+    cleanup: () => rmSync(rootDir, { recursive: true, force: true }),
+  };
 }
 
 describe('GlobMatcher', () => {
@@ -101,7 +107,11 @@ describe('NodeFileDataStore', () => {
       'draft/wip2.md': '# WIP2',
     });
     try {
-      const matcher = new GlobMatcher(['**/*'], ['draft/**'], URI.file(rootDir));
+      const matcher = new GlobMatcher(
+        ['**/*'],
+        ['draft/**'],
+        URI.file(rootDir)
+      );
       const store = new NodeFileDataStore(rootDir, [], matcher);
       const uris = await store.list();
       const paths = uris.map(u => u.toFsPath());
@@ -125,36 +135,44 @@ describe('NodeFileDataStore keeps writes inside the workspace', () => {
       fs.mkdirSync(outside);
       try {
         fs.writeFileSync(path.join(outside, 'target.md'), '# Outside');
-        fs.symlinkSync(path.join(outside, 'target.md'), path.join(rootDir, 'note.md'));
+        fs.symlinkSync(
+          path.join(outside, 'target.md'),
+          path.join(rootDir, 'note.md')
+        );
 
         await expect(
           dataStore.write(URI.file(path.join(rootDir, 'note.md')), '# Changed')
         ).rejects.toThrow('outside the workspace');
-        expect(fs.readFileSync(path.join(outside, 'target.md'), 'utf8')).toBe('# Outside');
+        expect(fs.readFileSync(path.join(outside, 'target.md'), 'utf8')).toBe(
+          '# Outside'
+        );
       } finally {
         fs.rmSync(outside, { recursive: true, force: true });
       }
     }));
 
   it('refuses to move a note into a folder that is a symlink out of the workspace', () =>
-    withTmpWorkspace({ 'note.md': '# Note' }, async ({ rootDir, dataStore }) => {
-      const outside = escapeTarget(rootDir);
-      fs.mkdirSync(outside);
-      try {
-        fs.symlinkSync(outside, path.join(rootDir, 'linked'));
+    withTmpWorkspace(
+      { 'note.md': '# Note' },
+      async ({ rootDir, dataStore }) => {
+        const outside = escapeTarget(rootDir);
+        fs.mkdirSync(outside);
+        try {
+          fs.symlinkSync(outside, path.join(rootDir, 'linked'));
 
-        await expect(
-          dataStore.move(
-            URI.file(path.join(rootDir, 'note.md')),
-            URI.file(path.join(rootDir, 'linked', 'note.md'))
-          )
-        ).rejects.toThrow('outside the workspace');
-        expect(fs.readdirSync(outside)).toEqual([]);
-        expect(fs.existsSync(path.join(rootDir, 'note.md'))).toBe(true);
-      } finally {
-        fs.rmSync(outside, { recursive: true, force: true });
+          await expect(
+            dataStore.move(
+              URI.file(path.join(rootDir, 'note.md')),
+              URI.file(path.join(rootDir, 'linked', 'note.md'))
+            )
+          ).rejects.toThrow('outside the workspace');
+          expect(fs.readdirSync(outside)).toEqual([]);
+          expect(fs.existsSync(path.join(rootDir, 'note.md'))).toBe(true);
+        } finally {
+          fs.rmSync(outside, { recursive: true, force: true });
+        }
       }
-    }));
+    ));
 
   it('refuses to delete a note in a folder that is a symlink out of the workspace', () =>
     withTmpWorkspace({}, async ({ rootDir, dataStore }) => {
@@ -199,12 +217,17 @@ describe('NodeFileDataStore keeps writes inside the workspace', () => {
       fs.mkdirSync(outside);
       try {
         fs.writeFileSync(path.join(outside, 'target.md'), '# Outside');
-        fs.symlinkSync(path.join(outside, 'target.md'), path.join(rootDir, 'note.md'));
+        fs.symlinkSync(
+          path.join(outside, 'target.md'),
+          path.join(rootDir, 'note.md')
+        );
 
         await dataStore.delete(URI.file(path.join(rootDir, 'note.md')));
 
         expect(fs.existsSync(path.join(rootDir, 'note.md'))).toBe(false);
-        expect(fs.readFileSync(path.join(outside, 'target.md'), 'utf8')).toBe('# Outside');
+        expect(fs.readFileSync(path.join(outside, 'target.md'), 'utf8')).toBe(
+          '# Outside'
+        );
       } finally {
         fs.rmSync(outside, { recursive: true, force: true });
       }
@@ -235,7 +258,10 @@ describe('NodeFileDataStore keeps writes inside the workspace', () => {
       fs.mkdirSync(outside);
       try {
         fs.writeFileSync(path.join(outside, 'target.md'), '# Outside');
-        fs.symlinkSync(path.join(outside, 'target.md'), path.join(rootDir, 'note.md'));
+        fs.symlinkSync(
+          path.join(outside, 'target.md'),
+          path.join(rootDir, 'note.md')
+        );
 
         await dataStore.move(
           URI.file(path.join(rootDir, 'note.md')),
@@ -243,11 +269,13 @@ describe('NodeFileDataStore keeps writes inside the workspace', () => {
         );
 
         expect(fs.existsSync(path.join(rootDir, 'note.md'))).toBe(false);
-        expect(fs.readlinkSync(path.join(rootDir, '.foam', 'trash', 'note.md'))).toBe(
-          path.join(outside, 'target.md')
-        );
+        expect(
+          fs.readlinkSync(path.join(rootDir, '.foam', 'trash', 'note.md'))
+        ).toBe(path.join(outside, 'target.md'));
         expect(fs.readdirSync(outside)).toEqual(['target.md']);
-        expect(fs.readFileSync(path.join(outside, 'target.md'), 'utf8')).toBe('# Outside');
+        expect(fs.readFileSync(path.join(outside, 'target.md'), 'utf8')).toBe(
+          '# Outside'
+        );
       } finally {
         fs.rmSync(outside, { recursive: true, force: true });
       }
@@ -258,9 +286,15 @@ describe('NodeFileDataStore keeps writes inside the workspace', () => {
       const outside = escapeTarget(rootDir);
       fs.mkdirSync(path.join(outside, 'inner'), { recursive: true });
       try {
-        fs.symlinkSync(path.join(outside, 'inner'), path.join(rootDir, 'linked'));
+        fs.symlinkSync(
+          path.join(outside, 'inner'),
+          path.join(rootDir, 'linked')
+        );
 
-        await dataStore.write(URI.file(`${rootDir}/linked/../planted.md`), '# Planted');
+        await dataStore.write(
+          URI.file(`${rootDir}/linked/../planted.md`),
+          '# Planted'
+        );
 
         expect(fs.existsSync(path.join(rootDir, 'planted.md'))).toBe(true);
         expect(fs.readdirSync(outside)).toEqual(['inner']);
@@ -272,11 +306,19 @@ describe('NodeFileDataStore keeps writes inside the workspace', () => {
   it('writes through a symlink that stays inside the workspace', () =>
     withTmpWorkspace({}, async ({ rootDir, dataStore }) => {
       fs.mkdirSync(path.join(rootDir, 'diary'));
-      fs.symlinkSync(path.join(rootDir, 'diary'), path.join(rootDir, 'journals'));
+      fs.symlinkSync(
+        path.join(rootDir, 'diary'),
+        path.join(rootDir, 'journals')
+      );
 
-      await dataStore.write(URI.file(path.join(rootDir, 'journals', 'new', 'day.md')), '# Day');
+      await dataStore.write(
+        URI.file(path.join(rootDir, 'journals', 'new', 'day.md')),
+        '# Day'
+      );
 
-      expect(fs.readFileSync(path.join(rootDir, 'diary', 'new', 'day.md'), 'utf8')).toBe('# Day');
+      expect(
+        fs.readFileSync(path.join(rootDir, 'diary', 'new', 'day.md'), 'utf8')
+      ).toBe('# Day');
     }));
 });
 

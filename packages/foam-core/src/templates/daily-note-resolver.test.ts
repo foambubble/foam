@@ -38,7 +38,9 @@ foam_template:
 # \${FOAM_DATE_YEAR}-\${FOAM_DATE_MONTH}-\${FOAM_DATE_DATE}`;
 
     const foam = makeFoam();
-    const readFile = makeReadFile({ [templateUri.toFsPath()]: templateContent });
+    const readFile = makeReadFile({
+      [templateUri.toFsPath()]: templateContent,
+    });
 
     const result = await resolveDailyNote(
       date,
@@ -57,7 +59,9 @@ foam_template:
     const templateContent = '# Daily Note\n\nContent here.';
 
     const foam = makeFoam();
-    const readFile = makeReadFile({ [templateUri.toFsPath()]: templateContent });
+    const readFile = makeReadFile({
+      [templateUri.toFsPath()]: templateContent,
+    });
 
     const result = await resolveDailyNote(
       date,
@@ -116,7 +120,11 @@ foam_template:
       undefined,
       makeFoam(),
       makeReadFile({}),
-      { directory: 'journal', filenameFormat: 'yyyy-mm-dd', fileExtension: 'md' }
+      {
+        directory: 'journal',
+        filenameFormat: 'yyyy-mm-dd',
+        fileExtension: 'md',
+      }
     );
 
     expect(result.filepath.toFsPath()).toBe(
@@ -188,14 +196,38 @@ foam_template:
   // Where the old writer put a note for each directory, against where the
   // template built from it puts one
   it.each([
-    ['an absolute directory inside the workspace', '/workspace/diary', [URI.file('/workspace')], '/workspace/diary/2024-01-17.md'],
-    ['a directory named like the single root', 'journal', [URI.file('/home/me/journal')], '/home/me/journal/journal/2024-01-17.md'],
-    ['a directory in a root other than the first', 'diary/daily', [URI.file('/ws/notes'), URI.file('/ws/diary')], '/ws/diary/daily/2024-01-17.md'],
-    ['a directory in the first of several roots', 'daily', [URI.file('/ws/notes'), URI.file('/ws/diary')], '/ws/notes/daily/2024-01-17.md'],
+    [
+      'an absolute directory inside the workspace',
+      '/workspace/diary',
+      [URI.file('/workspace')],
+      '/workspace/diary/2024-01-17.md',
+    ],
+    [
+      'a directory named like the single root',
+      'journal',
+      [URI.file('/home/me/journal')],
+      '/home/me/journal/journal/2024-01-17.md',
+    ],
+    [
+      'a directory in a root other than the first',
+      'diary/daily',
+      [URI.file('/ws/notes'), URI.file('/ws/diary')],
+      '/ws/diary/daily/2024-01-17.md',
+    ],
+    [
+      'a directory in the first of several roots',
+      'daily',
+      [URI.file('/ws/notes'), URI.file('/ws/diary')],
+      '/ws/notes/daily/2024-01-17.md',
+    ],
   ])(
     'creates the note where the openDailyNote settings did, from the template that reproduces them, for %s',
     async (_, directory, roots, expected) => {
-      const templateUri = roots[0].joinPath('.foam', 'templates', 'daily-note.md');
+      const templateUri = roots[0].joinPath(
+        '.foam',
+        'templates',
+        'daily-note.md'
+      );
       const template = legacyDailyNoteTemplate({ directory }, roots);
       assert(template);
       const readFile = makeReadFile({ [templateUri.toFsPath()]: template });
@@ -223,7 +255,9 @@ Month: \${FOAM_DATE_MONTH}
 Day: \${FOAM_DATE_DATE}`;
 
     const foam = makeFoam();
-    const readFile = makeReadFile({ [templateUri.toFsPath()]: templateContent });
+    const readFile = makeReadFile({
+      [templateUri.toFsPath()]: templateContent,
+    });
 
     const result = await resolveDailyNote(
       date,
@@ -247,7 +281,9 @@ foam_template:
 Title: \${FOAM_TITLE}`;
 
     const foam = makeFoam();
-    const readFile = makeReadFile({ [templateUri.toFsPath()]: templateContent });
+    const readFile = makeReadFile({
+      [templateUri.toFsPath()]: templateContent,
+    });
 
     const result = await resolveDailyNote(
       date,
@@ -269,7 +305,9 @@ foam_template:
 Month: \${FOAM_DATE_MONTH_NAME}`;
 
     const foam = makeFoam();
-    const readFile = makeReadFile({ [templateUri.toFsPath()]: templateContent });
+    const readFile = makeReadFile({
+      [templateUri.toFsPath()]: templateContent,
+    });
 
     const enResult = await resolveDailyNote(
       date,
@@ -306,7 +344,9 @@ Previous: [[\${FOAM_PREVIOUS_DAILY_NOTE}]]`;
     foam.workspace.set(
       createTestNote({ uri: '/workspace/journal/2024-01-15.md' })
     );
-    const readFile = makeReadFile({ [templateUri.toFsPath()]: templateContent });
+    const readFile = makeReadFile({
+      [templateUri.toFsPath()]: templateContent,
+    });
 
     const result = await resolveDailyNote(
       date,
@@ -327,7 +367,9 @@ Previous: [[\${FOAM_PREVIOUS_DAILY_NOTE}]]`;
     foam.workspace.set(
       createTestNote({ uri: '/workspace/journal/2024-01-15.md' })
     );
-    const readFile = makeReadFile({ [templateUri.toFsPath()]: templateContent });
+    const readFile = makeReadFile({
+      [templateUri.toFsPath()]: templateContent,
+    });
 
     const result = await resolveDailyNote(
       date,
@@ -349,7 +391,9 @@ foam_template:
 Previous: \${FOAM_PREVIOUS_DAILY_NOTE:none yet}`;
 
     const foam = makeFoam();
-    const readFile = makeReadFile({ [templateUri.toFsPath()]: templateContent });
+    const readFile = makeReadFile({
+      [templateUri.toFsPath()]: templateContent,
+    });
 
     const result = await resolveDailyNote(
       date,

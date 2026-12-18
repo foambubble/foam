@@ -1,5 +1,10 @@
 import { resolveNote } from '@foam/core';
-import { createNoteFromMarkdown, createInMemoryWorkspace, withTmpWorkspace, TestLogger } from '../test/test-utils';
+import {
+  createNoteFromMarkdown,
+  createInMemoryWorkspace,
+  withTmpWorkspace,
+  TestLogger,
+} from '../test/test-utils';
 import { outlineData, runOutlineCommand } from './outline';
 import { setColorsEnabled } from '../support/colors';
 
@@ -60,7 +65,10 @@ describe('runOutlineCommand', () => {
       { 'a.md': '# Title\n\n## Goals\n\n### Phase 1\n\n## References\n' },
       async ({ rootDir }) => {
         const logger = new TestLogger();
-        const code = await runOutlineCommand(['a', '--workspace', rootDir], logger);
+        const code = await runOutlineCommand(
+          ['a', '--workspace', rootDir],
+          logger
+        );
         expect(code).toBe(0);
         const lines = logger.logs.join('\n').split('\n');
         expect(lines[0]).toBe('# Title');
@@ -71,15 +79,21 @@ describe('runOutlineCommand', () => {
     ));
 
   it('returns JSON with id, uri, sections', () =>
-    withTmpWorkspace({ 'a.md': '# Title\n\n## Goals\n' }, async ({ rootDir }) => {
-      const logger = new TestLogger();
-      const code = await runOutlineCommand(['a', '--format', 'json', '--workspace', rootDir], logger);
-      expect(code).toBe(0);
-      const result = JSON.parse(logger.logs[0]);
-      expect(result).toHaveProperty('id', 'a');
-      expect(Array.isArray(result.sections)).toBe(true);
-      expect(result.sections[0]).toHaveProperty('label');
-      expect(result.sections[0]).toHaveProperty('level');
-      expect(result.sections[0]).toHaveProperty('range');
-    }));
+    withTmpWorkspace(
+      { 'a.md': '# Title\n\n## Goals\n' },
+      async ({ rootDir }) => {
+        const logger = new TestLogger();
+        const code = await runOutlineCommand(
+          ['a', '--format', 'json', '--workspace', rootDir],
+          logger
+        );
+        expect(code).toBe(0);
+        const result = JSON.parse(logger.logs[0]);
+        expect(result).toHaveProperty('id', 'a');
+        expect(Array.isArray(result.sections)).toBe(true);
+        expect(result.sections[0]).toHaveProperty('label');
+        expect(result.sections[0]).toHaveProperty('level');
+        expect(result.sections[0]).toHaveProperty('range');
+      }
+    ));
 });

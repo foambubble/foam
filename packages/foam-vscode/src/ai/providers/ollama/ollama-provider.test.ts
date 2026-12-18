@@ -113,9 +113,7 @@ describe('OllamaEmbeddingProvider', () => {
     });
 
     it('should throw error on connection refused', async () => {
-      (global.fetch as any).mockRejectedValueOnce(
-        new Error('fetch failed')
-      );
+      (global.fetch as any).mockRejectedValueOnce(new Error('fetch failed'));
 
       const provider = new OllamaEmbeddingProvider();
 

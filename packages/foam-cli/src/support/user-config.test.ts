@@ -31,7 +31,9 @@ describe('getUserConfigDir', () => {
     () => {
       delete process.env.FOAM_CONFIG_HOME;
       delete process.env.XDG_CONFIG_HOME;
-      expect(getUserConfigDir()).toBe(path.join(os.homedir(), '.config', 'foam'));
+      expect(getUserConfigDir()).toBe(
+        path.join(os.homedir(), '.config', 'foam')
+      );
     }
   );
 
@@ -51,7 +53,9 @@ describe('getUserConfigPath', () => {
 
   it('resolves to config.json under the configured dir', () => {
     process.env.FOAM_CONFIG_HOME = '/tmp/foam-test';
-    expect(getUserConfigPath()).toBe(path.join('/tmp/foam-test', 'config.json'));
+    expect(getUserConfigPath()).toBe(
+      path.join('/tmp/foam-test', 'config.json')
+    );
   });
 });
 
@@ -75,13 +79,10 @@ describe('readEnvTelemetryOverride', () => {
     }
   );
 
-  it.each(['1', 'true', 'on', 'yes', 'TRUE'])(
-    'parses %s as enabled',
-    raw => {
-      process.env.FOAM_TELEMETRY = raw;
-      expect(readEnvTelemetryOverride()).toBe(true);
-    }
-  );
+  it.each(['1', 'true', 'on', 'yes', 'TRUE'])('parses %s as enabled', raw => {
+    process.env.FOAM_TELEMETRY = raw;
+    expect(readEnvTelemetryOverride()).toBe(true);
+  });
 
   it('returns undefined for unrecognized values', () => {
     process.env.FOAM_TELEMETRY = 'maybe';

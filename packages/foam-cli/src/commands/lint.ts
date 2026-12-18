@@ -63,7 +63,10 @@ export function buildRules(
   const active = ruleFilter.length === 0 ? [...ALL_RULES] : ruleFilter;
   const rules: LintRule[] = [];
   if (active.includes('missing-heading')) rules.push(missingHeadingRule());
-  if (active.includes('stale-definitions') && linkReferenceDefinitions !== 'off') {
+  if (
+    active.includes('stale-definitions') &&
+    linkReferenceDefinitions !== 'off'
+  ) {
     rules.push(staleDefinitionsRule(linkReferenceDefinitions));
   }
   return rules;
@@ -130,14 +133,20 @@ export async function runLintCommand(
 
   const unknownRules = ruleFilter.filter(r => !ALL_RULES.includes(r as any));
   if (unknownRules.length > 0) {
-    logger.error(`Unknown rule(s): ${unknownRules.join(', ')}. Valid rules: ${ALL_RULES.join(', ')}`);
+    logger.error(
+      `Unknown rule(s): ${unknownRules.join(', ')}. Valid rules: ${ALL_RULES.join(', ')}`
+    );
     return 1;
   }
 
   try {
-    const { workspace, dataStore } = await loadWorkspaceFromDirectory(workspaceDir);
+    const { workspace, dataStore } =
+      await loadWorkspaceFromDirectory(workspaceDir);
     const linkReferenceDefinitions = Config.getEditLinkReferenceDefinitions();
-    if (ruleFilter.includes('stale-definitions') && linkReferenceDefinitions === 'off') {
+    if (
+      ruleFilter.includes('stale-definitions') &&
+      linkReferenceDefinitions === 'off'
+    ) {
       logger.error(
         'Rule stale-definitions is disabled: foam.edit.linkReferenceDefinitions is "off" in this workspace'
       );
@@ -175,7 +184,9 @@ export async function runLintCommand(
 
       if (format === 'text') {
         if (fixedCount > 0) {
-          logger.info(`Fixed ${fixedCount} issue${fixedCount === 1 ? '' : 's'}.`);
+          logger.info(
+            `Fixed ${fixedCount} issue${fixedCount === 1 ? '' : 's'}.`
+          );
         } else {
           logger.info('No fixable issues found.');
         }

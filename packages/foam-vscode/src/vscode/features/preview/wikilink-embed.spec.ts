@@ -94,9 +94,9 @@ This is the third section of note E
     const parser = createMarkdownParser([]);
     const ws = new FoamWorkspace().set(parser.parse(note.uri, note.content));
     const md = markdownItWikilinkEmbed(MarkdownIt(), ws, parser, {
-          renderContext: createRenderContext(),
-          getEmbedNoteType,
-        });
+      renderContext: createRenderContext(),
+      getEmbedNoteType,
+    });
 
     await withModifiedFoamConfiguration(
       CONFIG_EMBED_NOTE_TYPE,
@@ -324,9 +324,9 @@ This is the third section of note E
     const parser = createMarkdownParser([]);
     const ws = new FoamWorkspace().set(parser.parse(note.uri, note.content));
     const md = markdownItWikilinkEmbed(MarkdownIt(), ws, parser, {
-          renderContext: createRenderContext(),
-          getEmbedNoteType,
-        });
+      renderContext: createRenderContext(),
+      getEmbedNoteType,
+    });
 
     await withModifiedFoamConfiguration(
       CONFIG_EMBED_NOTE_TYPE,
@@ -367,9 +367,9 @@ This is the second section of note E
     const parser = createMarkdownParser([]);
     const ws = new FoamWorkspace().set(parser.parse(note.uri, note.content));
     const md = markdownItWikilinkEmbed(MarkdownIt(), ws, parser, {
-          renderContext: createRenderContext(),
-          getEmbedNoteType,
-        });
+      renderContext: createRenderContext(),
+      getEmbedNoteType,
+    });
 
     await withModifiedFoamConfiguration(
       CONFIG_EMBED_NOTE_TYPE,

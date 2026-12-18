@@ -56,8 +56,7 @@ export type QueryFilter =
 const SECTION_FIELD_RE = /^section\[([^\]]+)\]$/;
 
 export type SelectInput =
-  | string
-  | { field: string; label?: string; link?: boolean };
+  string | { field: string; label?: string; link?: boolean };
 /**
  * Normalised projection entry. Every field is resolved — renderers read
  * `link` directly without re-deriving the default. The "title links by
@@ -322,9 +321,7 @@ export function parseFilter(
   }
 
   const predicate: Predicate =
-    predicates.length === 0
-      ? () => true
-      : r => predicates.every(p => p(r));
+    predicates.length === 0 ? () => true : r => predicates.every(p => p(r));
   return { predicate, warnings };
 }
 
@@ -410,7 +407,11 @@ export function requiresSource(field: string): boolean {
   );
 }
 
-function getSectionContent(r: Resource, source: string, label: string): string | undefined {
+function getSectionContent(
+  r: Resource,
+  source: string,
+  label: string
+): string | undefined {
   // The heading's own text, exactly. A link names a heading by its text or by
   // its slug, through `Resource.findSection`, so `![[note#my-section]]` embeds
   // what `section[my-section]` does not select. Widening this to match would
@@ -707,11 +708,7 @@ export function executeQuery(
   graph: FoamGraph,
   options: { readSource?: SourceReader } = {}
 ): QueryExecutionResult {
-  const { predicate, warnings } = parseFilter(
-    query.filter,
-    workspace,
-    graph
-  );
+  const { predicate, warnings } = parseFilter(query.filter, workspace, graph);
   const fields = (query.select ?? DEFAULT_SELECT)
     .map(normalizeSelectEntry)
     .map(e => e.field);

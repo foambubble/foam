@@ -34,7 +34,11 @@ class DateItem implements QuickPickItem {
   public detail: string;
   public description: string;
   public alwaysShow?: boolean;
-  constructor(public date: Date, offset: number, public exists: boolean) {
+  constructor(
+    public date: Date,
+    offset: number,
+    public exists: boolean
+  ) {
     const icon = exists ? '$(calendar)' : '$(new-file)';
     this.label = `${icon} ${dayjs(date).format('MMM DD, YYYY')}`;
     this.detail = dayjs(date).format('dddd');

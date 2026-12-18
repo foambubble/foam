@@ -13,7 +13,10 @@ const getWorkspaceRoot = (uri: URI, workspace: FoamWorkspace) => {
   return matchingRoot;
 };
 
-export const getWorkspaceRelativePath = (uri: URI, workspace: FoamWorkspace) => {
+export const getWorkspaceRelativePath = (
+  uri: URI,
+  workspace: FoamWorkspace
+) => {
   const matchingRoot = getWorkspaceRoot(uri, workspace);
 
   if (matchingRoot) {

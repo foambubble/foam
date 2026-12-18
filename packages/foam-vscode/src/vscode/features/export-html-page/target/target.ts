@@ -6,7 +6,11 @@ import {
   ResourceParser,
   URI,
 } from '@foam/core';
-import { renderReport, AttachmentReader, AttachmentLinkMode } from '../render-report';
+import {
+  renderReport,
+  AttachmentReader,
+  AttachmentLinkMode,
+} from '../render-report';
 import { commonPathBase } from '../slug';
 import { htmlPageAssetStrategy } from './asset-strategy';
 import { htmlPageLinkRewriter } from './link-rewriter';

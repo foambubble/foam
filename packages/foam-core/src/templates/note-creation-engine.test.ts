@@ -477,7 +477,7 @@ Content without filepath metadata.`,
       const template: Template = {
         type: 'javascript',
         createNote: async () =>
-          ({ filepath: 'relative/note.md', content: '# Relative' } as any),
+          ({ filepath: 'relative/note.md', content: '# Relative' }) as any,
       };
       const resolver = new Resolver(new Map(), new Date());
       const result = await engine.processTemplate(
@@ -578,7 +578,7 @@ Content without filepath metadata.`,
           ({
             content: 'Valid content',
             // Missing filepath
-          } as any),
+          }) as any,
       };
 
       const resolver = new Resolver(new Map(), new Date());
@@ -598,7 +598,7 @@ Content without filepath metadata.`,
           ({
             filepath: 'valid-path.md',
             // Missing content
-          } as any),
+          }) as any,
       };
 
       // Test that missing content is handled
@@ -613,7 +613,7 @@ Content without filepath metadata.`,
           ({
             filepath: 123, // Should be string
             content: true, // Should be string
-          } as any),
+          }) as any,
       };
 
       // Test that wrong data types are handled

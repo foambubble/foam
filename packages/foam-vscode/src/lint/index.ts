@@ -8,4 +8,10 @@ export {
   missingHeadingRule,
   staleDefinitionsRule,
 } from '@foam/core';
-export type { LintRule, LintIssue, LintRelatedInfo, WorkspaceLintResult, WikilinkDefinitionSetting } from '@foam/core';
+export type {
+  LintRule,
+  LintIssue,
+  LintRelatedInfo,
+  WorkspaceLintResult,
+  WikilinkDefinitionSetting,
+} from '@foam/core';

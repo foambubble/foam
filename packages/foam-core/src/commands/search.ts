@@ -40,7 +40,6 @@ export interface SearchOptions {
   matchMode?: 'substring' | 'subsequence';
 }
 
-
 /**
  * Searches the Foam workspace index by title, alias, tag, and/or frontmatter
  * property. Returns one match per note (matched on the title line).

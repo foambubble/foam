@@ -771,10 +771,7 @@ describe('Wikilink Note Embedding', () => {
     });
 
     it('hides frontmatter that is not a YAML mapping', () => {
-      for (const frontmatter of [
-        '---\n- a\n---',
-        '---\nordinary prose\n---',
-      ]) {
+      for (const frontmatter of ['---\n- a\n---', '---\nordinary prose\n---']) {
         const html = renderChildEmbed(
           `${frontmatter}\n# Title\n\nBody`,
           '![[Child]]'

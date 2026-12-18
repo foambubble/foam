@@ -3,7 +3,15 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { LoopError, type LoopOptions, runLoop } from './loop.ts';
 import { makeRepo, type TestRepo } from './test/repo.ts';
-import { clean, done, FAIL, mustFix, PASS, queue, scripted } from './test/sessions.ts';
+import {
+  clean,
+  done,
+  FAIL,
+  mustFix,
+  PASS,
+  queue,
+  scripted,
+} from './test/sessions.ts';
 
 function options(repo: TestRepo, overrides: Partial<LoopOptions>): LoopOptions {
   return {
@@ -26,14 +34,30 @@ describe('starting', () => {
   it('briefs round 1 with the spec', async () => {
     const repo = makeRepo();
     const coder = scripted(() => (repo.commit('a.txt', 'a'), done()));
-    await runLoop(options(repo, { sessions: { coder, reviewer: scripted(() => clean), cold: scripted(() => clean) } }));
+    await runLoop(
+      options(repo, {
+        sessions: {
+          coder,
+          reviewer: scripted(() => clean),
+          cold: scripted(() => clean),
+        },
+      })
+    );
     expect(coder.briefs[0]).toContain('specs/demo/spec.md');
   });
 
   it('points round 1 at the plan when there is one', async () => {
     const repo = makeRepo({ plan: true });
     const coder = scripted(() => (repo.commit('a.txt', 'a'), done()));
-    await runLoop(options(repo, { sessions: { coder, reviewer: scripted(() => clean), cold: scripted(() => clean) } }));
+    await runLoop(
+      options(repo, {
+        sessions: {
+          coder,
+          reviewer: scripted(() => clean),
+          cold: scripted(() => clean),
+        },
+      })
+    );
     expect(coder.briefs[0]).toContain('specs/demo/plan.md');
   });
 
@@ -42,7 +66,14 @@ describe('starting', () => {
     const instructions = 'Keep the "legacy" flag,\nand leave AC-3 for later.';
     const coder = scripted(() => (repo.commit('a.txt', 'a'), done()));
     await runLoop(
-      options(repo, { instructions, sessions: { coder, reviewer: scripted(() => clean), cold: scripted(() => clean) } })
+      options(repo, {
+        instructions,
+        sessions: {
+          coder,
+          reviewer: scripted(() => clean),
+          cold: scripted(() => clean),
+        },
+      })
     );
     expect(coder.briefs[0]).toContain(instructions);
   });
@@ -53,10 +84,16 @@ describe('starting', () => {
     await runLoop(
       options(repo, {
         feedback: queue('rename the setting to foam.links.previous'),
-        sessions: { coder, reviewer: scripted(() => clean), cold: scripted(() => clean) },
+        sessions: {
+          coder,
+          reviewer: scripted(() => clean),
+          cold: scripted(() => clean),
+        },
       })
     );
-    expect(coder.briefs[0]).toContain('rename the setting to foam.links.previous');
+    expect(coder.briefs[0]).toContain(
+      'rename the setting to foam.links.previous'
+    );
   });
 });
 
@@ -69,7 +106,12 @@ describe('rounds', () => {
       () => (repo.commit('fixed.txt', 'ok'), done())
     );
     const reviewer = scripted(() => clean);
-    const result = await runLoop(options(repo, { gate: [gate], sessions: { coder, reviewer, cold: scripted(() => clean) } }));
+    const result = await runLoop(
+      options(repo, {
+        gate: [gate],
+        sessions: { coder, reviewer, cold: scripted(() => clean) },
+      })
+    );
 
     expect(coder.briefs[1]).toContain('suite exploded');
     expect(reviewer.calls).toBe(1);
@@ -83,7 +125,11 @@ describe('rounds', () => {
       options(repo, {
         rounds: 1,
         gate: [FAIL],
-        sessions: { coder: scripted(() => (repo.commit('a.txt', 'a'), done())), reviewer, cold: scripted(() => clean) },
+        sessions: {
+          coder: scripted(() => (repo.commit('a.txt', 'a'), done())),
+          reviewer,
+          cold: scripted(() => clean),
+        },
       })
     );
     expect(reviewer.calls).toBe(0);
@@ -95,7 +141,11 @@ describe('rounds', () => {
     const repo = makeRepo();
     const feedback = queue();
     const coder = scripted(
-      () => (feedback.push('use the existing date helper'), repo.commit('a.txt', 'a'), done()),
+      () => (
+        feedback.push('use the existing date helper'),
+        repo.commit('a.txt', 'a'),
+        done()
+      ),
       () => (repo.commit('b.txt', 'b'), done()),
       () => (repo.commit('c.txt', 'c'), done())
     );
@@ -104,7 +154,12 @@ describe('rounds', () => {
       () => mustFix('two'),
       () => clean
     );
-    await runLoop(options(repo, { feedback, sessions: { coder, reviewer, cold: scripted(() => clean) } }));
+    await runLoop(
+      options(repo, {
+        feedback,
+        sessions: { coder, reviewer, cold: scripted(() => clean) },
+      })
+    );
 
     expect(coder.briefs[1]).toContain('use the existing date helper');
     expect(coder.briefs[2]).not.toContain('use the existing date helper');
@@ -116,7 +171,11 @@ describe('rounds', () => {
     const result = await runLoop(
       options(repo, {
         sessions: {
-          coder: scripted(() => ({ blocked: true, summary: 'AC-2 contradicts AC-4', outcomes: [] })),
+          coder: scripted(() => ({
+            blocked: true,
+            summary: 'AC-2 contradicts AC-4',
+            outcomes: [],
+          })),
           reviewer,
           cold: scripted(),
         },
@@ -130,17 +189,31 @@ describe('rounds', () => {
   it('stops when a round makes no commit', async () => {
     const repo = makeRepo();
     const result = await runLoop(
-      options(repo, { sessions: { coder: scripted(() => done()), reviewer: scripted(), cold: scripted(() => clean) } })
+      options(repo, {
+        sessions: {
+          coder: scripted(() => done()),
+          reviewer: scripted(),
+          cold: scripted(() => clean),
+        },
+      })
     );
     expect(result.stopped).toMatch(/no commit/);
   });
 
   it('stops when the review has no MUST_FIX and no feedback is waiting', async () => {
     const repo = makeRepo();
-    const reviewer = scripted(() => ({ findings: [{ path: 'a.txt', line: null, tier: 'SHOULD', finding: 'nicer name' }] }));
+    const reviewer = scripted(() => ({
+      findings: [
+        { path: 'a.txt', line: null, tier: 'SHOULD', finding: 'nicer name' },
+      ],
+    }));
     const result = await runLoop(
       options(repo, {
-        sessions: { coder: scripted(() => (repo.commit('a.txt', 'a'), done())), reviewer, cold: scripted(() => clean) },
+        sessions: {
+          coder: scripted(() => (repo.commit('a.txt', 'a'), done())),
+          reviewer,
+          cold: scripted(() => clean),
+        },
       })
     );
     expect(result.rounds).toBe(1);
@@ -158,7 +231,12 @@ describe('rounds', () => {
       () => (feedback.push('also cover leap years'), clean),
       () => clean
     );
-    const result = await runLoop(options(repo, { feedback, sessions: { coder, reviewer, cold: scripted(() => clean) } }));
+    const result = await runLoop(
+      options(repo, {
+        feedback,
+        sessions: { coder, reviewer, cold: scripted(() => clean) },
+      })
+    );
 
     expect(result.rounds).toBe(2);
     expect(coder.briefs[1]).toContain('also cover leap years');
@@ -173,7 +251,14 @@ describe('rounds', () => {
     const result = await runLoop(
       options(repo, {
         rounds: 2,
-        sessions: { coder, reviewer: scripted(() => mustFix('one'), () => mustFix('two')), cold: scripted(() => clean) },
+        sessions: {
+          coder,
+          reviewer: scripted(
+            () => mustFix('one'),
+            () => mustFix('two')
+          ),
+          cold: scripted(() => clean),
+        },
       })
     );
     expect(result.rounds).toBe(2);
@@ -187,7 +272,11 @@ describe('rounds', () => {
     const result = await runLoop(
       options(repo, {
         feedback,
-        sessions: { coder: scripted(() => (repo.commit('a.txt', 'a'), done())), reviewer: scripted(() => clean), cold },
+        sessions: {
+          coder: scripted(() => (repo.commit('a.txt', 'a'), done())),
+          reviewer: scripted(() => clean),
+          cold,
+        },
       })
     );
     const open = result.findings.filter(f => !result.outcomes[f.id]);
@@ -200,7 +289,11 @@ describe('session output', () => {
     const repo = makeRepo();
     const run = runLoop(
       options(repo, {
-        sessions: { coder: scripted(() => ({ blocked: 'no' })), reviewer: scripted(), cold: scripted() },
+        sessions: {
+          coder: scripted(() => ({ blocked: 'no' })),
+          reviewer: scripted(),
+          cold: scripted(),
+        },
       })
     );
     await expect(run).rejects.toThrow(/round 1 coder/);
@@ -211,9 +304,15 @@ describe('session output', () => {
     const coder = async () => {
       throw new Error('Claude Code process exited with code 1');
     };
-    const run = runLoop(options(repo, { sessions: { coder, reviewer: scripted(), cold: scripted() } }));
+    const run = runLoop(
+      options(repo, {
+        sessions: { coder, reviewer: scripted(), cold: scripted() },
+      })
+    );
     await expect(run).rejects.toThrow(LoopError);
-    await expect(run).rejects.toThrow(/round 1 coder failed: Claude Code process exited with code 1/);
+    await expect(run).rejects.toThrow(
+      /round 1 coder failed: Claude Code process exited with code 1/
+    );
   });
 
   it('stops the run when the reviewer returns nothing, naming the session', async () => {
@@ -245,7 +344,11 @@ describe('session output', () => {
     const second = runLoop(
       options(repo, {
         now: () => new Date('2026-09-23T11:00:00Z'),
-        sessions: { coder: scripted(() => 'not json at all'), reviewer: scripted(), cold: scripted() },
+        sessions: {
+          coder: scripted(() => 'not json at all'),
+          reviewer: scripted(),
+          cold: scripted(),
+        },
       })
     );
     await expect(second).rejects.toThrow(/round 1 coder/);
@@ -268,14 +371,23 @@ describe('the run record', () => {
       );
 
     const first = await run('10', 'a.txt');
-    const firstCoder = readFileSync(path.join(first.runDir, 'round-1', 'coder.json'), 'utf8');
+    const firstCoder = readFileSync(
+      path.join(first.runDir, 'round-1', 'coder.json'),
+      'utf8'
+    );
     const second = await run('11', 'b.txt');
 
-    expect(path.dirname(first.runDir)).toBe(path.join(repo.root, '.agent-loop', 'demo'));
+    expect(path.dirname(first.runDir)).toBe(
+      path.join(repo.root, '.agent-loop', 'demo')
+    );
     expect(second.runDir).not.toBe(first.runDir);
     expect(readdirSync(path.join(second.runDir))).toContain('round-1');
-    expect(existsSync(path.join(second.runDir, 'round-1', 'coder.json'))).toBe(true);
-    expect(readFileSync(path.join(first.runDir, 'round-1', 'coder.json'), 'utf8')).toBe(firstCoder);
+    expect(existsSync(path.join(second.runDir, 'round-1', 'coder.json'))).toBe(
+      true
+    );
+    expect(
+      readFileSync(path.join(first.runDir, 'round-1', 'coder.json'), 'utf8')
+    ).toBe(firstCoder);
   });
 });
 
@@ -284,14 +396,19 @@ describe('the cold pass', () => {
     const repo = makeRepo();
     const coder = scripted(
       () => (repo.commit('a.txt', 'a'), done()),
-      () => (repo.commit('b.txt', 'b'), done([{ id: 'R1', outcome: 'fixed', reason: 'handled tabs' }]))
+      () => (
+        repo.commit('b.txt', 'b'),
+        done([{ id: 'R1', outcome: 'fixed', reason: 'handled tabs' }])
+      )
     );
     const reviewer = scripted(
       () => mustFix('the parser drops tabs'),
       () => clean
     );
     const cold = scripted(() => mustFix('a cold finding'));
-    const result = await runLoop(options(repo, { sessions: { coder, reviewer, cold } }));
+    const result = await runLoop(
+      options(repo, { sessions: { coder, reviewer, cold } })
+    );
 
     expect(cold.briefs[0]).not.toContain('the parser drops tabs');
     expect(cold.briefs[0]).not.toContain('handled tabs');
@@ -306,7 +423,11 @@ describe('the cold pass', () => {
     const result = await runLoop(
       options(repo, {
         sessions: {
-          coder: scripted(() => ({ blocked: true, summary: 'stuck', outcomes: [] })),
+          coder: scripted(() => ({
+            blocked: true,
+            summary: 'stuck',
+            outcomes: [],
+          })),
           reviewer: scripted(),
           cold,
         },

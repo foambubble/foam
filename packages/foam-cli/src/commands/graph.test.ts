@@ -41,37 +41,31 @@ describe('runGraphCommand', () => {
     ));
 
   it('excludes placeholders by default', () =>
-    withTmpWorkspace(
-      { 'a.md': '# A\n\n[[missing]]' },
-      async ({ rootDir }) => {
-        const logger = new TestLogger();
-        const code = await runGraphCommand(['--workspace', rootDir], logger);
-        expect(code).toBe(0);
+    withTmpWorkspace({ 'a.md': '# A\n\n[[missing]]' }, async ({ rootDir }) => {
+      const logger = new TestLogger();
+      const code = await runGraphCommand(['--workspace', rootDir], logger);
+      expect(code).toBe(0);
 
-        const result = JSON.parse(logger.logs[0]);
-        const types = result.nodes.map((n: any) => n.type);
-        expect(types).not.toContain('placeholder');
-        expect(result.links).toHaveLength(0);
-      }
-    ));
+      const result = JSON.parse(logger.logs[0]);
+      const types = result.nodes.map((n: any) => n.type);
+      expect(types).not.toContain('placeholder');
+      expect(result.links).toHaveLength(0);
+    }));
 
   it('includes placeholders with --include-placeholders', () =>
-    withTmpWorkspace(
-      { 'a.md': '# A\n\n[[missing]]' },
-      async ({ rootDir }) => {
-        const logger = new TestLogger();
-        const code = await runGraphCommand(
-          ['--include-placeholders', '--workspace', rootDir],
-          logger
-        );
-        expect(code).toBe(0);
+    withTmpWorkspace({ 'a.md': '# A\n\n[[missing]]' }, async ({ rootDir }) => {
+      const logger = new TestLogger();
+      const code = await runGraphCommand(
+        ['--include-placeholders', '--workspace', rootDir],
+        logger
+      );
+      expect(code).toBe(0);
 
-        const result = JSON.parse(logger.logs[0]);
-        const types = result.nodes.map((n: any) => n.type);
-        expect(types).toContain('placeholder');
-        expect(result.links).toHaveLength(1);
-      }
-    ));
+      const result = JSON.parse(logger.logs[0]);
+      const types = result.nodes.map((n: any) => n.type);
+      expect(types).toContain('placeholder');
+      expect(result.links).toHaveLength(1);
+    }));
 
   // AC-9 (#452): folder nodes are for the VS Code graph view only
   it('emits no folder nodes for notes in folders', () =>

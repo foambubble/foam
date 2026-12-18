@@ -50,7 +50,10 @@ export default class VsCodeBasedParserCache implements ParserCache {
   private _dirty = new Set<number>();
   private _pendingWrite: Promise<void> = Promise.resolve();
 
-  private constructor(private context: ExtensionContext, size: number) {
+  private constructor(
+    private context: ExtensionContext,
+    size: number
+  ) {
     this._cacheDir = context.storageUri
       ? fromVsCodeUri(context.storageUri).joinPath(
           VsCodeBasedParserCache.CACHE_DIR_NAME

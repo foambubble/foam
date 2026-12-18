@@ -9,9 +9,10 @@ const SEED = {
 describe('resource tools', () => {
   it('list_resources returns all notes by default', () =>
     withMcpServer(SEED, async ctx => {
-      const items = await ctx.callToolJson<
-        Array<{ uri: string; title: string }>
-      >('list_resources');
+      const items =
+        await ctx.callToolJson<Array<{ uri: string; title: string }>>(
+          'list_resources'
+        );
       expect(items.map(i => i.uri).sort()).toEqual([
         'a.md',
         'b.md',
@@ -215,7 +216,9 @@ describe('resource tools — JS template execution', () => {
       expect(result.isError).toBe(true);
       const err = JSON.parse(result.content[0].text!);
       expect(err.code).toBe('untrusted_workspace');
-      expect(err.data?.templatePath).toBe('/workspace/.foam/templates/new-note.js');
+      expect(err.data?.templatePath).toBe(
+        '/workspace/.foam/templates/new-note.js'
+      );
     }));
 
   it('create_resource rejects absolute dir outside the workspace', () =>

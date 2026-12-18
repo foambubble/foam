@@ -278,20 +278,22 @@ describe('parseAppInsightsConnectionString', () => {
   });
 
   it('throws when InstrumentationKey is missing', () => {
-    expect(() => parseAppInsightsConnectionString('IngestionEndpoint=https://x.com')).toThrow(
-      /InstrumentationKey/
-    );
+    expect(() =>
+      parseAppInsightsConnectionString('IngestionEndpoint=https://x.com')
+    ).toThrow(/InstrumentationKey/);
   });
 
   it('throws when IngestionEndpoint is missing', () => {
-    expect(() => parseAppInsightsConnectionString('InstrumentationKey=k')).toThrow(
-      /IngestionEndpoint/
-    );
+    expect(() =>
+      parseAppInsightsConnectionString('InstrumentationKey=k')
+    ).toThrow(/IngestionEndpoint/);
   });
 
   it('parses the constant TELEMETRY_CONNECTION_STRING successfully', () => {
     // Smoke test: the value we ship must always parse.
-    const parsed = parseAppInsightsConnectionString(TELEMETRY_CONNECTION_STRING);
+    const parsed = parseAppInsightsConnectionString(
+      TELEMETRY_CONNECTION_STRING
+    );
     expect(parsed.instrumentationKey).toMatch(/^[0-9a-f-]+$/);
     expect(parsed.ingestionEndpoint).toMatch(/^https:\/\//);
   });

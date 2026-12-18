@@ -36,10 +36,11 @@ describe('renderDqlQuery — warning escaping', () => {
     const { workspace, graph } = makeWorkspaceAndGraph([
       createTestNote({ uri: '/a.md' }),
     ]);
-    const { html } = renderDqlQuery(
-      `filter:\n  path: '<script>(a+)+$'`,
-      { workspace, graph, toHref: uri => uri.path }
-    );
+    const { html } = renderDqlQuery(`filter:\n  path: '<script>(a+)+$'`, {
+      workspace,
+      graph,
+      toHref: uri => uri.path,
+    });
     expect(html).not.toContain('<script>');
     expect(html).toContain('&lt;script&gt;');
   });

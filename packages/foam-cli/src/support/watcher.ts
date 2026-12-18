@@ -20,7 +20,10 @@ export class NodeWatcher implements IWatcher, IDisposable {
   onDidDelete = this.onDidDeleteEmitter.event;
 
   private readonly fsWatcher: FSWatcher;
-  private readonly changeTimers = new Map<string, ReturnType<typeof setTimeout>>();
+  private readonly changeTimers = new Map<
+    string,
+    ReturnType<typeof setTimeout>
+  >();
 
   constructor(
     paths: string[] | string,

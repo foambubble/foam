@@ -292,12 +292,12 @@ export async function openUnsavedDocAndFocus(
 ) {
   const document = !filepath
     ? await workspace.openTextDocument({ language: 'markdown' })
-    : findUnsavedDocAt(filepath) ??
+    : (findUnsavedDocAt(filepath) ??
       (await workspace.openTextDocument(
         (await fileExists(filepath))
           ? toVsCodeUri(filepath)
           : toVsCodeUri(filepath).with({ scheme: 'untitled' })
-      ));
+      )));
   const editor = await window.showTextDocument(document, viewColumn);
   const end = document.lineAt(document.lineCount - 1).range.end;
   editor.selection = new Selection(0, 0, end.line, end.character);

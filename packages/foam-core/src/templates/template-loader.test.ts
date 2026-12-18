@@ -18,7 +18,8 @@ describe('TemplateLoader', () => {
     it('should throw error when loading JS template in untrusted workspace', async () => {
       const uri = URI.file('/templates/daily-note.js');
       const readFile = makeReadFile({
-        [uri.toFsPath()]: 'function createNote() { return { filepath: "test.md", content: "test" }; }',
+        [uri.toFsPath()]:
+          'function createNote() { return { filepath: "test.md", content: "test" }; }',
       });
       const loader = new TemplateLoader(readFile, false);
 

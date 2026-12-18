@@ -1,8 +1,5 @@
 import { searchWorkspace } from './search';
-import {
-  createTestNote,
-  createTestWorkspace,
-} from '../../test/test-utils';
+import { createTestNote, createTestWorkspace } from '../../test/test-utils';
 
 describe('searchWorkspace matchMode', () => {
   it('uses substring matching by default', () => {

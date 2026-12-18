@@ -55,7 +55,11 @@ const resolveHomepageRoute = (
   };
 
   if (!context.site?.homepage) {
-    return routes.find(route => route.route === '/')?.route ?? routes[0]?.route ?? null;
+    return (
+      routes.find(route => route.route === '/')?.route ??
+      routes[0]?.route ??
+      null
+    );
   }
 
   const homepage = context.site.homepage;

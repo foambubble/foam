@@ -7,7 +7,11 @@ import {
   NoopTelemetryReporter,
   TELEMETRY_CONNECTION_STRING,
 } from '@foam/core';
-import { parseExportCommandArgs, renderExportHelp, runExportCommand } from './commands/export';
+import {
+  parseExportCommandArgs,
+  renderExportHelp,
+  runExportCommand,
+} from './commands/export';
 import { runListCommand } from './commands/list';
 import { runNoteCommand } from './commands/note';
 import { runLinksCommand } from './commands/links';
@@ -141,7 +145,12 @@ async function dispatch(
   logger: ILogger,
   reporter: ITelemetryReporter = NoopTelemetryReporter
 ): Promise<CommandRunResult> {
-  if (!command || command === 'help' || command === '--help' || command === '-h') {
+  if (
+    !command ||
+    command === 'help' ||
+    command === '--help' ||
+    command === '-h'
+  ) {
     logger.info(renderCliHelp());
     return 0;
   }

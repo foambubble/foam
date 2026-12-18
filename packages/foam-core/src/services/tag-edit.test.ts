@@ -621,11 +621,7 @@ describe('hierarchical rename with special characters', () => {
     );
     const foamTags = FoamTags.fromWorkspace(ws);
 
-    const result = TagEdit.createHierarchicalRenameEdits(
-      foamTags,
-      'a',
-      'b$&x'
-    );
+    const result = TagEdit.createHierarchicalRenameEdits(foamTags, 'a', 'b$&x');
 
     const editedTags = result.edits.map(edit => edit.edit.newText);
     expect(editedTags).toContain('b$&x');

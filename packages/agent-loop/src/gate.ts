@@ -1,12 +1,17 @@
 import { spawnSync } from 'node:child_process';
 
-export type GateResult = { ok: true; log: string } | { ok: false; command: string; output: string; log: string };
+export type GateResult =
+  | { ok: true; log: string }
+  | { ok: false; command: string; output: string; log: string };
 
 /**
  * Runs each command in order through the shell, stopping at the first that
  * fails. `log` holds every command's combined output, in order.
  */
-export function runGate(commands: string[], { cwd, env }: { cwd: string; env?: NodeJS.ProcessEnv }): GateResult {
+export function runGate(
+  commands: string[],
+  { cwd, env }: { cwd: string; env?: NodeJS.ProcessEnv }
+): GateResult {
   let log = '';
   for (const command of commands) {
     const result = spawnSync(command, {

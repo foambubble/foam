@@ -79,7 +79,9 @@ async function runLint(foam: Foam): Promise<LintResult> {
   const wikilinkSetting = getWikilinkDefinitionSetting();
   const rules = [
     missingHeadingRule(),
-    ...(wikilinkSetting !== 'off' ? [staleDefinitionsRule(wikilinkSetting)] : []),
+    ...(wikilinkSetting !== 'off'
+      ? [staleDefinitionsRule(wikilinkSetting)]
+      : []),
   ];
 
   const dirtyTextDocuments = workspace.textDocuments.filter(
@@ -88,9 +90,7 @@ async function runLint(foam: Foam): Promise<LintResult> {
         textDocument.languageId === 'mdx') &&
       textDocument.isDirty
   );
-  const dirtyFsPaths = new Set(
-    dirtyTextDocuments.map(doc => doc.uri.fsPath)
-  );
+  const dirtyFsPaths = new Set(dirtyTextDocuments.map(doc => doc.uri.fsPath));
 
   const allIssues = await lintWorkspace(foam.workspace, rules);
 
@@ -102,13 +102,18 @@ async function runLint(foam: Foam): Promise<LintResult> {
     allIssues.entries
       .filter(({ uri }) => !dirtyFsPaths.has(uri.toFsPath()))
       .map(async ({ uri, issues }) => {
-        if (issues.some(i => i.code === 'missing-heading')) updatedHeadingCount += 1;
-        if (issues.some(i => i.code === 'stale-definitions')) updatedDefinitionListCount += 1;
+        if (issues.some(i => i.code === 'missing-heading'))
+          updatedHeadingCount += 1;
+        if (issues.some(i => i.code === 'stale-definitions'))
+          updatedDefinitionListCount += 1;
 
         const noteText = await foam.workspace.readAsMarkdown(uri);
         const edits = issues.flatMap(i => i.fix?.map(f => f.edit) ?? []);
         const updatedText = TextEdit.apply(noteText, edits);
-        await workspace.fs.writeFile(toVsCodeUri(uri), Buffer.from(updatedText));
+        await workspace.fs.writeFile(
+          toVsCodeUri(uri),
+          Buffer.from(updatedText)
+        );
       })
   );
 
@@ -119,13 +124,18 @@ async function runLint(foam: Foam): Promise<LintResult> {
     const issues = allIssues.get(foamUri);
     if (!issues || issues.length === 0) continue;
 
-    if (issues.some(i => i.code === 'missing-heading')) updatedHeadingCount += 1;
-    if (issues.some(i => i.code === 'stale-definitions')) updatedDefinitionListCount += 1;
+    if (issues.some(i => i.code === 'missing-heading'))
+      updatedHeadingCount += 1;
+    if (issues.some(i => i.code === 'stale-definitions'))
+      updatedDefinitionListCount += 1;
 
     await editor.edit(editBuilder => {
       for (const issue of issues) {
         for (const fix of issue.fix ?? []) {
-          const range = Range.createFromPosition(fix.edit.range.start, fix.edit.range.end);
+          const range = Range.createFromPosition(
+            fix.edit.range.start,
+            fix.edit.range.end
+          );
           editBuilder.replace(toVsCodeRange(range), fix.edit.newText);
         }
       }

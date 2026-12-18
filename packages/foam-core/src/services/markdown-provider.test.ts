@@ -1224,8 +1224,8 @@ describe('readAsMarkdown with block fragments', () => {
 describe('createMarkdownReferences edge cases', () => {
   it('returns no definitions for a URI not in the workspace', () => {
     const ws = createTestWorkspace();
-    expect(
-      createMarkdownReferences(ws, URI.file('/missing.md'), true)
-    ).toEqual([]);
+    expect(createMarkdownReferences(ws, URI.file('/missing.md'), true)).toEqual(
+      []
+    );
   });
 });

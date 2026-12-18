@@ -31,9 +31,8 @@ describe('graph tools', () => {
 
   it('get_orphans returns notes with no connections', () =>
     withMcpServer(SEED, async ctx => {
-      const orphans = await ctx.callToolJson<Array<{ uri: string }>>(
-        'get_orphans'
-      );
+      const orphans =
+        await ctx.callToolJson<Array<{ uri: string }>>('get_orphans');
       expect(orphans.map(o => o.uri)).toEqual(['e.md']);
     }));
 

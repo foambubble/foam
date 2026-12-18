@@ -29,9 +29,18 @@ function makeFsWatcher() {
     delete: [] as Listener<any>[],
   };
   return {
-    onDidCreate: (fn: Listener<any>) => { listeners.create.push(fn); return { dispose: () => {} }; },
-    onDidChange: (fn: Listener<any>) => { listeners.change.push(fn); return { dispose: () => {} }; },
-    onDidDelete: (fn: Listener<any>) => { listeners.delete.push(fn); return { dispose: () => {} }; },
+    onDidCreate: (fn: Listener<any>) => {
+      listeners.create.push(fn);
+      return { dispose: () => {} };
+    },
+    onDidChange: (fn: Listener<any>) => {
+      listeners.change.push(fn);
+      return { dispose: () => {} };
+    },
+    onDidDelete: (fn: Listener<any>) => {
+      listeners.delete.push(fn);
+      return { dispose: () => {} };
+    },
     dispose: vi.fn(),
     fire: {
       create: (uri: any) => listeners.create.forEach(fn => fn(uri)),

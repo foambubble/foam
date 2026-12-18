@@ -158,7 +158,11 @@ function resolveCurrentSentinel(
     );
   }
   if (resolved.not) {
-    resolved.not = resolveCurrentSentinel(resolved.not, currentResource, warnings);
+    resolved.not = resolveCurrentSentinel(
+      resolved.not,
+      currentResource,
+      warnings
+    );
   }
   return resolved;
 }
@@ -312,7 +316,11 @@ export function renderDqlQuery(
   if (descriptor.filter) {
     descriptor = {
       ...descriptor,
-      filter: resolveCurrentSentinel(descriptor.filter, currentResource, warnings),
+      filter: resolveCurrentSentinel(
+        descriptor.filter,
+        currentResource,
+        warnings
+      ),
     };
   }
 
@@ -326,7 +334,13 @@ export function renderDqlQuery(
   // `filter.path`); escape before pushing into the HTML-fragment channel
   // shared with DQL-level validators above.
   warnings.push(...filterWarnings.map(escapeHtml));
-  const inner = renderResults(results, descriptor, toHref, renderMarkdown, context);
+  const inner = renderResults(
+    results,
+    descriptor,
+    toHref,
+    renderMarkdown,
+    context
+  );
   // Warnings stay merged into the HTML — see `FoamQueryRenderEvent` doc.
   // The `shape` describes the underlying result, not the prepended warnings.
   return {

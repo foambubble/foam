@@ -97,7 +97,9 @@ export async function lintWorkspace(
     if (text == null) continue;
 
     const eol = detectNewline(text) ?? '\n';
-    const issues = rules.flatMap(rule => rule.check(note, text, eol, workspace));
+    const issues = rules.flatMap(rule =>
+      rule.check(note, text, eol, workspace)
+    );
     if (issues.length > 0) {
       entries.push({ uri: note.uri, issues });
     }

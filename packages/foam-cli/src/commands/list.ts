@@ -272,7 +272,9 @@ export async function runListCommand(
           )
         );
       } else {
-        logger.info(formatSummariesText(items, workspace, '(no orphans found)'));
+        logger.info(
+          formatSummariesText(items, workspace, '(no orphans found)')
+        );
       }
       return 0;
     }

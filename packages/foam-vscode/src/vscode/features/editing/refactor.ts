@@ -104,9 +104,7 @@ export default async function activate(
 
       if (!isDirectory) {
         if (
-          foam.graph
-            .getBacklinks(foamOldUri)
-            .some(c => c.link.type === 'link')
+          foam.graph.getBacklinks(foamOldUri).some(c => c.link.type === 'link')
         ) {
           hasMarkdownBacklinks = true;
         }

@@ -1,7 +1,16 @@
-import { ConsentInput, ITelemetryReporter, NoopTelemetryReporter, decideConsent } from '@foam/core';
+import {
+  ConsentInput,
+  ITelemetryReporter,
+  NoopTelemetryReporter,
+  decideConsent,
+} from '@foam/core';
 import { promptFirstRunConsent } from './first-run';
 import { State } from './state';
-import { readEnvTelemetryOverride, readRawUserConfig, writeRawUserConfig } from './user-config';
+import {
+  readEnvTelemetryOverride,
+  readRawUserConfig,
+  writeRawUserConfig,
+} from './user-config';
 import { shouldSkipTelemetry } from './with-telemetry';
 
 export interface ResolveReporterOptions {
@@ -66,8 +75,12 @@ export async function resolveCliReporter(
   const consent = decision.consent;
   if (consent !== undefined) {
     const priorConsentEvent = State.read().consentEventFired;
-    const newConsentState = input.kind === 'first-run-prompted' ? 'user' : 'tty';
-    const shouldEmit = shouldEmitConsentEvent(priorConsentEvent, newConsentState);
+    const newConsentState =
+      input.kind === 'first-run-prompted' ? 'user' : 'tty';
+    const shouldEmit = shouldEmitConsentEvent(
+      priorConsentEvent,
+      newConsentState
+    );
 
     if (shouldEmit) {
       // The anonymous fork strips identity, so we don't need a real ID here.

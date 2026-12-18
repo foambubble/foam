@@ -43,7 +43,7 @@ export interface FoamMcpServerOptions {
   /** Access mode. See {@link FoamMcpServerMode}. */
   mode: FoamMcpServerMode;
   /**
-   * Store for saved queries (Smart Folders). 
+   * Store for saved queries (Smart Folders).
    */
   queryStore: QueryStore;
   /**

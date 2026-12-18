@@ -113,7 +113,9 @@ describe('staleDefinitionsRule', () => {
     expect(issues).toHaveLength(1);
     expect(issues[0].code).toEqual('stale-definitions');
     const result = TextEdit.apply(content, [issues[0].fix![0].edit]);
-    expect(result).toEqual('# Note\n\n[[other]]\n\n[other]: other.md "Other"\n');
+    expect(result).toEqual(
+      '# Note\n\n[[other]]\n\n[other]: other.md "Other"\n'
+    );
   });
 
   it('reports and removes the definitions it owns when the setting is none', async () => {
@@ -168,7 +170,13 @@ describe('lintNote', () => {
     ]);
     const note = workspace.find(URI.file('/note.md'))!;
 
-    const issues = lintNote(note, content, '\n', workspace, 'withoutExtensions');
+    const issues = lintNote(
+      note,
+      content,
+      '\n',
+      workspace,
+      'withoutExtensions'
+    );
 
     expect(issues.some(i => i.code === 'stale-definitions')).toBe(true);
     expect(issues.every(i => i.fix !== undefined)).toBe(true);

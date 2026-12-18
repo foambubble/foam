@@ -28,14 +28,24 @@ describe('listNotes', () => {
     ]);
     const result = listNotes(ws, {});
     expect(result).toHaveLength(2);
-    expect(result.find(r => r.id === 'a')).toMatchObject({ title: 'A', type: 'note' });
-    expect(result.find(r => r.id === 'b')).toMatchObject({ title: 'B', type: 'note' });
+    expect(result.find(r => r.id === 'a')).toMatchObject({
+      title: 'A',
+      type: 'note',
+    });
+    expect(result.find(r => r.id === 'b')).toMatchObject({
+      title: 'B',
+      type: 'note',
+    });
   });
 
   it('filters by type', () => {
     const { workspace: ws } = createInMemoryWorkspace([
       createTestNote({ uri: '/workspace/a.md', title: 'A', type: 'note' }),
-      createTestNote({ uri: '/workspace/b.md', title: 'B', type: 'daily-note' }),
+      createTestNote({
+        uri: '/workspace/b.md',
+        title: 'B',
+        type: 'daily-note',
+      }),
     ]);
     const result = listNotes(ws, { type: 'daily-note' });
     expect(result).toHaveLength(1);
@@ -87,7 +97,10 @@ describe('listTags', () => {
 
   it('filters by prefix', () => {
     const { workspace: ws } = createInMemoryWorkspace([
-      createTestNote({ uri: '/workspace/a.md', tags: ['work/project', 'personal'] }),
+      createTestNote({
+        uri: '/workspace/a.md',
+        tags: ['work/project', 'personal'],
+      }),
     ]);
     const foamTags = FoamTags.fromWorkspace(ws);
     const result = listTags(foamTags, { prefix: 'work' });
@@ -120,7 +133,10 @@ describe('listTags', () => {
 describe('listOrphans', () => {
   it('returns notes with no incoming and no outgoing links', () => {
     const { workspace: ws } = createInMemoryWorkspace([
-      createTestNote({ uri: '/workspace/linked.md', links: [{ slug: 'target' }] }),
+      createTestNote({
+        uri: '/workspace/linked.md',
+        links: [{ slug: 'target' }],
+      }),
       createTestNote({ uri: '/workspace/target.md' }),
       createTestNote({ uri: '/workspace/orphan.md' }),
     ]);
@@ -139,7 +155,10 @@ describe('listOrphans', () => {
 describe('listDeadends', () => {
   it('returns notes with no outgoing links', () => {
     const { workspace: ws } = createInMemoryWorkspace([
-      createTestNote({ uri: '/workspace/linked.md', links: [{ slug: 'target' }] }),
+      createTestNote({
+        uri: '/workspace/linked.md',
+        links: [{ slug: 'target' }],
+      }),
       createTestNote({ uri: '/workspace/target.md' }),
     ]);
     const graph = FoamGraph.fromWorkspace(ws);
@@ -155,7 +174,10 @@ describe('listDeadends', () => {
 describe('listPlaceholders', () => {
   it('returns placeholder ids with referencing notes', () => {
     const { workspace: ws } = createInMemoryWorkspace([
-      createTestNote({ uri: '/workspace/a.md', links: [{ slug: 'missing-note' }] }),
+      createTestNote({
+        uri: '/workspace/a.md',
+        links: [{ slug: 'missing-note' }],
+      }),
     ]);
     const graph = FoamGraph.fromWorkspace(ws);
     const result = listPlaceholders(ws, graph);
@@ -236,44 +258,69 @@ describe('runListCommand', () => {
   });
 
   it('lists notes in a real workspace directory as text', () =>
-    withTmpWorkspace({ 'alpha.md': '# Alpha', 'beta.md': '# Beta' }, async ({ rootDir }) => {
-      const logger = new TestLogger();
-      const code = await runListCommand(['notes', '--workspace', rootDir], logger);
-      expect(code).toBe(0);
-      const out = logger.logs.join('\n');
-      expect(out).toContain('alpha.md');
-      expect(out).toContain('beta.md');
-    }));
+    withTmpWorkspace(
+      { 'alpha.md': '# Alpha', 'beta.md': '# Beta' },
+      async ({ rootDir }) => {
+        const logger = new TestLogger();
+        const code = await runListCommand(
+          ['notes', '--workspace', rootDir],
+          logger
+        );
+        expect(code).toBe(0);
+        const out = logger.logs.join('\n');
+        expect(out).toContain('alpha.md');
+        expect(out).toContain('beta.md');
+      }
+    ));
 
   it('lists notes as JSON', () =>
-    withTmpWorkspace({ 'alpha.md': '# Alpha\n\n#work' }, async ({ rootDir }) => {
-      const logger = new TestLogger();
-      const code = await runListCommand(['notes', '--workspace', rootDir, '--format', 'json'], logger);
-      expect(code).toBe(0);
-      const result = JSON.parse(logger.logs[0]);
-      expect(Array.isArray(result)).toBe(true);
-      expect(result[0]).toHaveProperty('id');
-      expect(result[0]).toHaveProperty('uri');
-      expect(result[0]).toHaveProperty('title');
-      expect(result[0]).toHaveProperty('tags');
-    }));
+    withTmpWorkspace(
+      { 'alpha.md': '# Alpha\n\n#work' },
+      async ({ rootDir }) => {
+        const logger = new TestLogger();
+        const code = await runListCommand(
+          ['notes', '--workspace', rootDir, '--format', 'json'],
+          logger
+        );
+        expect(code).toBe(0);
+        const result = JSON.parse(logger.logs[0]);
+        expect(Array.isArray(result)).toBe(true);
+        expect(result[0]).toHaveProperty('id');
+        expect(result[0]).toHaveProperty('uri');
+        expect(result[0]).toHaveProperty('title');
+        expect(result[0]).toHaveProperty('tags');
+      }
+    ));
 
   it('lists tags in a real workspace directory', () =>
-    withTmpWorkspace({ 'a.md': '# A\n\n#project #work', 'b.md': '# B\n\n#work' }, async ({ rootDir }) => {
-      const logger = new TestLogger();
-      const code = await runListCommand(['tags', '--workspace', rootDir], logger);
-      expect(code).toBe(0);
-      const out = logger.logs.join('\n');
-      expect(out).toContain('#work');
-      expect(out).toContain('#project');
-    }));
+    withTmpWorkspace(
+      { 'a.md': '# A\n\n#project #work', 'b.md': '# B\n\n#work' },
+      async ({ rootDir }) => {
+        const logger = new TestLogger();
+        const code = await runListCommand(
+          ['tags', '--workspace', rootDir],
+          logger
+        );
+        expect(code).toBe(0);
+        const out = logger.logs.join('\n');
+        expect(out).toContain('#work');
+        expect(out).toContain('#project');
+      }
+    ));
 
   it('lists orphans in a real workspace directory', () =>
     withTmpWorkspace(
-      { 'linked.md': '# Linked\n\n[[target]]', 'target.md': '# Target', 'orphan.md': '# Orphan' },
+      {
+        'linked.md': '# Linked\n\n[[target]]',
+        'target.md': '# Target',
+        'orphan.md': '# Orphan',
+      },
       async ({ rootDir }) => {
         const logger = new TestLogger();
-        const code = await runListCommand(['orphans', '--workspace', rootDir], logger);
+        const code = await runListCommand(
+          ['orphans', '--workspace', rootDir],
+          logger
+        );
         expect(code).toBe(0);
         const out = logger.logs.join('\n');
         expect(out).toContain('orphan.md');
@@ -282,4 +329,3 @@ describe('runListCommand', () => {
       }
     ));
 });
-

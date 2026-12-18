@@ -1,8 +1,5 @@
 import { FoamGraph, URI, createMarkdownParser } from '@foam/core';
-import {
-  createTestNote,
-  createTestWorkspace,
-} from '../../../test/test-utils';
+import { createTestNote, createTestWorkspace } from '../../../test/test-utils';
 import { renderReport } from './render-report';
 
 /**
@@ -54,10 +51,7 @@ function buildScenario() {
       ws.find('alpha')!.uri.toString(),
       '# Alpha\n\nThis links to [[beta]] and [[gamma]] and [[delta]].\n',
     ],
-    [
-      ws.find('beta')!.uri.toString(),
-      '# Beta\n\nBack to [[alpha]].\n',
-    ],
+    [ws.find('beta')!.uri.toString(), '# Beta\n\nBack to [[alpha]].\n'],
     [ws.find('gamma')!.uri.toString(), '# Gamma\n\nLeaf note.\n'],
   ]);
 
@@ -228,9 +222,7 @@ describe('renderReport', () => {
     // markdown, so a hand-rolled `createTestNote` (no links) wouldn't trigger
     // inlining even though it would in production.
     ws.set(parser.parse(noteUri, content));
-    ws.set(
-      createTestNote({ uri: '/logo.png', type: 'image' })
-    );
+    ws.set(createTestNote({ uri: '/logo.png', type: 'image' }));
     const graph = FoamGraph.fromWorkspace(ws);
     const html = await renderReport({
       workspace: ws,
@@ -275,10 +267,13 @@ describe('renderReport', () => {
     // embedded note's own section (rendered through the OUTER md, which
     // always had the inliner), and once inside the EMBED that wikilink-embed
     // expands in the host's section (rendered through an INNER md spawned
-    const dataUriOccurrences = html.split('src="data:image/png;base64,').length - 1;
+    const dataUriOccurrences =
+      html.split('src="data:image/png;base64,').length - 1;
     expect(dataUriOccurrences).toBeGreaterThanOrEqual(2);
     // And the raw filename must not survive anywhere in the live document
-    const articleMatch = html.match(/<article class="report">[\s\S]*?<\/article>/);
+    const articleMatch = html.match(
+      /<article class="report">[\s\S]*?<\/article>/
+    );
     expect(articleMatch).not.toBeNull();
     expect(articleMatch![0]).not.toContain('src="logo.png"');
   });
@@ -828,9 +823,7 @@ describe('renderReport', () => {
     // Stylesheet drives table styling off the report-owned wrapper, not the
     // foam-query-results class string — the dedicated table selector is
     // present so we know the table will get styled.
-    expect(html).toContain(
-      '.report-note__body .report-query-result > table'
-    );
+    expect(html).toContain('.report-note__body .report-query-result > table');
   });
 
   it('wraps standard markdown tables in a scroll container so they can take full width', async () => {
@@ -981,7 +974,9 @@ describe('renderReport', () => {
     // No raw collision: the un-scoped id="x" must not appear anywhere in the
     // live document (we leave the preview templates alone but assert on the
     // main article body).
-    const articleMatch = html.match(/<article class="report">[\s\S]*?<\/article>/);
+    const articleMatch = html.match(
+      /<article class="report">[\s\S]*?<\/article>/
+    );
     expect(articleMatch).not.toBeNull();
     expect(articleMatch![0]).not.toMatch(/\sid="x"/);
   });
@@ -1054,5 +1049,4 @@ describe('renderReport', () => {
       expect(html).not.toContain('img-src');
     });
   });
-
 });

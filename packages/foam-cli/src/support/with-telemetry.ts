@@ -74,8 +74,7 @@ export function shouldSkipTelemetry(
  * Property values must be enum-shaped / bounded — never user-defined strings.
  */
 export type CommandRunResult =
-  | number
-  | { exitCode: number; telemetryProperties?: Record<string, string> };
+  number | { exitCode: number; telemetryProperties?: Record<string, string> };
 
 export interface WithTelemetryOptions {
   command: string;
@@ -96,7 +95,9 @@ export interface WithTelemetryOptions {
  * caller has already decided whether `reporter` is a real one or
  * `NoopTelemetryReporter`. See `resolveCliReporter` for that.
  */
-export async function withTelemetry(opts: WithTelemetryOptions): Promise<number> {
+export async function withTelemetry(
+  opts: WithTelemetryOptions
+): Promise<number> {
   const { reporter } = opts;
   const startedAt = Date.now();
   let exitCode = 1;

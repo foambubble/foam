@@ -18,8 +18,7 @@ import { DEFAULT_FOAM_DATE_FORMAT } from './variable-resolver';
 export type DateToken = 'YYYY' | 'YY' | 'MM' | 'M' | 'DD' | 'D';
 
 export type PatternPart =
-  | { kind: 'literal'; text: string }
-  | { kind: 'date'; token: DateToken };
+  { kind: 'literal'; text: string } | { kind: 'date'; token: DateToken };
 
 type DateUnit = 'year' | 'month' | 'day';
 

@@ -1,7 +1,4 @@
-import {
-  TextEdit,
-  WorkspaceTextEdit,
-} from '../services/text-edit';
+import { TextEdit, WorkspaceTextEdit } from '../services/text-edit';
 import { computeWikilinkRenameEdits } from '../services/link-integrity';
 import { FoamGraph } from '../model/graph';
 import { Resource } from '../model/note';

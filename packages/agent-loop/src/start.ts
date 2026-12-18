@@ -9,10 +9,17 @@ const SPEC_ROOTS = ['specs', 'specs.local'];
  * The spec a branch works from: `<root>/<slug>/spec.md`, where the slug is the
  * branch name minus everything up to its first `/`. Tracked specs win.
  */
-export function findSpec(root: string, branch: string): { slug: string; specDir: string } {
-  const slug = branch.includes('/') ? branch.slice(branch.indexOf('/') + 1) : branch;
+export function findSpec(
+  root: string,
+  branch: string
+): { slug: string; specDir: string } {
+  const slug = branch.includes('/')
+    ? branch.slice(branch.indexOf('/') + 1)
+    : branch;
   const candidates = SPEC_ROOTS.map(base => `${base}/${slug}`);
-  const specDir = candidates.find(dir => existsSync(path.join(root, dir, 'spec.md')));
+  const specDir = candidates.find(dir =>
+    existsSync(path.join(root, dir, 'spec.md'))
+  );
   if (specDir) return { slug, specDir };
 
   throw new StartError(

@@ -318,102 +318,106 @@ export class FoamGraph extends LitElement {
         @canvas-background-click=${(e: CustomEvent) =>
           this._onCanvasBackgroundClick(e.detail)}
       ></foam-graph-canvas>
-      ${this.showControls
-        ? html`<foam-control-panel
-            ?hidden=${!this.showControlPanel}
-            .style=${resolved}
-            .showNodesOfType=${this.showNodesOfType}
-            .nodeTypeCounts=${computeNodeTypeCounts(this.graphModel)}
-            .groupMatchCounts=${groupMatchCounts}
-            .autocompleteOptions=${autocompleteOptions}
-            .previewMatchCount=${previewMatchCount}
-            .groupDraft=${this.groupDraft}
-            .groups=${this.groups}
-            .textFade=${typeof this.labels === 'object' ? this.labels.fade : 0}
-            .nodeFontSizeMultiplier=${this.nodeFontSizeMultiplier}
-            .nodeSizeMultiplier=${this.nodeSizeMultiplier}
-            .linkWidthMultiplier=${this.linkWidthMultiplier}
-            .labelMaxLength=${this.labelMaxLength}
-            .animateLinks=${this.animateLinks}
-            .forces=${this.forces}
-            .selection=${this.selection}
-            .graphScope=${this.graphScope}
-            .viewChanged=${this.viewChanged}
-            @graph-scope-change=${(e: CustomEvent) => {
-              this.graphScope = e.detail;
-              this._emitViewStateChange();
-            }}
-            @style-change=${(e: CustomEvent) => this._onStyleChange(e.detail)}
-            @toggle-node-type=${(e: CustomEvent) =>
-              this._onToggleNodeType(e.detail)}
-            @update-group=${(e: CustomEvent) => this._onUpdateGroup(e.detail)}
-            @delete-group=${(e: CustomEvent) => this._onDeleteGroup(e.detail)}
-            @start-draft=${() =>
-              (this.groupDraft = {
-                active: true,
-                property: this.groupDraft.property,
-                value: '',
-              })}
-            @cancel-draft=${() =>
-              (this.groupDraft = { ...this.groupDraft, active: false })}
-            @draft-change=${(e: CustomEvent) => (this.groupDraft = e.detail)}
-            @add-group=${() => this._onAddGroup()}
-            @reset-view=${() => this._onResetView()}
-            @text-fade-change=${(e: CustomEvent) => {
-              this.labels = { fade: e.detail };
-              this._emitViewStateChange();
-            }}
-            @font-size-multiplier-change=${(e: CustomEvent) => {
-              this.nodeFontSizeMultiplier = e.detail;
-              this._emitViewStateChange();
-            }}
-            @node-size-multiplier-change=${(e: CustomEvent) => {
-              this.nodeSizeMultiplier = e.detail;
-              this._emitViewStateChange();
-            }}
-            @link-width-multiplier-change=${(e: CustomEvent) => {
-              this.linkWidthMultiplier = e.detail;
-              this._emitViewStateChange();
-            }}
-            @label-max-length-change=${(e: CustomEvent) =>
-              this._onLabelMaxLengthChange(e.detail)}
-            @animate-links-change=${(e: CustomEvent) => {
-              this.animateLinks = e.detail;
-              this._emitViewStateChange();
-            }}
-            @forces-change=${(e: CustomEvent) => {
-              this.forces = e.detail;
-              this._emitViewStateChange();
-            }}
-            @selection-change=${(e: CustomEvent) => {
-              this.selection = e.detail;
-              this._emitViewStateChange();
-            }}
-            @hide-controls=${() => this._setControlPanelVisible(false)}
-          ></foam-control-panel>`
-        : null}
-      ${this.showControls && !this.showControlPanel
-        ? html`<button
-            class="show-controls"
-            title="Show the controls panel"
-            aria-label="Show the controls panel"
-            @click=${() => this._setControlPanelVisible(true)}
-          >
-            <svg
-              width="14"
-              height="14"
-              viewBox="0 0 16 16"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.4"
-              stroke-linecap="round"
-              aria-hidden="true"
+      ${
+        this.showControls
+          ? html`<foam-control-panel
+              ?hidden=${!this.showControlPanel}
+              .style=${resolved}
+              .showNodesOfType=${this.showNodesOfType}
+              .nodeTypeCounts=${computeNodeTypeCounts(this.graphModel)}
+              .groupMatchCounts=${groupMatchCounts}
+              .autocompleteOptions=${autocompleteOptions}
+              .previewMatchCount=${previewMatchCount}
+              .groupDraft=${this.groupDraft}
+              .groups=${this.groups}
+              .textFade=${typeof this.labels === 'object' ? this.labels.fade : 0}
+              .nodeFontSizeMultiplier=${this.nodeFontSizeMultiplier}
+              .nodeSizeMultiplier=${this.nodeSizeMultiplier}
+              .linkWidthMultiplier=${this.linkWidthMultiplier}
+              .labelMaxLength=${this.labelMaxLength}
+              .animateLinks=${this.animateLinks}
+              .forces=${this.forces}
+              .selection=${this.selection}
+              .graphScope=${this.graphScope}
+              .viewChanged=${this.viewChanged}
+              @graph-scope-change=${(e: CustomEvent) => {
+                this.graphScope = e.detail;
+                this._emitViewStateChange();
+              }}
+              @style-change=${(e: CustomEvent) => this._onStyleChange(e.detail)}
+              @toggle-node-type=${(e: CustomEvent) =>
+                this._onToggleNodeType(e.detail)}
+              @update-group=${(e: CustomEvent) => this._onUpdateGroup(e.detail)}
+              @delete-group=${(e: CustomEvent) => this._onDeleteGroup(e.detail)}
+              @start-draft=${() =>
+                (this.groupDraft = {
+                  active: true,
+                  property: this.groupDraft.property,
+                  value: '',
+                })}
+              @cancel-draft=${() =>
+                (this.groupDraft = { ...this.groupDraft, active: false })}
+              @draft-change=${(e: CustomEvent) => (this.groupDraft = e.detail)}
+              @add-group=${() => this._onAddGroup()}
+              @reset-view=${() => this._onResetView()}
+              @text-fade-change=${(e: CustomEvent) => {
+                this.labels = { fade: e.detail };
+                this._emitViewStateChange();
+              }}
+              @font-size-multiplier-change=${(e: CustomEvent) => {
+                this.nodeFontSizeMultiplier = e.detail;
+                this._emitViewStateChange();
+              }}
+              @node-size-multiplier-change=${(e: CustomEvent) => {
+                this.nodeSizeMultiplier = e.detail;
+                this._emitViewStateChange();
+              }}
+              @link-width-multiplier-change=${(e: CustomEvent) => {
+                this.linkWidthMultiplier = e.detail;
+                this._emitViewStateChange();
+              }}
+              @label-max-length-change=${(e: CustomEvent) =>
+                this._onLabelMaxLengthChange(e.detail)}
+              @animate-links-change=${(e: CustomEvent) => {
+                this.animateLinks = e.detail;
+                this._emitViewStateChange();
+              }}
+              @forces-change=${(e: CustomEvent) => {
+                this.forces = e.detail;
+                this._emitViewStateChange();
+              }}
+              @selection-change=${(e: CustomEvent) => {
+                this.selection = e.detail;
+                this._emitViewStateChange();
+              }}
+              @hide-controls=${() => this._setControlPanelVisible(false)}
+            ></foam-control-panel>`
+          : null
+      }
+      ${
+        this.showControls && !this.showControlPanel
+          ? html`<button
+              class="show-controls"
+              title="Show the controls panel"
+              aria-label="Show the controls panel"
+              @click=${() => this._setControlPanelVisible(true)}
             >
-              <path d="M2 4.5 H14 M2 11.5 H14" />
-              <path d="M6 2.5 V6.5 M10.5 9.5 V13.5" />
-            </svg>
-          </button>`
-        : null}
+              <svg
+                width="14"
+                height="14"
+                viewBox="0 0 16 16"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.4"
+                stroke-linecap="round"
+                aria-hidden="true"
+              >
+                <path d="M2 4.5 H14 M2 11.5 H14" />
+                <path d="M6 2.5 V6.5 M10.5 9.5 V13.5" />
+              </svg>
+            </button>`
+          : null
+      }
     `;
   }
 

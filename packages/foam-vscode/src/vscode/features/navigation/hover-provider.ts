@@ -1,10 +1,7 @@
 import { uniqWith } from 'lodash';
 import * as vscode from 'vscode';
 import { fromVsCodeUri, toVsCodeRange } from '../../utils/vsc-utils';
-import {
-  ConfigurationMonitor,
-  monitorFoamVsCodeConfig,
-} from '../../config';
+import { ConfigurationMonitor, monitorFoamVsCodeConfig } from '../../config';
 import { ResourceLink, ResourceParser } from '@foam/core';
 import { Foam } from '@foam/core';
 import { FoamWorkspace } from '@foam/core';

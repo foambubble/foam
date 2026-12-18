@@ -68,7 +68,10 @@ async function convertWikilinkToMarkdown(
     const document = await vscode.workspace.openTextDocument(location.uri);
     const documentUri = fromVsCodeUri(document.uri);
     // Re-parse from current text to handle dirty editor state
-    const resource = foam.services.parser.parse(documentUri, document.getText());
+    const resource = foam.services.parser.parse(
+      documentUri,
+      document.getText()
+    );
     const targetLink = resource.links.find(
       link =>
         link.type === 'wikilink' &&
@@ -85,7 +88,9 @@ async function convertWikilinkToMarkdown(
     const linkInfo = MarkdownLink.analyzeLink(targetLink);
     // Resolve the link the way navigation does. resolveLink may embed the
     // section as a URI fragment; strip it to get the resource URI.
-    const targetUri = foam.workspace.resolveLink(resource, targetLink).asPlain();
+    const targetUri = foam.workspace
+      .resolveLink(resource, targetLink)
+      .asPlain();
     const targetResource = foam.workspace.find(targetUri);
     if (!targetResource) {
       throw new Error(`Resource "${linkInfo.target}" not found`);
@@ -143,11 +148,13 @@ async function convertMarkdownToWikilink(foam: Foam): Promise<void> {
   try {
     const documentUri = fromVsCodeUri(document.uri);
     // Re-parse from current text to handle dirty editor state
-    const resource = foam.services.parser.parse(documentUri, document.getText());
+    const resource = foam.services.parser.parse(
+      documentUri,
+      document.getText()
+    );
     const targetLink = resource.links.find(
       link =>
-        link.type === 'link' &&
-        Range.containsPosition(link.range, foamPosition)
+        link.type === 'link' && Range.containsPosition(link.range, foamPosition)
     );
 
     if (!targetLink) {

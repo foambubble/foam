@@ -2,11 +2,7 @@ import { describe, expect, it } from 'vitest';
 import picomatch from 'picomatch';
 import { InMemoryDataStore } from '../../test/test-utils';
 import { URI } from '../model/uri';
-import {
-  QueryStore,
-  QUERIES_DIR,
-  createQueryDataStore,
-} from './saved-store';
+import { QueryStore, QUERIES_DIR, createQueryDataStore } from './saved-store';
 
 const ROOT = URI.file('/workspace');
 
@@ -21,7 +17,9 @@ describe('QueryStore', () => {
     it('builds .foam/queries/<id>.yaml under the workspace root', () => {
       const { queryStore } = makeStore();
       const uri = queryStore.getFileUri('work-in-progress');
-      expect(uri.path).toBe(`${ROOT.path}/${QUERIES_DIR}/work-in-progress.yaml`);
+      expect(uri.path).toBe(
+        `${ROOT.path}/${QUERIES_DIR}/work-in-progress.yaml`
+      );
     });
   });
 
@@ -29,9 +27,7 @@ describe('QueryStore', () => {
     it('recognises yaml files under .foam/queries/', () => {
       const { queryStore } = makeStore();
       expect(
-        queryStore.isQueryFile(
-          ROOT.joinPath(QUERIES_DIR, 'wip.yaml')
-        )
+        queryStore.isQueryFile(ROOT.joinPath(QUERIES_DIR, 'wip.yaml'))
       ).toBe(true);
       expect(
         queryStore.isQueryFile(ROOT.joinPath(QUERIES_DIR, 'wip.yml'))
@@ -47,9 +43,9 @@ describe('QueryStore', () => {
 
     it('rejects yaml files outside the directory', () => {
       const { queryStore } = makeStore();
-      expect(
-        queryStore.isQueryFile(ROOT.joinPath('other', 'wip.yaml'))
-      ).toBe(false);
+      expect(queryStore.isQueryFile(ROOT.joinPath('other', 'wip.yaml'))).toBe(
+        false
+      );
     });
   });
 

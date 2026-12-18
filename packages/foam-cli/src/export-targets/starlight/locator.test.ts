@@ -1,14 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { ExportContext, FoamGraph, URI } from '@foam/core';
-import {
-  createNoteFromMarkdown,
-  createTestWorkspace,
-} from '@foam/core/test';
+import { createNoteFromMarkdown, createTestWorkspace } from '@foam/core/test';
 import { computeStarlightRoute, starlightLocator } from './locator';
 import { starlightAssetStrategy } from './asset-strategy';
 import { createTestNote } from '../../test/test-utils';
 
-const buildContext = (overrides: Partial<ExportContext> = {}): ExportContext => {
+const buildContext = (
+  overrides: Partial<ExportContext> = {}
+): ExportContext => {
   const workspace = createTestWorkspace([URI.file('/')]);
   return {
     workspace,
@@ -115,9 +114,9 @@ describe('StarlightLocator slugification', () => {
       type: 'image',
     });
     workspace.set(asset);
-    expect(starlightLocator.locate(asset.uri, buildContext({ workspace }))).toBe(
-      null
-    );
+    expect(
+      starlightLocator.locate(asset.uri, buildContext({ workspace }))
+    ).toBe(null);
   });
 
   it('locate() exposes sectionAnchor and sectionId that agree modulo the # prefix', () => {

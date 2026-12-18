@@ -80,13 +80,8 @@ export function renderJsQuery(
         context
       ).html;
     }
-    return renderResults(
-      qr.toArray(),
-      desc,
-      toHref,
-      renderMarkdown,
-      context
-    ).html;
+    return renderResults(qr.toArray(), desc, toHref, renderMarkdown, context)
+      .html;
   };
 
   const render = (value: QueryResult | string | undefined | null) => {
@@ -117,12 +112,7 @@ export function renderJsQuery(
     render,
     foam: {
       pages: (filter?: QueryFilter | string) =>
-        new QueryResult(
-          workspace,
-          graph,
-          filter as QueryFilter,
-          readSource
-        ),
+        new QueryResult(workspace, graph, filter as QueryFilter, readSource),
       current: null as URI | null,
     },
   };

@@ -9,13 +9,21 @@ export const BLOCKING_TIER: Tier = 'MUST_FIX';
 export const CoderResultSchema = z.object({
   blocked: z
     .boolean()
-    .describe('True when a finding needs the maintainer, or answering it would change an acceptance criterion'),
-  summary: z.string().describe('One paragraph: what you did this round, or why you are blocked'),
+    .describe(
+      'True when a finding needs the maintainer, or answering it would change an acceptance criterion'
+    ),
+  summary: z
+    .string()
+    .describe('One paragraph: what you did this round, or why you are blocked'),
   outcomes: z.array(
     z.object({
       id: z.string().describe('The id of a finding you were briefed with'),
       outcome: z.enum(['fixed', 'rejected']),
-      reason: z.string().describe('What you changed, or why the finding is wrong or out of scope'),
+      reason: z
+        .string()
+        .describe(
+          'What you changed, or why the finding is wrong or out of scope'
+        ),
     })
   ),
 });

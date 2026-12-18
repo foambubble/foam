@@ -22,7 +22,6 @@ export type HttpPoster = (
  */
 const FLUSH_TIMEOUT_MS = 1000;
 
-
 /**
  * Real HTTPS POST to the App Insights ingestion endpoint. Production code
  * paths pass this explicitly into `AppInsightsReporter` — there is no
@@ -63,7 +62,7 @@ export interface AppInsightsReporterOptions {
   /** Defaults to () => new Date().toISOString(). */
   clock?: () => string;
   /**
-   * When set, the reporter drains its queue automatically. When omitted, 
+   * When set, the reporter drains its queue automatically. When omitted,
    * the queue only drains on explicit `flush()` / `dispose()`
    *
    * Not propagated by {@link AppInsightsReporter.forComponent}

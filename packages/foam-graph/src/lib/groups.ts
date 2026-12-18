@@ -28,7 +28,10 @@ export function matchesGroup(node: GraphModelNode, rule: GroupRule): boolean {
     case 'path':
       return regex ? regex(node.id) : node.id.includes(value);
     case 'tag':
-      return node.tags?.some(t => regex ? regex(t.label) : t.label === value) ?? false;
+      return (
+        node.tags?.some(t => (regex ? regex(t.label) : t.label === value)) ??
+        false
+      );
     case 'title':
       return regex ? regex(node.title) : node.title.includes(value);
     default:

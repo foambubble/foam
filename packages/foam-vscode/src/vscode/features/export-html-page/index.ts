@@ -38,7 +38,12 @@ async function runExportHtmlPage(foam: Foam): Promise<void> {
   const depth = await pickDepth();
   if (depth === undefined) return;
 
-  const candidates = collectNoteSet(foam.workspace, foam.graph, entryPoint, depth);
+  const candidates = collectNoteSet(
+    foam.workspace,
+    foam.graph,
+    entryPoint,
+    depth
+  );
   if (candidates.length === 0) {
     vscode.window.showWarningMessage(
       'Foam: no notes found from this entry point.'
@@ -128,9 +133,7 @@ async function pickEntryPoint(foam: Foam): Promise<URI | undefined> {
   if (fromEditor && fromEditor.type === 'note') {
     choices.push({
       label: `$(file) Use current note: ${fromEditor.title}`,
-      description: vscode.workspace.asRelativePath(
-        toVsCodeUri(fromEditor.uri)
-      ),
+      description: vscode.workspace.asRelativePath(toVsCodeUri(fromEditor.uri)),
     });
   }
   choices.push({ label: '$(search) Pick a note from the workspace…' });
@@ -206,7 +209,8 @@ async function pickIncludedNotes(
 async function pickTitle(defaultValue: string): Promise<string | undefined> {
   const input = await vscode.window.showInputBox({
     title: 'Foam: Export to HTML page — title',
-    prompt: 'Title shown at the top of the report (and used for the default filename)',
+    prompt:
+      'Title shown at the top of the report (and used for the default filename)',
     value: defaultValue,
     validateInput: value =>
       value.trim().length === 0 ? 'Title cannot be empty' : null,
@@ -215,9 +219,7 @@ async function pickTitle(defaultValue: string): Promise<string | undefined> {
   return input.trim();
 }
 
-async function pickSaveLocation(
-  defaultName: string
-): Promise<URI | undefined> {
+async function pickSaveLocation(defaultName: string): Promise<URI | undefined> {
   const root = vscode.workspace.workspaceFolders?.[0]?.uri;
   const defaultUri = root
     ? vscode.Uri.joinPath(root, defaultName)
@@ -230,4 +232,3 @@ async function pickSaveLocation(
   });
   return result ? fromVsCodeUri(result) : undefined;
 }
-

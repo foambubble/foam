@@ -22,10 +22,7 @@ export interface LegacyDailyNoteSettings {
  * - `off`: Foam doesn't manage definitions, and changes nothing
  */
 export type WikilinkDefinitionSetting =
-  | 'withExtensions'
-  | 'withoutExtensions'
-  | 'none'
-  | 'off';
+  'withExtensions' | 'withoutExtensions' | 'none' | 'off';
 
 export interface IFoamConfig {
   // Files
@@ -59,7 +56,8 @@ export interface IFoamConfig {
   getCompletionLinkFormat(): 'wikilink' | 'link';
 
   // Preview
-  getPreviewEmbedNoteType(): 'full-inline' | 'full-card' | 'content-inline' | 'content-card';
+  getPreviewEmbedNoteType():
+    'full-inline' | 'full-card' | 'content-inline' | 'content-card';
 
   // Graph
   getGraphOnStartup(): boolean;
@@ -122,7 +120,8 @@ export function cascadeFoamConfig(
     getLinksDirectoryMode: () => get('getLinksDirectoryMode'),
     getLinksSyncEnable: () => get('getLinksSyncEnable'),
     getLinksHoverEnable: () => get('getLinksHoverEnable'),
-    getEditLinkReferenceDefinitions: () => get('getEditLinkReferenceDefinitions'),
+    getEditLinkReferenceDefinitions: () =>
+      get('getEditLinkReferenceDefinitions'),
     getCompletionLabel: () => get('getCompletionLabel'),
     getCompletionUseAlias: () => get('getCompletionUseAlias'),
     getCompletionLinkFormat: () => get('getCompletionLinkFormat'),
@@ -135,32 +134,78 @@ export function cascadeFoamConfig(
 }
 
 export class DefaultFoamConfig implements IFoamConfig {
-  getFilesInclude() { return ['**/*']; }
-  getFilesExclude() { return []; }
-  getDefaultNoteExtension() { return '.md'; }
-  getNotesExtensions() { return ['.md']; }
+  getFilesInclude() {
+    return ['**/*'];
+  }
+  getFilesExclude() {
+    return [];
+  }
+  getDefaultNoteExtension() {
+    return '.md';
+  }
+  getNotesExtensions() {
+    return ['.md'];
+  }
   getAttachmentExtensions() {
     return 'pdf mp3 webm wav m4a mp4 avi mov rtf txt doc docx pages xls xlsx numbers ppt pptm pptx'
-      .split(' ').map(e => '.' + e);
+      .split(' ')
+      .map(e => '.' + e);
   }
-  getNewNotePath(): 'root' | 'currentDir' { return 'root'; }
-  getTemplatesFolder() { return '.foam/templates'; }
-  getLegacyDailyNoteSettings(): LegacyDailyNoteSettings { return {}; }
-  getOpenDailyNoteOnStartup() { return false; }
-  getDateLocale() { return 'default'; }
-  getDateSnippetsAfterCompletion(): 'noop' | 'createNote' | 'navigateToNote' { return 'createNote'; }
-  getLinksDirectoryMode(): 'resolve' | 'disabled' { return 'resolve'; }
-  getLinksSyncEnable() { return true; }
-  getLinksHoverEnable() { return true; }
-  getEditLinkReferenceDefinitions(): WikilinkDefinitionSetting { return 'off'; }
-  getCompletionLabel(): 'path' | 'title' | 'identifier' { return 'path'; }
-  getCompletionUseAlias(): 'never' | 'whenPathDiffersFromTitle' { return 'never'; }
-  getCompletionLinkFormat(): 'wikilink' | 'link' { return 'wikilink'; }
-  getPreviewEmbedNoteType(): 'full-inline' | 'full-card' | 'content-inline' | 'content-card' { return 'full-card'; }
-  getGraphOnStartup() { return false; }
-  getGraphNavigateToPreview() { return false; }
-  getGraphStyle() { return {}; }
-  getSupportedLanguages() { return ['markdown']; }
+  getNewNotePath(): 'root' | 'currentDir' {
+    return 'root';
+  }
+  getTemplatesFolder() {
+    return '.foam/templates';
+  }
+  getLegacyDailyNoteSettings(): LegacyDailyNoteSettings {
+    return {};
+  }
+  getOpenDailyNoteOnStartup() {
+    return false;
+  }
+  getDateLocale() {
+    return 'default';
+  }
+  getDateSnippetsAfterCompletion(): 'noop' | 'createNote' | 'navigateToNote' {
+    return 'createNote';
+  }
+  getLinksDirectoryMode(): 'resolve' | 'disabled' {
+    return 'resolve';
+  }
+  getLinksSyncEnable() {
+    return true;
+  }
+  getLinksHoverEnable() {
+    return true;
+  }
+  getEditLinkReferenceDefinitions(): WikilinkDefinitionSetting {
+    return 'off';
+  }
+  getCompletionLabel(): 'path' | 'title' | 'identifier' {
+    return 'path';
+  }
+  getCompletionUseAlias(): 'never' | 'whenPathDiffersFromTitle' {
+    return 'never';
+  }
+  getCompletionLinkFormat(): 'wikilink' | 'link' {
+    return 'wikilink';
+  }
+  getPreviewEmbedNoteType():
+    'full-inline' | 'full-card' | 'content-inline' | 'content-card' {
+    return 'full-card';
+  }
+  getGraphOnStartup() {
+    return false;
+  }
+  getGraphNavigateToPreview() {
+    return false;
+  }
+  getGraphStyle() {
+    return {};
+  }
+  getSupportedLanguages() {
+    return ['markdown'];
+  }
 }
 
 /**
@@ -184,27 +229,75 @@ export class Config {
     Config.defaultConfig = config;
   }
 
-  static getFilesInclude(): string[] { return Config.defaultConfig.getFilesInclude(); }
-  static getFilesExclude(): string[] { return Config.defaultConfig.getFilesExclude(); }
-  static getDefaultNoteExtension(): string { return Config.defaultConfig.getDefaultNoteExtension(); }
-  static getNotesExtensions(): string[] { return Config.defaultConfig.getNotesExtensions(); }
-  static getAttachmentExtensions(): string[] { return Config.defaultConfig.getAttachmentExtensions(); }
-  static getNewNotePath(): 'root' | 'currentDir' { return Config.defaultConfig.getNewNotePath(); }
-  static getTemplatesFolder(): string { return Config.defaultConfig.getTemplatesFolder(); }
-  static getLegacyDailyNoteSettings(): LegacyDailyNoteSettings { return Config.defaultConfig.getLegacyDailyNoteSettings(); }
-  static getOpenDailyNoteOnStartup(): boolean { return Config.defaultConfig.getOpenDailyNoteOnStartup(); }
-  static getDateLocale(): string { return Config.defaultConfig.getDateLocale(); }
-  static getDateSnippetsAfterCompletion(): 'noop' | 'createNote' | 'navigateToNote' { return Config.defaultConfig.getDateSnippetsAfterCompletion(); }
-  static getLinksDirectoryMode(): 'resolve' | 'disabled' { return Config.defaultConfig.getLinksDirectoryMode(); }
-  static getLinksSyncEnable(): boolean { return Config.defaultConfig.getLinksSyncEnable(); }
-  static getLinksHoverEnable(): boolean { return Config.defaultConfig.getLinksHoverEnable(); }
-  static getEditLinkReferenceDefinitions(): WikilinkDefinitionSetting { return Config.defaultConfig.getEditLinkReferenceDefinitions(); }
-  static getCompletionLabel(): 'path' | 'title' | 'identifier' { return Config.defaultConfig.getCompletionLabel(); }
-  static getCompletionUseAlias(): 'never' | 'whenPathDiffersFromTitle' { return Config.defaultConfig.getCompletionUseAlias(); }
-  static getCompletionLinkFormat(): 'wikilink' | 'link' { return Config.defaultConfig.getCompletionLinkFormat(); }
-  static getPreviewEmbedNoteType(): 'full-inline' | 'full-card' | 'content-inline' | 'content-card' { return Config.defaultConfig.getPreviewEmbedNoteType(); }
-  static getGraphOnStartup(): boolean { return Config.defaultConfig.getGraphOnStartup(); }
-  static getGraphNavigateToPreview(): boolean { return Config.defaultConfig.getGraphNavigateToPreview(); }
-  static getGraphStyle(): object { return Config.defaultConfig.getGraphStyle(); }
-  static getSupportedLanguages(): string[] { return Config.defaultConfig.getSupportedLanguages(); }
+  static getFilesInclude(): string[] {
+    return Config.defaultConfig.getFilesInclude();
+  }
+  static getFilesExclude(): string[] {
+    return Config.defaultConfig.getFilesExclude();
+  }
+  static getDefaultNoteExtension(): string {
+    return Config.defaultConfig.getDefaultNoteExtension();
+  }
+  static getNotesExtensions(): string[] {
+    return Config.defaultConfig.getNotesExtensions();
+  }
+  static getAttachmentExtensions(): string[] {
+    return Config.defaultConfig.getAttachmentExtensions();
+  }
+  static getNewNotePath(): 'root' | 'currentDir' {
+    return Config.defaultConfig.getNewNotePath();
+  }
+  static getTemplatesFolder(): string {
+    return Config.defaultConfig.getTemplatesFolder();
+  }
+  static getLegacyDailyNoteSettings(): LegacyDailyNoteSettings {
+    return Config.defaultConfig.getLegacyDailyNoteSettings();
+  }
+  static getOpenDailyNoteOnStartup(): boolean {
+    return Config.defaultConfig.getOpenDailyNoteOnStartup();
+  }
+  static getDateLocale(): string {
+    return Config.defaultConfig.getDateLocale();
+  }
+  static getDateSnippetsAfterCompletion():
+    'noop' | 'createNote' | 'navigateToNote' {
+    return Config.defaultConfig.getDateSnippetsAfterCompletion();
+  }
+  static getLinksDirectoryMode(): 'resolve' | 'disabled' {
+    return Config.defaultConfig.getLinksDirectoryMode();
+  }
+  static getLinksSyncEnable(): boolean {
+    return Config.defaultConfig.getLinksSyncEnable();
+  }
+  static getLinksHoverEnable(): boolean {
+    return Config.defaultConfig.getLinksHoverEnable();
+  }
+  static getEditLinkReferenceDefinitions(): WikilinkDefinitionSetting {
+    return Config.defaultConfig.getEditLinkReferenceDefinitions();
+  }
+  static getCompletionLabel(): 'path' | 'title' | 'identifier' {
+    return Config.defaultConfig.getCompletionLabel();
+  }
+  static getCompletionUseAlias(): 'never' | 'whenPathDiffersFromTitle' {
+    return Config.defaultConfig.getCompletionUseAlias();
+  }
+  static getCompletionLinkFormat(): 'wikilink' | 'link' {
+    return Config.defaultConfig.getCompletionLinkFormat();
+  }
+  static getPreviewEmbedNoteType():
+    'full-inline' | 'full-card' | 'content-inline' | 'content-card' {
+    return Config.defaultConfig.getPreviewEmbedNoteType();
+  }
+  static getGraphOnStartup(): boolean {
+    return Config.defaultConfig.getGraphOnStartup();
+  }
+  static getGraphNavigateToPreview(): boolean {
+    return Config.defaultConfig.getGraphNavigateToPreview();
+  }
+  static getGraphStyle(): object {
+    return Config.defaultConfig.getGraphStyle();
+  }
+  static getSupportedLanguages(): string[] {
+    return Config.defaultConfig.getSupportedLanguages();
+  }
 }

@@ -43,7 +43,11 @@ describe('checkLinks', () => {
     expect(issues[0].code).toEqual('ambiguous-identifier');
     expect(issues[0].fix).toBeUndefined();
     expect(issues[0].relatedInfo).toHaveLength(2);
-    expect(issues[0].relatedInfo!.every(i => i.message.startsWith('Possible target:'))).toBe(true);
+    expect(
+      issues[0].relatedInfo!.every(i =>
+        i.message.startsWith('Possible target:')
+      )
+    ).toBe(true);
   });
 
   it('returns no issue for an unknown-section when the target is a placeholder', () => {

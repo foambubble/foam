@@ -96,7 +96,7 @@ describe('measureGraphViewport', () => {
       ({
         width: 320,
         height: 180,
-      } as DOMRect);
+      }) as DOMRect;
 
     expect(measureGraphViewport(element, { width: 1200, height: 900 })).toEqual(
       {
@@ -114,12 +114,12 @@ describe('measureGraphViewport', () => {
       ({
         width: 0,
         height: 0,
-      } as DOMRect);
+      }) as DOMRect;
     parent.getBoundingClientRect = () =>
       ({
         width: 240,
         height: 160,
-      } as DOMRect);
+      }) as DOMRect;
 
     expect(measureGraphViewport(element, { width: 1200, height: 900 })).toEqual(
       {
@@ -245,7 +245,7 @@ describe('label cache', () => {
       },
       nodes: [{ id: 'n1' }],
       links: [],
-    } as any);
+    }) as any;
 
   it('truncates labels when graph data arrives', () => {
     const canvas = new GraphCanvas();
@@ -333,8 +333,8 @@ describe('default node styles', () => {
       return shape.kind === 'circle'
         ? shape.radius
         : shape.kind === 'square'
-        ? shape.half
-        : shape.extent;
+          ? shape.half
+          : shape.extent;
     };
 
     for (const type of ['tag', 'placeholder', 'attachment', 'image']) {
@@ -346,7 +346,11 @@ describe('default node styles', () => {
   it('draws folders as squares of one size, whatever they hold', () => {
     const holding = (count: number, x: number) =>
       place(
-        { id: `holds-${count}`, type: 'folder', neighbors: Array(count).fill('x') },
+        {
+          id: `holds-${count}`,
+          type: 'folder',
+          neighbors: Array(count).fill('x'),
+        },
         x,
         0
       );
@@ -355,7 +359,9 @@ describe('default node styles', () => {
     });
     const squareSizesAt = (x: number) =>
       drawingsAt(ctx, x, 0).flatMap(drawing =>
-        drawing.shapes.map(shape => (shape.kind === 'square' ? shape.half : NaN))
+        drawing.shapes.map(shape =>
+          shape.kind === 'square' ? shape.half : NaN
+        )
       );
 
     const small = squareSizesAt(0);

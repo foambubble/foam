@@ -50,7 +50,9 @@ export function parseDateArg(dateStr: string | undefined): Date {
   const pad = (n: number) => String(n).padStart(2, '0');
   const roundtrip = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
   if (roundtrip !== dateStr) {
-    throw new Error(`Invalid date "${dateStr}" (did you mean ${roundtrip}?). Expected YYYY-MM-DD.`);
+    throw new Error(
+      `Invalid date "${dateStr}" (did you mean ${roundtrip}?). Expected YYYY-MM-DD.`
+    );
   }
   return d;
 }
@@ -72,12 +74,16 @@ export async function resolveDailyNoteFile(
   date: Date,
   rootUri: URI,
   foam: Awaited<ReturnType<typeof loadWorkspaceFromDirectory>>['foam'],
-  dataStore: Awaited<ReturnType<typeof loadWorkspaceFromDirectory>>['dataStore'],
+  dataStore: Awaited<
+    ReturnType<typeof loadWorkspaceFromDirectory>
+  >['dataStore'],
   config: IFoamConfig,
   isTrusted: boolean
 ): Promise<DailyNote> {
   let templateUri: URI | undefined;
-  for (const candidate of getDailyNoteTemplateCandidateUris(getTemplatesDir(rootUri))) {
+  for (const candidate of getDailyNoteTemplateCandidateUris(
+    getTemplatesDir(rootUri)
+  )) {
     if ((await dataStore.read(candidate)) !== null) {
       templateUri = candidate;
       break;
@@ -179,7 +185,13 @@ export async function runDailyCommand(
 
   if (pathOnly) {
     logger.info(notePath);
-    return { exitCode: 0, telemetryProperties: buildTelemetryProperties(wroteFile, note.templateUri) };
+    return {
+      exitCode: 0,
+      telemetryProperties: buildTelemetryProperties(
+        wroteFile,
+        note.templateUri
+      ),
+    };
   }
 
   if (format === 'json') {
@@ -189,7 +201,10 @@ export async function runDailyCommand(
     logger.info(`${pathColor(relPath)}  ${status}`);
   }
 
-  return { exitCode: 0, telemetryProperties: buildTelemetryProperties(wroteFile, note.templateUri) };
+  return {
+    exitCode: 0,
+    telemetryProperties: buildTelemetryProperties(wroteFile, note.templateUri),
+  };
 }
 
 /**

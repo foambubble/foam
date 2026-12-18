@@ -29,12 +29,7 @@ import type { CliLogger, Format } from '../support/types';
 import { bold, dim, path as pathColor } from '../support/colors';
 
 // Re-export domain functions
-export {
-  noteShowData,
-  noteIdData,
-  noteMove,
-  noteDelete,
-} from '@foam/core';
+export { noteShowData, noteIdData, noteMove, noteDelete } from '@foam/core';
 export { noteCreate } from '@foam/core/scripting';
 
 // ─── Help ────────────────────────────────────────────────────────────────────
@@ -139,8 +134,11 @@ export async function runNoteCommand(
         properties[p.slice(0, eqIdx)] = p.slice(eqIdx + 1);
       }
     }
-    const { rootDir: createRootDir, foam, dataStore } =
-      await loadWorkspaceFromDirectory(workspaceDir);
+    const {
+      rootDir: createRootDir,
+      foam,
+      dataStore,
+    } = await loadWorkspaceFromDirectory(workspaceDir);
     const isTrusted = getFlag(parsed, 'trust');
     let result;
     try {
@@ -161,11 +159,7 @@ export async function runNoteCommand(
     }
     if (format === 'json') {
       logger.info(
-        JSON.stringify(
-          { id: result.id, uri: result.uri.toFsPath() },
-          null,
-          2
-        )
+        JSON.stringify({ id: result.id, uri: result.uri.toFsPath() }, null, 2)
       );
     } else {
       const relPath = path.relative(createRootDir, result.uri.toFsPath());
@@ -214,7 +208,9 @@ export async function runNoteCommand(
     }
 
     if (format === 'json') {
-      logger.info(JSON.stringify(serializeNoteDetail(data, workspace), null, 2));
+      logger.info(
+        JSON.stringify(serializeNoteDetail(data, workspace), null, 2)
+      );
     } else {
       logger.info(formatNoteShowText(data, workspace));
     }

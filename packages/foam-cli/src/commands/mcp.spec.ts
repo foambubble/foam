@@ -54,8 +54,9 @@ async function withCliMcpServer<T>(
   );
   await client.connect(transport);
 
-  const stderrStream = (transport as unknown as { stderr?: NodeJS.ReadableStream })
-    .stderr;
+  const stderrStream = (
+    transport as unknown as { stderr?: NodeJS.ReadableStream }
+  ).stderr;
   stderrStream?.on('data', (chunk: Buffer) => {
     stderrChunks.push(chunk.toString('utf8'));
   });
@@ -75,110 +76,130 @@ async function withCliMcpServer<T>(
 }
 
 describe('foam mcp (CLI e2e)', () => {
-  it('lists tools and calls list_resources against a real workspace', () =>
-    withTmpDir(
-      {
-        'a.md': '# Note A\n\nLinks to [[b]].\n',
-        'b.md': '# Note B\n',
-      },
-      workspaceDir =>
+  it(
+    'lists tools and calls list_resources against a real workspace',
+    () =>
+      withTmpDir(
+        {
+          'a.md': '# Note A\n\nLinks to [[b]].\n',
+          'b.md': '# Note B\n',
+        },
+        workspaceDir =>
+          withCliMcpServer(workspaceDir, [], async ctx => {
+            const list = await ctx.client.listTools();
+            const names = list.tools.map(t => t.name);
+            expect(names).toContain('list_resources');
+            expect(names).toContain('get_workspace_info');
+
+            const result = (await ctx.client.callTool({
+              name: 'list_resources',
+              arguments: {},
+            })) as { content: Array<{ text: string }> };
+            const items = JSON.parse(result.content[0].text) as Array<{
+              uri: string;
+            }>;
+            expect(items.map(i => i.uri).sort()).toEqual(['a.md', 'b.md']);
+          })
+      ),
+    30000
+  );
+
+  it(
+    'detects newly-created files via the watcher (long-running session)',
+    () =>
+      withTmpDir({ 'existing.md': '# Existing\n' }, workspaceDir =>
         withCliMcpServer(workspaceDir, [], async ctx => {
-          const list = await ctx.client.listTools();
-          const names = list.tools.map(t => t.name);
-          expect(names).toContain('list_resources');
-          expect(names).toContain('get_workspace_info');
-
-          const result = (await ctx.client.callTool({
-            name: 'list_resources',
-            arguments: {},
-          })) as { content: Array<{ text: string }> };
-          const items = JSON.parse(result.content[0].text) as Array<{
-            uri: string;
-          }>;
-          expect(items.map(i => i.uri).sort()).toEqual(['a.md', 'b.md']);
-        })
-    ), 30000);
-
-  it('detects newly-created files via the watcher (long-running session)', () =>
-    withTmpDir({ 'existing.md': '# Existing\n' }, workspaceDir =>
-      withCliMcpServer(workspaceDir, [], async ctx => {
-        const before = (await ctx.client.callTool({
-          name: 'get_workspace_info',
-          arguments: {},
-        })) as { content: Array<{ text: string }> };
-        expect(JSON.parse(before.content[0].text).note_count).toBe(1);
-
-        // Add a file mid-session; chokidar should pick it up and the
-        // graph should reflect it on the next tool call.
-        writeFileSync(path.join(workspaceDir, 'fresh.md'), '# Fresh\n');
-
-        // Wait for the watcher debounce (100ms) plus chokidar's
-        // awaitWriteFinish (50ms) plus filesystem latency. Poll up to 3s
-        // rather than guessing one fixed delay.
-        let after: { note_count: number } | null = null;
-        const deadline = Date.now() + 3000;
-        while (Date.now() < deadline) {
-          await wait(150);
-          const result = (await ctx.client.callTool({
+          const before = (await ctx.client.callTool({
             name: 'get_workspace_info',
             arguments: {},
           })) as { content: Array<{ text: string }> };
-          const parsed = JSON.parse(result.content[0].text);
-          if (parsed.note_count === 2) {
-            after = parsed;
-            break;
+          expect(JSON.parse(before.content[0].text).note_count).toBe(1);
+
+          // Add a file mid-session; chokidar should pick it up and the
+          // graph should reflect it on the next tool call.
+          writeFileSync(path.join(workspaceDir, 'fresh.md'), '# Fresh\n');
+
+          // Wait for the watcher debounce (100ms) plus chokidar's
+          // awaitWriteFinish (50ms) plus filesystem latency. Poll up to 3s
+          // rather than guessing one fixed delay.
+          let after: { note_count: number } | null = null;
+          const deadline = Date.now() + 3000;
+          while (Date.now() < deadline) {
+            await wait(150);
+            const result = (await ctx.client.callTool({
+              name: 'get_workspace_info',
+              arguments: {},
+            })) as { content: Array<{ text: string }> };
+            const parsed = JSON.parse(result.content[0].text);
+            if (parsed.note_count === 2) {
+              after = parsed;
+              break;
+            }
           }
-        }
-        expect(after?.note_count).toBe(2);
-      })
-    ), 30000);
+          expect(after?.note_count).toBe(2);
+        })
+      ),
+    30000
+  );
 
-  it('routes its own logs to stderr (stdout reserved for the MCP transport)', () =>
-    withTmpDir({ 'a.md': '# A\n' }, workspaceDir =>
-      withCliMcpServer(workspaceDir, [], async ctx => {
-        // Round-trip a request to be sure the server printed startup logs.
-        await ctx.client.listTools();
-        await wait(100);
-        const combined = ctx.stderr();
-        expect(combined).toContain('[foam-mcp]');
-        expect(combined).toContain('Loading workspace');
-      })
-    ), 30000);
+  it(
+    'routes its own logs to stderr (stdout reserved for the MCP transport)',
+    () =>
+      withTmpDir({ 'a.md': '# A\n' }, workspaceDir =>
+        withCliMcpServer(workspaceDir, [], async ctx => {
+          // Round-trip a request to be sure the server printed startup logs.
+          await ctx.client.listTools();
+          await wait(100);
+          const combined = ctx.stderr();
+          expect(combined).toContain('[foam-mcp]');
+          expect(combined).toContain('Loading workspace');
+        })
+      ),
+    30000
+  );
 
-  it('defaults to read-only — no write tools without --allow-writes', () =>
-    withTmpDir({ 'a.md': '# A\n' }, workspaceDir =>
-      withCliMcpServer(workspaceDir, [], async ctx => {
-        const list = await ctx.client.listTools();
-        const names = list.tools.map(t => t.name);
-        expect(names).not.toContain('update_resource');
-        expect(names).not.toContain('delete_resource');
-        expect(names).toContain('list_resources');
+  it(
+    'defaults to read-only — no write tools without --allow-writes',
+    () =>
+      withTmpDir({ 'a.md': '# A\n' }, workspaceDir =>
+        withCliMcpServer(workspaceDir, [], async ctx => {
+          const list = await ctx.client.listTools();
+          const names = list.tools.map(t => t.name);
+          expect(names).not.toContain('update_resource');
+          expect(names).not.toContain('delete_resource');
+          expect(names).toContain('list_resources');
 
-        // The mode is advertised in initialize.instructions and via
-        // get_workspace_info.read_only.
-        expect(ctx.client.getInstructions()).toContain('read-only');
-        const info = (await ctx.client.callTool({
-          name: 'get_workspace_info',
-          arguments: {},
-        })) as { content: Array<{ text: string }> };
-        expect(JSON.parse(info.content[0].text).read_only).toBe(true);
-      })
-    ), 30000);
+          // The mode is advertised in initialize.instructions and via
+          // get_workspace_info.read_only.
+          expect(ctx.client.getInstructions()).toContain('read-only');
+          const info = (await ctx.client.callTool({
+            name: 'get_workspace_info',
+            arguments: {},
+          })) as { content: Array<{ text: string }> };
+          expect(JSON.parse(info.content[0].text).read_only).toBe(true);
+        })
+      ),
+    30000
+  );
 
-  it('--allow-writes registers write tools and disables read-only advertisement', () =>
-    withTmpDir({ 'a.md': '# A\n' }, workspaceDir =>
-      withCliMcpServer(workspaceDir, ['--allow-writes'], async ctx => {
-        const list = await ctx.client.listTools();
-        const names = list.tools.map(t => t.name);
-        expect(names).toContain('update_resource');
-        expect(names).toContain('delete_resource');
+  it(
+    '--allow-writes registers write tools and disables read-only advertisement',
+    () =>
+      withTmpDir({ 'a.md': '# A\n' }, workspaceDir =>
+        withCliMcpServer(workspaceDir, ['--allow-writes'], async ctx => {
+          const list = await ctx.client.listTools();
+          const names = list.tools.map(t => t.name);
+          expect(names).toContain('update_resource');
+          expect(names).toContain('delete_resource');
 
-        expect(ctx.client.getInstructions()).toBeUndefined();
-        const info = (await ctx.client.callTool({
-          name: 'get_workspace_info',
-          arguments: {},
-        })) as { content: Array<{ text: string }> };
-        expect(JSON.parse(info.content[0].text).read_only).toBe(false);
-      })
-    ), 30000);
+          expect(ctx.client.getInstructions()).toBeUndefined();
+          const info = (await ctx.client.callTool({
+            name: 'get_workspace_info',
+            arguments: {},
+          })) as { content: Array<{ text: string }> };
+          expect(JSON.parse(info.content[0].text).read_only).toBe(false);
+        })
+      ),
+    30000
+  );
 });

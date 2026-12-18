@@ -71,9 +71,8 @@ const createFnForOnRelativePathStrategy =
         return undefined;
       case 'ask':
       default: {
-        const newProposedPath = await askUserForFilepathConfirmation(
-          existingFile
-        );
+        const newProposedPath =
+          await askUserForFilepathConfirmation(existingFile);
         return newProposedPath && existingFile.forPath(newProposedPath);
       }
     }
@@ -135,8 +134,8 @@ async function askUserForFilepathConfirmation(
       value.trim().length === 0
         ? 'Please enter a value'
         : !defaultFilepath.forPath(value).isAbsolute()
-        ? 'Path needs to be absolute'
-        : undefined,
+          ? 'Path needs to be absolute'
+          : undefined,
   });
 }
 

@@ -41,7 +41,8 @@ export async function createSmartFolder(
   if (allTags.length > 0) {
     const tagItems: vscode.QuickPickItem[] = allTags.map(t => ({ label: t }));
     pickedTags = await vscode.window.showQuickPick(tagItems, {
-      title: 'Select tags to include (optional — press Esc to skip and edit YAML manually)',
+      title:
+        'Select tags to include (optional — press Esc to skip and edit YAML manually)',
       placeHolder: 'Notes matching ANY selected tag will be shown',
       canPickMany: true,
     });

@@ -36,7 +36,9 @@ export const renderedElements = (
   return into;
 };
 
-export const makeStyle = (overrides: Partial<ResolvedStyle> = {}): ResolvedStyle => ({
+export const makeStyle = (
+  overrides: Partial<ResolvedStyle> = {}
+): ResolvedStyle => ({
   background: '#202020',
   fontSize: 10,
   fontFamily: 'Sans-Serif',
@@ -54,7 +56,9 @@ export const makeStyle = (overrides: Partial<ResolvedStyle> = {}): ResolvedStyle
   ...overrides,
 });
 
-export const makeNode = (overrides: Partial<GraphModelNode> = {}): GraphModelNode => ({
+export const makeNode = (
+  overrides: Partial<GraphModelNode> = {}
+): GraphModelNode => ({
   id: '/path/to/note.md',
   type: 'note',
   title: 'Note',
@@ -196,8 +200,8 @@ export const isFilledAt = (
         s.kind === 'circle'
           ? Math.hypot(x - s.x, y - s.y) <= s.radius
           : s.kind === 'square'
-          ? Math.max(Math.abs(x - s.x), Math.abs(y - s.y)) <= s.half
-          : Math.abs(x - s.x) + Math.abs(y - s.y) <= s.extent
+            ? Math.max(Math.abs(x - s.x), Math.abs(y - s.y)) <= s.half
+            : Math.abs(x - s.x) + Math.abs(y - s.y) <= s.extent
       )
   );
 

@@ -13,7 +13,7 @@ export interface IDataStore {
    * usual workspace enumeration).
    *
    * When a workspace-relative glob `pattern` is passed, the store **must**
-   * return only URIs matching that glob. 
+   * return only URIs matching that glob.
    */
   list: (pattern?: string) => Promise<URI[]>;
 
@@ -205,7 +205,6 @@ export class AlwaysIncludeMatcher implements IMatcher {
 
   async refresh(): Promise<void> {}
 }
-
 
 export class SubstringExcludeMatcher implements IMatcher {
   include: string[] = ['**/*'];

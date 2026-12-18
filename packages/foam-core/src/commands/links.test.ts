@@ -6,7 +6,9 @@ const buildGraph = () => {
   const workspace = createTestWorkspace();
   // a → b, a → c, b → d, c → d, d → e
   workspace
-    .set(createTestNote({ uri: '/a.md', links: [{ slug: 'b' }, { slug: 'c' }] }))
+    .set(
+      createTestNote({ uri: '/a.md', links: [{ slug: 'b' }, { slug: 'c' }] })
+    )
     .set(createTestNote({ uri: '/b.md', links: [{ slug: 'd' }] }))
     .set(createTestNote({ uri: '/c.md', links: [{ slug: 'd' }] }))
     .set(createTestNote({ uri: '/d.md', links: [{ slug: 'e' }] }))
@@ -56,7 +58,9 @@ describe('traverseGraph', () => {
     const { workspace, graph } = buildGraph();
     const a = workspace.find('a')!.uri;
     const result = traverseGraph(workspace, graph, a, 5, 'both');
-    const edgeKeys = result.edges.map(e => `${e.source.path}->${e.target.path}`);
+    const edgeKeys = result.edges.map(
+      e => `${e.source.path}->${e.target.path}`
+    );
     expect(new Set(edgeKeys).size).toBe(edgeKeys.length);
   });
 

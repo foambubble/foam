@@ -119,10 +119,7 @@ export class SmartFoldersProvider extends BaseTreeProvider<Element> {
       }
       return results.map(r => r.uri);
     } catch (e) {
-      Logger.error(
-        `Failed to execute smart folder "${loaded.query.id}"`,
-        e
-      );
+      Logger.error(`Failed to execute smart folder "${loaded.query.id}"`, e);
       return [];
     }
   }

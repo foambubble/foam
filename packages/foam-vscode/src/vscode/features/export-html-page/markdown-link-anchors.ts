@@ -141,7 +141,8 @@ export function installMarkdownLinkAnchors(
     // Pop in the same order we pushed. Defensive default to `false` so an
     // unexpected pairing (e.g. plugin order changes) doesn't drop trailing
     // `</a>` tags silently.
-    const suppress = suppressionStack.length > 0 ? suppressionStack.pop() : false;
+    const suppress =
+      suppressionStack.length > 0 ? suppressionStack.pop() : false;
     if (suppress) return '';
     return originalClose(tokens, idx, opts, env, self);
   };

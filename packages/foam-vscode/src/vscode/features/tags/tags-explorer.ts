@@ -16,10 +16,7 @@ import {
   walk,
 } from '../../utils/tree-views/folder-tree-provider';
 import { ContextMemento, MapBasedMemento } from '../../utils/vsc-utils';
-import {
-  getActiveTabUri,
-  onDidChangeActiveTab,
-} from '../../services/editor';
+import { getActiveTabUri, onDidChangeActiveTab } from '../../services/editor';
 import { instrumentTreeView } from '../../services/telemetry';
 
 const TAG_SEPARATOR = '/';

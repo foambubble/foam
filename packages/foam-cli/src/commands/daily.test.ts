@@ -51,9 +51,14 @@ describe('where foam daily puts the note without a template', () => {
   it('prints journal/YYYY-MM-DD.md', () =>
     withTmpWorkspace({}, async ({ rootDir }) => {
       const logger = new TestLogger();
-      const code = await runDailyCommand(['--date', '2026-05-01', '--path-only', '--workspace', rootDir], logger);
+      const code = await runDailyCommand(
+        ['--date', '2026-05-01', '--path-only', '--workspace', rootDir],
+        logger
+      );
       expect(exitCodeOf(code)).toBe(0);
-      expect(logger.logs[0]).toBe(path.join(rootDir, 'journal', '2026-05-01.md'));
+      expect(logger.logs[0]).toBe(
+        path.join(rootDir, 'journal', '2026-05-01.md')
+      );
     }));
 
   it('refuses while the openDailyNote settings would have placed it, printing a template that keeps them', () =>
@@ -65,13 +70,19 @@ describe('where foam daily puts the note without a template', () => {
         }),
       },
       async ({ rootDir }) => {
-        const result = runDailyCommand(['--date', '2026-05-01', '--create', '--workspace', rootDir], new TestLogger());
+        const result = runDailyCommand(
+          ['--date', '2026-05-01', '--create', '--workspace', rootDir],
+          new TestLogger()
+        );
 
         await expect(result).rejects.toThrow(
           'foam.openDailyNote.directory and foam.openDailyNote.filenameFormat are no longer used.'
         );
         await expect(result).rejects.toThrow(
-          legacyDailyNoteTemplate({ directory: 'diary', filenameFormat: 'dd-mm-yyyy' }, [URI.file(rootDir)])
+          legacyDailyNoteTemplate(
+            { directory: 'diary', filenameFormat: 'dd-mm-yyyy' },
+            [URI.file(rootDir)]
+          )
         );
         expect(fs.readdirSync(rootDir).sort()).toEqual(['.vscode']);
       }
@@ -87,9 +98,14 @@ describe('where foam daily puts the note without a template', () => {
       },
       async ({ rootDir }) => {
         const logger = new TestLogger();
-        const code = await runDailyCommand(['--date', '2026-05-01', '--path-only', '--workspace', rootDir], logger);
+        const code = await runDailyCommand(
+          ['--date', '2026-05-01', '--path-only', '--workspace', rootDir],
+          logger
+        );
         expect(exitCodeOf(code)).toBe(0);
-        expect(logger.logs[0]).toBe(path.join(rootDir, 'journal', '2026-05-01.md'));
+        expect(logger.logs[0]).toBe(
+          path.join(rootDir, 'journal', '2026-05-01.md')
+        );
       }
     ));
 
@@ -107,14 +123,26 @@ describe('where foam daily puts the note without a template', () => {
           [URI.file(rootDir)]
         );
         if (template === undefined) {
-          throw new Error('legacy settings that set a directory produce a template');
+          throw new Error(
+            'legacy settings that set a directory produce a template'
+          );
         }
-        fs.mkdirSync(path.join(rootDir, '.foam', 'templates'), { recursive: true });
-        fs.writeFileSync(path.join(rootDir, '.foam', 'templates', 'daily-note.md'), template);
+        fs.mkdirSync(path.join(rootDir, '.foam', 'templates'), {
+          recursive: true,
+        });
+        fs.writeFileSync(
+          path.join(rootDir, '.foam', 'templates', 'daily-note.md'),
+          template
+        );
         const logger = new TestLogger();
-        const code = await runDailyCommand(['--date', '2026-05-01', '--path-only', '--workspace', rootDir], logger);
+        const code = await runDailyCommand(
+          ['--date', '2026-05-01', '--path-only', '--workspace', rootDir],
+          logger
+        );
         expect(exitCodeOf(code)).toBe(0);
-        expect(logger.logs[0]).toBe(path.join(rootDir, 'diary', '01-05-2026.md'));
+        expect(logger.logs[0]).toBe(
+          path.join(rootDir, 'diary', '01-05-2026.md')
+        );
       }
     ));
 });
@@ -133,13 +161,17 @@ describe('what foam daily writes into a new note', () => {
   it('links the previous daily note in journal/ from a template without a filepath', () =>
     withTmpWorkspace(
       {
-        '.foam/templates/daily-note.md': 'Previous: [[${FOAM_PREVIOUS_DAILY_NOTE}]]\n',
+        '.foam/templates/daily-note.md':
+          'Previous: [[${FOAM_PREVIOUS_DAILY_NOTE}]]\n',
         'journal/2026-10-06.md': '# 2026-10-06\n',
       },
       async ({ rootDir }) => {
         await createNote(rootDir, '2026-10-07');
         expect(
-          fs.readFileSync(path.join(rootDir, 'journal', '2026-10-07.md'), 'utf8')
+          fs.readFileSync(
+            path.join(rootDir, 'journal', '2026-10-07.md'),
+            'utf8'
+          )
         ).toBe('Previous: [[2026-10-06]]\n');
       }
     ));
@@ -150,7 +182,10 @@ describe('what foam daily writes into a new note', () => {
       async ({ rootDir }) => {
         await createNote(rootDir, '2026-10-07');
         expect(
-          fs.readFileSync(path.join(rootDir, 'journal', '2026-10-07.md'), 'utf8')
+          fs.readFileSync(
+            path.join(rootDir, 'journal', '2026-10-07.md'),
+            'utf8'
+          )
         ).toBe('# 2026-10-07\n');
       }
     ));
@@ -164,7 +199,10 @@ describe('what foam daily writes into a new note', () => {
       async ({ rootDir }) => {
         await createNote(rootDir, '2026-10-07');
         expect(
-          fs.readFileSync(path.join(rootDir, 'journal', '2026-10-07.md'), 'utf8')
+          fs.readFileSync(
+            path.join(rootDir, 'journal', '2026-10-07.md'),
+            'utf8'
+          )
         ).toBe('ottobre\n');
       }
     ));
@@ -193,16 +231,25 @@ describe('keeping the daily note inside the workspace', () => {
         })
       );
 
-      const result = runDailyCommand(['--date', '2026-05-01', '--create', '--workspace', rootDir], new TestLogger());
+      const result = runDailyCommand(
+        ['--date', '2026-05-01', '--create', '--workspace', rootDir],
+        new TestLogger()
+      );
 
-      await expect(result).rejects.toThrow('cannot keep daily notes outside the workspace');
+      await expect(result).rejects.toThrow(
+        'cannot keep daily notes outside the workspace'
+      );
       await expect(result).rejects.not.toThrow('foam_template');
-      expect(fs.existsSync(path.join(rootDir, '..', escapeTarget(rootDir)))).toBe(false);
+      expect(
+        fs.existsSync(path.join(rootDir, '..', escapeTarget(rootDir)))
+      ).toBe(false);
     }));
 
   it('refuses a template filepath that leads out of the workspace', () =>
     withTmpWorkspace({}, async ({ rootDir }) => {
-      fs.mkdirSync(path.join(rootDir, '.foam', 'templates'), { recursive: true });
+      fs.mkdirSync(path.join(rootDir, '.foam', 'templates'), {
+        recursive: true,
+      });
       fs.writeFileSync(
         path.join(rootDir, '.foam', 'templates', 'daily-note.md'),
         [
@@ -215,9 +262,16 @@ describe('keeping the daily note inside the workspace', () => {
       );
 
       await expect(
-        runDailyCommand(['--date', '2026-05-01', '--create', '--workspace', rootDir], new TestLogger())
-      ).rejects.toThrow(/outside the workspace.*Check the daily note template's filepath/);
-      expect(fs.existsSync(path.join(rootDir, '..', escapeTarget(rootDir)))).toBe(false);
+        runDailyCommand(
+          ['--date', '2026-05-01', '--create', '--workspace', rootDir],
+          new TestLogger()
+        )
+      ).rejects.toThrow(
+        /outside the workspace.*Check the daily note template's filepath/
+      );
+      expect(
+        fs.existsSync(path.join(rootDir, '..', escapeTarget(rootDir)))
+      ).toBe(false);
     }));
 
   it('refuses a daily note folder that is a symlink out of the workspace', () =>
@@ -228,7 +282,10 @@ describe('keeping the daily note inside the workspace', () => {
         fs.symlinkSync(outside, path.join(rootDir, 'journal'));
 
         await expect(
-          runDailyCommand(['--date', '2026-05-01', '--create', '--workspace', rootDir], new TestLogger())
+          runDailyCommand(
+            ['--date', '2026-05-01', '--create', '--workspace', rootDir],
+            new TestLogger()
+          )
         ).rejects.toThrow('outside the workspace');
         expect(fs.readdirSync(outside)).toEqual([]);
       } finally {
@@ -248,7 +305,10 @@ describe('keeping the daily note inside the workspace', () => {
         );
 
         await expect(
-          runDailyCommand(['--date', '2026-05-01', '--create', '--workspace', rootDir], new TestLogger())
+          runDailyCommand(
+            ['--date', '2026-05-01', '--create', '--workspace', rootDir],
+            new TestLogger()
+          )
         ).rejects.toThrow('outside the workspace');
         expect(fs.readdirSync(outside)).toEqual([]);
       } finally {
@@ -262,8 +322,13 @@ describe('keeping the daily note inside the workspace', () => {
       fs.mkdirSync(path.join(outside, 'inner'), { recursive: true });
       try {
         fs.mkdirSync(path.join(rootDir, 'journals'));
-        fs.symlinkSync(path.join(outside, 'inner'), path.join(rootDir, 'journals', 'link'));
-        fs.mkdirSync(path.join(rootDir, '.foam', 'templates'), { recursive: true });
+        fs.symlinkSync(
+          path.join(outside, 'inner'),
+          path.join(rootDir, 'journals', 'link')
+        );
+        fs.mkdirSync(path.join(rootDir, '.foam', 'templates'), {
+          recursive: true,
+        });
         fs.writeFileSync(
           path.join(rootDir, '.foam', 'templates', 'daily-note.md'),
           [
@@ -281,7 +346,9 @@ describe('keeping the daily note inside the workspace', () => {
         );
 
         expect(exitCodeOf(code)).toBe(0);
-        expect(fs.existsSync(path.join(rootDir, 'journals', 'planted.md'))).toBe(true);
+        expect(
+          fs.existsSync(path.join(rootDir, 'journals', 'planted.md'))
+        ).toBe(true);
         expect(fs.readdirSync(outside)).toEqual(['inner']);
         expect(fs.readdirSync(path.join(outside, 'inner'))).toEqual([]);
       } finally {
@@ -292,7 +359,10 @@ describe('keeping the daily note inside the workspace', () => {
   it('still creates the note through a symlink that stays inside the workspace', () =>
     withTmpWorkspace({}, async ({ rootDir }) => {
       fs.mkdirSync(path.join(rootDir, 'diary'));
-      fs.symlinkSync(path.join(rootDir, 'diary'), path.join(rootDir, 'journal'));
+      fs.symlinkSync(
+        path.join(rootDir, 'diary'),
+        path.join(rootDir, 'journal')
+      );
 
       const code = await runDailyCommand(
         ['--date', '2026-05-01', '--create', '--workspace', rootDir],
@@ -300,7 +370,9 @@ describe('keeping the daily note inside the workspace', () => {
       );
 
       expect(exitCodeOf(code)).toBe(0);
-      expect(fs.existsSync(path.join(rootDir, 'diary', '2026-05-01.md'))).toBe(true);
+      expect(fs.existsSync(path.join(rootDir, 'diary', '2026-05-01.md'))).toBe(
+        true
+      );
     }));
 });
 
@@ -369,33 +441,50 @@ describe('runDailyCommand', () => {
   it('shows the resolved path and [does not exist] for a future date', () =>
     withTmpWorkspace({}, async ({ rootDir }) => {
       const logger = new TestLogger();
-      const code = await runDailyCommand(['--date', '2099-12-31', '--workspace', rootDir], logger);
+      const code = await runDailyCommand(
+        ['--date', '2099-12-31', '--workspace', rootDir],
+        logger
+      );
       expect(exitCodeOf(code)).toBe(0);
       expect(logger.logs[0]).toContain('2099-12-31.md');
       expect(logger.logs[0]).toContain('[does not exist]');
     }));
 
   it('shows [exists] when the daily note already exists', () =>
-    withTmpWorkspace({ 'journal/2026-05-01.md': '# 2026-05-01\n' }, async ({ rootDir }) => {
-      const logger = new TestLogger();
-      const code = await runDailyCommand(['--date', '2026-05-01', '--workspace', rootDir], logger);
-      expect(exitCodeOf(code)).toBe(0);
-      expect(logger.logs[0]).toContain('[exists]');
-    }));
+    withTmpWorkspace(
+      { 'journal/2026-05-01.md': '# 2026-05-01\n' },
+      async ({ rootDir }) => {
+        const logger = new TestLogger();
+        const code = await runDailyCommand(
+          ['--date', '2026-05-01', '--workspace', rootDir],
+          logger
+        );
+        expect(exitCodeOf(code)).toBe(0);
+        expect(logger.logs[0]).toContain('[exists]');
+      }
+    ));
 
   it('--create creates the file when it does not exist', () =>
     withTmpWorkspace({}, async ({ rootDir }) => {
       const logger = new TestLogger();
-      const code = await runDailyCommand(['--date', '2099-12-31', '--create', '--workspace', rootDir], logger);
+      const code = await runDailyCommand(
+        ['--date', '2099-12-31', '--create', '--workspace', rootDir],
+        logger
+      );
       expect(exitCodeOf(code)).toBe(0);
-      expect(fs.existsSync(path.join(rootDir, 'journal', '2099-12-31.md'))).toBe(true);
+      expect(
+        fs.existsSync(path.join(rootDir, 'journal', '2099-12-31.md'))
+      ).toBe(true);
       expect(logger.logs[0]).toContain('2099-12-31');
     }));
 
   it('--path-only prints the bare path', () =>
     withTmpWorkspace({}, async ({ rootDir }) => {
       const logger = new TestLogger();
-      const code = await runDailyCommand(['--date', '2099-12-31', '--path-only', '--workspace', rootDir], logger);
+      const code = await runDailyCommand(
+        ['--date', '2099-12-31', '--path-only', '--workspace', rootDir],
+        logger
+      );
       expect(exitCodeOf(code)).toBe(0);
       expect(logger.logs[0]).toContain('2099-12-31.md');
       expect(logger.logs[0]).not.toContain('[');
@@ -404,7 +493,10 @@ describe('runDailyCommand', () => {
   it('returns JSON with id, uri, exists', () =>
     withTmpWorkspace({}, async ({ rootDir }) => {
       const logger = new TestLogger();
-      const code = await runDailyCommand(['--date', '2099-12-31', '--format', 'json', '--workspace', rootDir], logger);
+      const code = await runDailyCommand(
+        ['--date', '2099-12-31', '--format', 'json', '--workspace', rootDir],
+        logger
+      );
       expect(exitCodeOf(code)).toBe(0);
       const result = JSON.parse(logger.logs[0]);
       expect(result).toHaveProperty('id');
@@ -428,7 +520,10 @@ describe('runDailyCommand', () => {
       },
       async ({ rootDir }) => {
         const logger = new TestLogger();
-        const code = await runDailyCommand(['--date', '2099-12-31', '--create', '--workspace', rootDir], logger);
+        const code = await runDailyCommand(
+          ['--date', '2099-12-31', '--create', '--workspace', rootDir],
+          logger
+        );
         expect(exitCodeOf(code)).toBe(0);
         const notePath = path.join(rootDir, 'journals', '2099-12-31.md');
         expect(fs.existsSync(notePath)).toBe(true);
@@ -490,4 +585,3 @@ describe('runDailyCommand', () => {
       }
     ));
 });
-

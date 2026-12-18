@@ -684,10 +684,7 @@ I also want a [[doc1]].
   };
 
   it.each(testCases)('$case', testCase => {
-    const updated = TextEdit.apply(
-      testCase.input,
-      generateFor(testCase.input)
-    );
+    const updated = TextEdit.apply(testCase.input, generateFor(testCase.input));
 
     expect(updated).toBe(textForNote(testCase.expected));
   });

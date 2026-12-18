@@ -17,8 +17,7 @@ export interface RenderContext {
 
 export function createRenderContext(): RenderContext {
   const stack: URI[] = [];
-  const indexOf = (uri: URI): number =>
-    stack.findIndex(u => u.isEqual(uri));
+  const indexOf = (uri: URI): number => stack.findIndex(u => u.isEqual(uri));
   return {
     enter(uri: URI): boolean {
       if (indexOf(uri) !== -1) return false;

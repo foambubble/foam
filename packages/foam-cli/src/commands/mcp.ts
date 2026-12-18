@@ -1,10 +1,6 @@
 import path from 'node:path';
 import { FoamMcpServer, StdioServerTransport } from '@foam/mcp';
-import {
-  ITelemetryReporter,
-  Logger,
-  NoopTelemetryReporter,
-} from '@foam/core';
+import { ITelemetryReporter, Logger, NoopTelemetryReporter } from '@foam/core';
 import { loadWorkspaceFromDirectory } from '../support/filesystem';
 import { createNodeQueryStore } from '../support/node-query-store';
 import { NodeWatcher } from '../support/watcher';
@@ -66,12 +62,9 @@ export async function runMcpCommand(
 ): Promise<number> {
   // The MCP transport owns stdout — anything written there is interpreted
   // as protocol messages. Send our own logs to stderr only.
-  const logLevel = (process.env.FOAM_LOG_LEVEL as
-    | 'debug'
-    | 'info'
-    | 'warn'
-    | 'error'
-    | undefined) ?? 'error';
+  const logLevel =
+    (process.env.FOAM_LOG_LEVEL as
+      'debug' | 'info' | 'warn' | 'error' | undefined) ?? 'error';
   Logger.setLevel(logLevel);
 
   const rootDir = path.resolve(args.workspaceDir);

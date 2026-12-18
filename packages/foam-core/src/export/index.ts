@@ -65,9 +65,7 @@ const materialiseRoutes = (context: ExportContext): ExportedRoute[] =>
   context.notes
     .map(note => {
       const location = context.locations.get(note.uri.path);
-      return location
-        ? { sourceUri: note.uri, route: location.href }
-        : null;
+      return location ? { sourceUri: note.uri, route: location.href } : null;
     })
     .filter((entry): entry is ExportedRoute => entry !== null);
 

@@ -32,7 +32,7 @@ describe('handleActiveResourceChange', () => {
   const makePanel = () =>
     ({
       webview: { postMessage: vi.fn() },
-    } as unknown as vscode.WebviewPanel);
+    }) as unknown as vscode.WebviewPanel;
 
   const makeWorkspace = () => new FoamWorkspace([URI.file('/')]);
 
@@ -362,7 +362,10 @@ describe('graph data folders (#452)', () => {
     const inA = createTestNote({ uri: '/a/notes/one.md' });
     const inB = createTestNote({ uri: '/b/notes/two.md' });
     workspace.set(inA).set(inB);
-    const foam = { workspace, graph: FoamGraph.fromWorkspace(workspace) } as any;
+    const foam = {
+      workspace,
+      graph: FoamGraph.fromWorkspace(workspace),
+    } as any;
     const panel = {
       webview: { postMessage: vi.fn() },
     } as unknown as vscode.WebviewPanel;
@@ -417,7 +420,7 @@ describe('graph view state persistence', () => {
     ({
       title,
       webview: { postMessage: vi.fn() },
-    } as unknown as vscode.WebviewPanel);
+    }) as unknown as vscode.WebviewPanel;
 
   // AC-5: a changed preference is restored for the same view; another view
   // gets its own (empty) state, not this one's
@@ -531,7 +534,12 @@ describe('graph view state persistence', () => {
     });
     const panel = makeStatePanel('Foam Graph');
 
-    await createWebviewMessageHandler(panel, makeFoam(), memento, undefined)({
+    await createWebviewMessageHandler(
+      panel,
+      makeFoam(),
+      memento,
+      undefined
+    )({
       type: 'webviewDidResetViewState',
       payload: { viewName: 'Journal' },
     });
@@ -577,7 +585,11 @@ describe('postRestyledView', () => {
         if (key === 'style') return { background: '#000000' };
         if (key === 'views')
           return [
-            { name: 'Clean', show: { tag: { enabled: false } }, groups: [group] },
+            {
+              name: 'Clean',
+              show: { tag: { enabled: false } },
+              groups: [group],
+            },
           ];
         return undefined;
       },
@@ -600,7 +612,7 @@ describe('retargetGraphPanel', () => {
     ({
       title,
       webview: { postMessage: vi.fn() },
-    } as unknown as vscode.WebviewPanel);
+    }) as unknown as vscode.WebviewPanel;
 
   it('restores the target view state when the view changes', async () => {
     const memento = new MapBasedMemento();

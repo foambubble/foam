@@ -1,7 +1,4 @@
-import {
-  ITelemetryReporter,
-  bucketDuration,
-} from '@foam/core';
+import { ITelemetryReporter, bucketDuration } from '@foam/core';
 
 /**
  * Wraps a tool handler to fire `mcp.tool-invoked` (and `mcp.error` on

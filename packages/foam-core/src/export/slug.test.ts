@@ -52,9 +52,9 @@ describe('slugifyUrlPath', () => {
     });
 
     it('lowercases and slugifies the stem but leaves the extension intact', () => {
-      expect(
-        slugifyUrlPath('foo bar.PNG', { preserveExtension: true })
-      ).toBe('foo-bar.png');
+      expect(slugifyUrlPath('foo bar.PNG', { preserveExtension: true })).toBe(
+        'foo-bar.png'
+      );
     });
 
     it('is a no-op on already-kebab paths', () => {
@@ -64,9 +64,9 @@ describe('slugifyUrlPath', () => {
     });
 
     it('treats a filename with no dot as plain (no extension to preserve)', () => {
-      expect(
-        slugifyUrlPath('docs/README', { preserveExtension: true })
-      ).toBe('docs/readme');
+      expect(slugifyUrlPath('docs/README', { preserveExtension: true })).toBe(
+        'docs/readme'
+      );
     });
   });
 });

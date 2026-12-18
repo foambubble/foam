@@ -114,13 +114,18 @@ export function formatGrepText(
 
     if (context > 0) {
       // Separator between match groups
-      if (prevUri !== null && (prevUri !== match.uri || match.line > prevMatchLine + context * 2 + 1)) {
+      if (
+        prevUri !== null &&
+        (prevUri !== match.uri || match.line > prevMatchLine + context * 2 + 1)
+      ) {
         lines.push(dim('--'));
       }
 
       for (let i = 0; i < (match.context_before ?? []).length; i++) {
         const ctxLineNum = match.line - match.context_before!.length + i;
-        lines.push(`${pathColor(rel)}${dim(`-${ctxLineNum}-`)} ${match.context_before![i]}`);
+        lines.push(
+          `${pathColor(rel)}${dim(`-${ctxLineNum}-`)} ${match.context_before![i]}`
+        );
       }
     }
 
@@ -132,7 +137,9 @@ export function formatGrepText(
 
     if (context > 0) {
       for (let i = 0; i < (match.context_after ?? []).length; i++) {
-        lines.push(`${pathColor(rel)}${dim(`-${match.line + 1 + i}-`)} ${match.context_after![i]}`);
+        lines.push(
+          `${pathColor(rel)}${dim(`-${match.line + 1 + i}-`)} ${match.context_after![i]}`
+        );
       }
     }
 

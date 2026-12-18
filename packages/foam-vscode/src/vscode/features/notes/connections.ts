@@ -57,6 +57,41 @@ export default async function activate(
   context.subscriptions.push(
     provider,
     treeView,
+    vscode.commands.registerCommand(
+      `foam-vscode.views.connections.show:all-links`,
+      () => {
+        provider.show.update('all links');
+        provider.refresh();
+      }
+    ),
+    vscode.commands.registerCommand(
+      `foam-vscode.views.connections.show:backlinks`,
+      () => {
+        provider.show.update('backlinks');
+        provider.refresh();
+      }
+    ),
+    vscode.commands.registerCommand(
+      `foam-vscode.views.connections.show:forward-links`,
+      () => {
+        provider.show.update('forward links');
+        provider.refresh();
+      }
+    ),
+    vscode.commands.registerCommand(
+      `foam-vscode.views.connections.include:notes-only`,
+      () => {
+        provider.include.update('notes-only');
+        provider.refresh();
+      }
+    ),
+    vscode.commands.registerCommand(
+      `foam-vscode.views.connections.include:all`,
+      () => {
+        provider.include.update('all');
+        provider.refresh();
+      }
+    ),
     ...instrumentTreeView(treeView, 'connections'),
     foam.graph.onDidUpdate(() => provider.refresh()),
     onDidChangeActiveTab(() => onActiveTabChanged()),
@@ -78,8 +113,7 @@ export class ConnectionsTreeDataProvider extends BaseTreeProvider<vscode.TreeIte
   constructor(
     private workspace: FoamWorkspace,
     private graph: FoamGraph,
-    public state: vscode.Memento,
-    registerCommands = true // for testing. don't love it, but will do for now
+    public state: vscode.Memento
   ) {
     super();
     this.show = new ContextMemento<'all links' | 'backlinks' | 'forward links'>(
@@ -91,46 +125,6 @@ export class ConnectionsTreeDataProvider extends BaseTreeProvider<vscode.TreeIte
       this.state,
       `foam-vscode.views.connections.include`,
       'all'
-    );
-    if (!registerCommands) {
-      return;
-    }
-    this.disposables.push(
-      vscode.commands.registerCommand(
-        `foam-vscode.views.connections.show:all-links`,
-        () => {
-          this.show.update('all links');
-          this.refresh();
-        }
-      ),
-      vscode.commands.registerCommand(
-        `foam-vscode.views.connections.show:backlinks`,
-        () => {
-          this.show.update('backlinks');
-          this.refresh();
-        }
-      ),
-      vscode.commands.registerCommand(
-        `foam-vscode.views.connections.show:forward-links`,
-        () => {
-          this.show.update('forward links');
-          this.refresh();
-        }
-      ),
-      vscode.commands.registerCommand(
-        `foam-vscode.views.connections.include:notes-only`,
-        () => {
-          this.include.update('notes-only');
-          this.refresh();
-        }
-      ),
-      vscode.commands.registerCommand(
-        `foam-vscode.views.connections.include:all`,
-        () => {
-          this.include.update('all');
-          this.refresh();
-        }
-      )
     );
   }
 

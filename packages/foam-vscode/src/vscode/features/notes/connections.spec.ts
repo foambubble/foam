@@ -46,8 +46,7 @@ describe('Backlinks panel', () => {
   const provider = new ConnectionsTreeDataProvider(
     ws,
     graph,
-    new MapBasedMemento(),
-    false
+    new MapBasedMemento()
   );
 
   afterAll(async () => {
@@ -120,11 +119,11 @@ describe('Backlinks panel', () => {
   });
   it('remembers the show choice across instances', async () => {
     const memento = new MapBasedMemento();
-    const first = new ConnectionsTreeDataProvider(ws, graph, memento, false);
+    const first = new ConnectionsTreeDataProvider(ws, graph, memento);
     await first.show.update('backlinks');
     first.dispose();
 
-    const second = new ConnectionsTreeDataProvider(ws, graph, memento, false);
+    const second = new ConnectionsTreeDataProvider(ws, graph, memento);
     expect(second.show.get()).toEqual('backlinks');
     second.dispose();
   });
@@ -160,8 +159,7 @@ describe('Backlinks panel', () => {
       const localProvider = new ConnectionsTreeDataProvider(
         localWs,
         localGraph,
-        new MapBasedMemento(),
-        false
+        new MapBasedMemento()
       );
       localProvider.target = target.uri;
       const cleanup = () => {

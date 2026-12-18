@@ -8,7 +8,9 @@ const DEFAULT_TEMPLATE_PATH =
 
 const matcherForTemplate = (filepath: string) => {
   const parts = partsFromTemplateFilepath(filepath);
-  return parts && dailyNotePathMatcher(parts);
+  const match = parts && dailyNotePathMatcher(parts);
+  assert(match, `no matcher for ${filepath}`);
+  return match;
 };
 
 describe('inverting a daily note template filepath', () => {
@@ -114,6 +116,7 @@ describe('inverting a daily note template filepath', () => {
     const parts = partsFromTemplateFilepath(
       '/journal/${FOAM_DATE_YEAR}-${FOAM_DATE_MONTH}.md'
     );
+    assert(parts);
     expect(dailyNotePathMatcher(parts)).toBeUndefined();
   });
 });

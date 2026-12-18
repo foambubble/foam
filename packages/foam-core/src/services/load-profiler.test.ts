@@ -25,11 +25,16 @@ const deferredReads = (profiler: LoadProfiler) => {
       pending.set(uri.path, { resolve, reject })
     );
   const instrumented = profiler.instrumentDataStore(dataStore);
+  const pendingRead = (path: string) => {
+    const read = pending.get(path);
+    assert(read, `no read of ${path} is pending`);
+    return read;
+  };
   return {
     start: (path: string) => instrumented.read(URI.file(path)),
     settle: (path: string, content: string) =>
-      pending.get(path).resolve(content),
-    fail: (path: string, error: Error) => pending.get(path).reject(error),
+      pendingRead(path).resolve(content),
+    fail: (path: string, error: Error) => pendingRead(path).reject(error),
   };
 };
 

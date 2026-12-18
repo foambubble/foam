@@ -21,6 +21,7 @@ describe('generateHeadings', () => {
 
     const actual = generateHeading(note, content, '\n');
 
+    assert(actual);
     expect(actual.range).toEqual(Range.create(3, 0, 3, 0));
   });
 
@@ -30,6 +31,7 @@ describe('generateHeadings', () => {
 
     const actual = generateHeading(note, content, '\n');
 
+    assert(actual);
     expect(actual.range).toEqual(Range.create(4, 0, 4, 0));
   });
 
@@ -39,6 +41,7 @@ describe('generateHeadings', () => {
 
     const actual = generateHeading(note, content, '\n');
 
+    assert(actual);
     expect(actual.range).toEqual(Range.create(0, 0, 0, 0));
   });
 });

@@ -159,17 +159,17 @@ foam_template:
 
   it('creates the note where and as the openDailyNote settings did, from the template that reproduces them', async () => {
     const templateUri = URI.file('/workspace/.foam/templates/daily-note.md');
-    const readFile = makeReadFile({
-      [templateUri.toFsPath()]: legacyDailyNoteTemplate(
-        {
-          directory: 'diary',
-          filenameFormat: 'dd-mm-yyyy',
-          fileExtension: 'markdown',
-          titleFormat: 'fullDate',
-        },
-        [URI.file('/workspace')]
-      ),
-    });
+    const template = legacyDailyNoteTemplate(
+      {
+        directory: 'diary',
+        filenameFormat: 'dd-mm-yyyy',
+        fileExtension: 'markdown',
+        titleFormat: 'fullDate',
+      },
+      [URI.file('/workspace')]
+    );
+    assert(template);
+    const readFile = makeReadFile({ [templateUri.toFsPath()]: template });
 
     const result = await resolveDailyNote(
       date,
@@ -196,9 +196,9 @@ foam_template:
     'creates the note where the openDailyNote settings did, from the template that reproduces them, for %s',
     async (_, directory, roots, expected) => {
       const templateUri = roots[0].joinPath('.foam', 'templates', 'daily-note.md');
-      const readFile = makeReadFile({
-        [templateUri.toFsPath()]: legacyDailyNoteTemplate({ directory }, roots),
-      });
+      const template = legacyDailyNoteTemplate({ directory }, roots);
+      assert(template);
+      const readFile = makeReadFile({ [templateUri.toFsPath()]: template });
 
       const result = await resolveDailyNote(
         date,

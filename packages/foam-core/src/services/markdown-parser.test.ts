@@ -4,6 +4,7 @@ import {
   ParserCache,
   ParserCacheEntry,
   ParserPlugin,
+  ParseSample,
 } from './markdown-parser';
 import { NoteLinkDefinition, Resource, ResourceLink } from '../model/note';
 import { Logger } from '../utils/log';
@@ -276,7 +277,7 @@ I link to an [interesting topic][1] and an [[internal-note]]
       const externalLink = note.links.find(
         l => l.rawText === '[interesting topic][1]'
       );
-      expect(externalLink).toBeDefined();
+      assert(externalLink);
       expect(externalLink.type).toEqual('external');
       expect(ResourceLink.isResolvedReference(externalLink)).toBe(true);
       const def = externalLink.definition as NoteLinkDefinition;
@@ -665,6 +666,7 @@ tags: [foobar, foo]
 content`);
       expect(noteA.tags.map(t => t.label).sort()).toEqual(['foo', 'foobar']);
       const foo = noteA.tags.find(t => t.label === 'foo');
+      assert(foo);
       // must point at the standalone 'foo', not the prefix of 'foobar'
       expect(foo.range).toEqual(Range.create(1, 15, 1, 18));
     });
@@ -1060,7 +1062,7 @@ and some content`
   });
   describe('Parse observer', () => {
     it('reports the size of every parsed note', () => {
-      const samples = [];
+      const samples: ParseSample[] = [];
       const parser = createMarkdownParser([], undefined, s => samples.push(s));
       const content = '# Title\nsome content';
 
@@ -1073,7 +1075,7 @@ and some content`
     });
 
     it('reports a single sample per parse when a cache is in use', () => {
-      const samples = [];
+      const samples: ParseSample[] = [];
       const parser = createMarkdownParser([], createCache(), s =>
         samples.push(s)
       );
@@ -1084,7 +1086,7 @@ and some content`
     });
 
     it('distinguishes a cache hit from a re-parse', () => {
-      const samples = [];
+      const samples: ParseSample[] = [];
       const uri = URI.file('/path/to/a.md');
       const parser = createMarkdownParser([], createCache(), s =>
         samples.push(s)
@@ -1323,7 +1325,7 @@ describe('block anchor extraction', () => {
       `- Parent item ^myblock\n  - Child 1\n  - Child 2\n- Another item`
     );
     const block = note.blocks.find(b => b.id === 'myblock');
-    expect(block).toBeDefined();
+    assert(block);
     expect(block.type).toBe('list-item');
     // Range must cover all sub-items (lines 0-2, not just line 0)
     expect(block.range.start.line).toBe(0);
@@ -1336,7 +1338,7 @@ describe('block anchor extraction', () => {
       `- Parent item\n  - Child ^childblock\n    - Grandchild\n- Another item`
     );
     const block = note.blocks.find(b => b.id === 'childblock');
-    expect(block).toBeDefined();
+    assert(block);
     expect(block.type).toBe('list-item');
     expect(block.range.start.line).toBe(1);
     expect(block.range.end.line).toBeGreaterThan(1); // includes grandchild
@@ -1349,7 +1351,7 @@ describe('block anchor extraction', () => {
       `## My Heading ^headingblock\n\nSome content`
     );
     const block = note.blocks.find(b => b.id === 'headingblock');
-    expect(block).toBeDefined();
+    assert(block);
     expect(block.type).toBe('heading');
     // heading block range is just the heading line, not the section content
     expect(block.range.start.line).toBe(0);
@@ -1371,7 +1373,7 @@ describe('block anchor extraction', () => {
       `> This is a quote ^quoteblock`
     );
     const block = note.blocks.find(b => b.id === 'quoteblock');
-    expect(block).toBeDefined();
+    assert(block);
     expect(block.type).toBe('blockquote');
     expect(block.range.start.line).toBe(0);
     expect(block.range.end.line).toBe(0);
@@ -1383,7 +1385,7 @@ describe('block anchor extraction', () => {
       `> Line one\n> Line two ^quotemulti`
     );
     const block = note.blocks.find(b => b.id === 'quotemulti');
-    expect(block).toBeDefined();
+    assert(block);
     expect(block.type).toBe('blockquote');
     expect(block.range.start.line).toBe(0);
     expect(block.range.end.line).toBe(1);
@@ -1422,7 +1424,7 @@ describe('block anchor extraction', () => {
       `First paragraph ^dup\n\nSecond paragraph ^dup`
     );
     const found = Resource.findBlock(note, 'dup');
-    expect(found).not.toBeNull();
+    assert(found);
     expect(found.range.start.line).toBe(0);
   });
 
@@ -1486,7 +1488,7 @@ describe('block anchor extraction', () => {
         '```js\nconsole.log("hi");\n```\n^mycode'
       );
       const block = note.blocks.find(b => b.id === 'mycode');
-      expect(block).toBeDefined();
+      assert(block);
       expect(block.type).toBe('code');
       expect(block.range.start.line).toBe(0);
       expect(block.range.end.line).toBe(2);
@@ -1498,7 +1500,7 @@ describe('block anchor extraction', () => {
         '| A | B |\n| - | - |\n| 1 | 2 |\n^mytable'
       );
       const block = note.blocks.find(b => b.id === 'mytable');
-      expect(block).toBeDefined();
+      assert(block);
       expect(block.type).toBe('table');
       expect(block.range.start.line).toBe(0);
       expect(block.range.end.line).toBe(2);
@@ -1510,7 +1512,7 @@ describe('block anchor extraction', () => {
         '- Item one\n- Item two\n- Item three\n^mylist'
       );
       const block = note.blocks.find(b => b.id === 'mylist');
-      expect(block).toBeDefined();
+      assert(block);
       expect(block.type).toBe('list');
       expect(block.range.start.line).toBe(0);
       // Range should not include the ^id line
@@ -1523,7 +1525,7 @@ describe('block anchor extraction', () => {
         '```js\ncode();\n```\n\n^mycode'
       );
       const block = note.blocks.find(b => b.id === 'mycode');
-      expect(block).toBeDefined();
+      assert(block);
       expect(block.type).toBe('code');
     });
 
@@ -1533,7 +1535,7 @@ describe('block anchor extraction', () => {
         '| A | B |\n| - | - |\n| 1 | 2 |\n\n^mytable'
       );
       const block = note.blocks.find(b => b.id === 'mytable');
-      expect(block).toBeDefined();
+      assert(block);
       expect(block.type).toBe('table');
     });
 
@@ -1559,7 +1561,7 @@ describe('block anchor extraction', () => {
         '> First line\n> Second line\n^myquote'
       );
       const block = note.blocks.find(b => b.id === 'myquote');
-      expect(block).toBeDefined();
+      assert(block);
       expect(block.type).toBe('blockquote');
       // Range should not include the ^id line
       expect(block.range.start.line).toBe(0);
@@ -1576,7 +1578,7 @@ describe('block anchor extraction', () => {
         '> First line\n> Second line\n\n^myquote'
       );
       const block = note.blocks.find(b => b.id === 'myquote');
-      expect(block).toBeDefined();
+      assert(block);
       expect(block.type).toBe('blockquote');
       expect(block.range.start.line).toBe(0);
       expect(block.range.end.line).toBe(1);
@@ -1588,7 +1590,7 @@ describe('block anchor extraction', () => {
         '> First line\n> Second line\n> ^myquote'
       );
       const block = note.blocks.find(b => b.id === 'myquote');
-      expect(block).toBeDefined();
+      assert(block);
       expect(block.type).toBe('blockquote');
       // Range should not include the ^id line
       expect(block.range.start.line).toBe(0);
@@ -1607,9 +1609,9 @@ describe('block anchor extraction', () => {
       );
       const b1 = note.blocks.find(b => b.id === 'block1');
       const b2 = note.blocks.find(b => b.id === 'block2');
-      expect(b1).toBeDefined();
+      assert(b1);
       expect(b1.type).toBe('code');
-      expect(b2).toBeDefined();
+      assert(b2);
       expect(b2.type).toBe('table');
     });
   });

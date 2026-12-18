@@ -87,7 +87,7 @@ Some of these are checks, and a failing check says what to do instead. When the 
 | `foam-core` tests don't mock modules (`vi.mock`): pass the dependency in, or use the real thing                        | `foam/no-module-mocks`        |
 | `foam-core` imports no Node built-ins; `foam-vscode` uses `workspace.fs`, and its domain folders don't import `vscode` | `no-restricted-imports`       |
 | Every lint rule is an error or off, and no disable directive is unused                                                 | the `lint` scripts' flags     |
-| Strict TypeScript in `foam-core`, `foam-cli` and `foam-mcp`                                                            | `tsc`                         |
+| Strict TypeScript in `foam-core` (its tests too), `foam-cli` and `foam-mcp`                                            | `tsc`                         |
 
 **`packages/foam-core` is the platform-agnostic core.** No `vscode` import. No Node `path` — it runs in browser and React Native too, so use the POSIX-safe helpers in `src/utils/path.ts` (`relativeTo`, `joinPath`, `getBasename`, `getExtension`, `getDirectory`). vm-dependent scripting exports (`TemplateLoader`, `resolveDailyNote`, `noteCreate`, `renderJsQuery`) live behind the `@foam/core/scripting` subpath to keep the main barrel bundler-safe.
 

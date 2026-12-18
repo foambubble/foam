@@ -75,7 +75,7 @@ describe('Workspace resources', () => {
       ['note2', '/note2.md'],
     ]) {
       expect(ws.listByIdentifier(reference)[0].uri.path).toEqual(path);
-      expect(ws.find(reference).uri.path).toEqual(path);
+      expect(ws.find(reference)?.uri.path).toEqual(path);
     }
   });
 
@@ -85,6 +85,7 @@ describe('Workspace resources', () => {
       .set(createTestNote({ uri: 'file.md' }));
 
     const res = ws.find('test-file#my-section');
+    assert(res);
     expect(res.uri.fragment).toEqual('my-section');
   });
 
@@ -92,7 +93,7 @@ describe('Workspace resources', () => {
     const noteA = createTestNote({ uri: '/a/path/to/file.md' });
     const ws = createTestWorkspace().set(noteA);
 
-    expect(ws.find('/a/path/to/file.md').uri.path).toEqual(noteA.uri.path);
+    expect(ws.find('/a/path/to/file.md')?.uri.path).toEqual(noteA.uri.path);
   });
 });
 
@@ -304,7 +305,7 @@ describe('find in multi-root workspaces', () => {
     ws.set(note);
 
     const found = ws.find('/shared/file.md');
-    expect(found).not.toBeNull();
+    assert(found);
     expect(found.uri.path).toBe('/workspace2/shared/file.md');
   });
 
@@ -318,7 +319,7 @@ describe('find in multi-root workspaces', () => {
     ws.set(noteA).set(noteB);
 
     const found = ws.find('/shared/file.md');
-    expect(found).not.toBeNull();
+    assert(found);
     expect(found.uri.path).toBe('/workspace1/shared/file.md');
   });
 
@@ -332,7 +333,7 @@ describe('find in multi-root workspaces', () => {
     ws.set(note);
 
     const found = ws.find('/notes/file.md');
-    expect(found).not.toBeNull();
+    assert(found);
     expect(found.uri.path).toBe('/workspace3/notes/file.md');
   });
 });
@@ -505,7 +506,7 @@ describe('find with workspace-relative absolute paths', () => {
 
     // workspace-relative absolute path → should resolve to /workspace/journal/file.md
     const found = ws.find('/journal/file.md');
-    expect(found).not.toBeNull();
+    assert(found);
     expect(found.uri.path).toBe('/workspace/journal/file.md');
   });
 
@@ -516,7 +517,7 @@ describe('find with workspace-relative absolute paths', () => {
     ws.set(note);
 
     const found = ws.find('/journal/file');
-    expect(found).not.toBeNull();
+    assert(found);
     expect(found.uri.path).toBe('/workspace/journal/file.md');
   });
 
@@ -527,7 +528,7 @@ describe('find with workspace-relative absolute paths', () => {
     ws.set(note);
 
     const found = ws.find('/workspace/journal/file.md');
-    expect(found).not.toBeNull();
+    assert(found);
     expect(found.uri.path).toBe('/workspace/journal/file.md');
   });
 });
@@ -709,8 +710,8 @@ describe('Case-variant filenames in the same directory (case-sensitive filesyste
     ws.set(createTestNote({ uri: '/a/Note.md', title: 'Upper' }));
     ws.set(createTestNote({ uri: '/a/note.md', title: 'Lower' }));
 
-    expect(ws.find(URI.file('/a/Note.md')).title).toEqual('Upper');
-    expect(ws.find(URI.file('/a/note.md')).title).toEqual('Lower');
+    expect(ws.find(URI.file('/a/Note.md'))?.title).toEqual('Upper');
+    expect(ws.find(URI.file('/a/note.md'))?.title).toEqual('Lower');
   });
 
   it('deletes only the exact-case match when variants coexist', () => {
@@ -720,6 +721,7 @@ describe('Case-variant filenames in the same directory (case-sensitive filesyste
 
     const deleted = ws.delete(URI.file('/a/note.md'));
 
+    assert(deleted);
     expect(deleted.uri.path).toEqual('/a/note.md');
     expect(ws.list().map(r => r.uri.path)).toEqual(['/a/Note.md']);
   });
@@ -728,7 +730,7 @@ describe('Case-variant filenames in the same directory (case-sensitive filesyste
     const ws = createTestWorkspace();
     ws.set(createTestNote({ uri: '/a/page.md' }));
 
-    expect(ws.find(URI.file('/a/PAGE.md')).uri.path).toEqual('/a/page.md');
+    expect(ws.find(URI.file('/a/PAGE.md'))?.uri.path).toEqual('/a/page.md');
   });
 
   it('lists both case variants under the shared identifier', () => {

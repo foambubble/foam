@@ -212,7 +212,9 @@ describe('getFrontMatterRange', () => {
     ]);
     const parsed = (markdown: string) => {
       parser.parse(URI.file('/note.md'), markdown);
-      const yaml = tree.children.find(node => node.type === 'yaml');
+      const yaml = tree.children.find(
+        (node: { type: string }) => node.type === 'yaml'
+      );
       if (!yaml) {
         return null;
       }

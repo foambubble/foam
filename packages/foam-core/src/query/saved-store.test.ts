@@ -64,6 +64,7 @@ describe('QueryStore', () => {
       expect(uri.path).toContain(`${QUERIES_DIR}/wip.yaml`);
 
       const loaded = await queryStore.load(uri);
+      assert(loaded);
       expect(loaded.errors).toEqual([]);
       expect(loaded.query.id).toBe('wip');
       expect(loaded.query.descriptor.filter).toBe('#wip');
@@ -109,6 +110,7 @@ describe('QueryStore', () => {
       const uri = ROOT.joinPath(QUERIES_DIR, 'wip.yaml');
       await dataStore.write(uri, 'filter: "#wip"\nbogus: 42\n');
       const result = await queryStore.load(uri);
+      assert(result);
       expect(result.errors).toEqual(['Unknown field "bogus"']);
       expect(result.query.descriptor.filter).toBe('#wip');
     });

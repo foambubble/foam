@@ -1,0 +1,15 @@
+{
+  // Type-checks the tests, benchmarks and fixtures the build excludes, resolved
+  // as Vitest loads them: as ES modules, through Vite. `allowJs` types the
+  // shared scripts they import from those scripts' JSDoc.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "module": "preserve",
+    "moduleResolution": "bundler",
+    "allowJs": true,
+    "rootDir": "../.."
+  },
+  "include": ["src", "test", "types/untyped-modules.d.ts"],
+  "exclude": ["node_modules"]
+}

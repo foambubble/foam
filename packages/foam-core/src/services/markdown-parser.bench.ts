@@ -101,7 +101,9 @@ const isAB = parserCandidates.length > 1;
 function benchParse(candidate: ParserCandidate, doc: string) {
   let counter = 0;
   // Append a changing suffix so nothing can short-circuit the parse.
-  return () => candidate.parser.parse(uri, `${doc} ${counter++}`);
+  return () => {
+    candidate.parser.parse(uri, `${doc} ${counter++}`);
+  };
 }
 
 if (isAB) {

@@ -1,7 +1,7 @@
 import { bootstrap } from './foam';
 import { Emitter } from '../common/event';
 import { URI } from './uri';
-import { GenericDataStore, IMatcher, IWatcher } from '../services/datastore';
+import { IMatcher, IWatcher } from '../services/datastore';
 import { GlobMatcher } from '../services/glob-matcher';
 import { ResourceParser } from './note';
 import { ResourceProvider } from './provider';
@@ -81,10 +81,7 @@ const DEBOUNCE_SETTLE_MS = 300;
 async function bootstrapWithWatcher(matcher: IMatcher) {
   const watcher = new FakeWatcher();
   // An empty datastore: bootstrap does no file I/O during load.
-  const dataStore = new GenericDataStore(
-    async () => [],
-    async () => null
-  );
+  const dataStore = new InMemoryDataStore();
   const foam = await bootstrap({
     roots: [URI.file('/workspace')],
     matcher,
@@ -198,10 +195,7 @@ describe('bootstrap change-event handling', () => {
   it('keeps the latest content when two change events race on the same file', async () => {
     const matcher = new CountingMatcher();
     const watcher = new FakeWatcher();
-    const dataStore = new GenericDataStore(
-      async () => [],
-      async () => null
-    );
+    const dataStore = new InMemoryDataStore();
 
     // The first fetch is slow, the second fast: without per-URI
     // serialization the slow first read finishes last and wins
@@ -238,7 +232,7 @@ describe('bootstrap change-event handling', () => {
       watcher.fireChange(uri);
       await flush(DEBOUNCE_SETTLE_MS);
 
-      expect(foam.workspace.find(uri).title).toEqual('v2');
+      expect(foam.workspace.find(uri)?.title).toEqual('v2');
     } finally {
       foam.dispose();
     }
@@ -248,11 +242,8 @@ describe('bootstrap change-event handling', () => {
 describe('bootstrap deletes during a watcher read', () => {
   async function bootstrapWithHeldFetch() {
     const watcher = new FakeWatcher();
-    const dataStore = new GenericDataStore(
-      async () => [],
-      async () => null
-    );
-    let releaseFetch: () => void;
+    const dataStore = new InMemoryDataStore();
+    let releaseFetch = () => {};
     const fetchHeld = new Promise<void>(resolve => (releaseFetch = resolve));
     const heldProvider: ResourceProvider = {
       supports: () => true,
@@ -421,7 +412,7 @@ describe('bootstrap defaults', () => {
         '/workspace/note.md note',
         '/workspace/paper.pdf attachment',
       ]);
-      expect(foam.workspace.find('note').title).toEqual('Note');
+      expect(foam.workspace.find('note')?.title).toEqual('Note');
       expect([...foam.graph.placeholders.keys()]).toEqual(['missing']);
     } finally {
       foam.dispose();

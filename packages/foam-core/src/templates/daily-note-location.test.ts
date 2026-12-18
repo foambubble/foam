@@ -318,15 +318,16 @@ describe('a template that keeps daily notes where the openDailyNote settings put
       ROOTS
     );
 
+    assert(filepath);
     expect(await new Resolver(new Map(), OCT_7).resolveText(filepath)).toBe(
       '/cost $1 {x}/2026-10-07.md'
     );
   });
 
   it('is a template whose filepath is the one built from the settings', () => {
-    const [metadata] = extractFoamTemplateFrontmatterMetadata(
-      legacyDailyNoteTemplate(ALL_LEGACY_SETTINGS, ROOTS)
-    );
+    const template = legacyDailyNoteTemplate(ALL_LEGACY_SETTINGS, ROOTS);
+    assert(template);
+    const [metadata] = extractFoamTemplateFrontmatterMetadata(template);
 
     expect(metadata.get('filepath')).toBe(
       legacyDailyNoteFilepath(ALL_LEGACY_SETTINGS, ROOTS)
@@ -334,11 +335,12 @@ describe('a template that keeps daily notes where the openDailyNote settings put
   });
 
   it('keeps the previous daily note findable where the settings put daily notes', () => {
-    const template = markdownTemplate(
-      legacyDailyNoteTemplate(ALL_LEGACY_SETTINGS, ROOTS)
-    );
+    const legacy = legacyDailyNoteTemplate(ALL_LEGACY_SETTINGS, ROOTS);
+    assert(legacy);
 
-    expect(matches(template, '/diary/07-10-2026.markdown')).toEqual(OCT_7);
+    expect(
+      matches(markdownTemplate(legacy), '/diary/07-10-2026.markdown')
+    ).toEqual(OCT_7);
   });
 });
 

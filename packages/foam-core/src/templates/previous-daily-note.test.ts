@@ -31,6 +31,7 @@ describe('findPreviousDailyNote', () => {
       new Date(2026, 8, 16)
     );
 
+    assert(previous);
     expect(previous.path).toEqual('/workspace/journal/2026-09-14.md');
   });
 
@@ -47,6 +48,7 @@ describe('findPreviousDailyNote', () => {
       new Date(2026, 8, 15)
     );
 
+    assert(previous);
     expect(previous.path).toEqual('/workspace/journal/2026-09-14.md');
   });
 
@@ -63,6 +65,7 @@ describe('findPreviousDailyNote', () => {
       new Date(2026, 8, 16, 14, 30)
     );
 
+    assert(previous);
     expect(previous.path).toEqual('/workspace/journal/2026-09-14.md');
   });
 
@@ -75,6 +78,7 @@ describe('findPreviousDailyNote', () => {
       new Date(2026, 8, 16)
     );
 
+    assert(previous);
     expect(previous.path).toEqual('/workspace/journal/2019-03-04.md');
   });
 
@@ -87,6 +91,7 @@ describe('findPreviousDailyNote', () => {
       new Date(2026, 8, 16)
     );
 
+    assert(previous);
     expect(workspace.getIdentifier(previous)).toEqual('2026-09-14');
   });
 
@@ -208,6 +213,7 @@ describe('dailyNoteDateMatcher', () => {
     const workspace = workspaceWith([]);
 
     const dateOf = dailyNoteDateMatcher(workspace, pattern);
+    assert(dateOf);
 
     expect(dateOf(URI.file('/workspace/journal/2026-09-14.md'))).toEqual(
       new Date(2026, 8, 14)
@@ -222,6 +228,7 @@ describe('dailyNoteDateMatcher', () => {
     const workspace = createTestWorkspace([URI.file('/home/me/notes')]);
 
     const dateOf = dailyNoteDateMatcher(workspace, inNotesRoot);
+    assert(dateOf);
 
     expect(dateOf(URI.file('/home/me/notes/journal/2026-10-07.md'))).toEqual(
       new Date(2026, 9, 7)
@@ -232,6 +239,7 @@ describe('dailyNoteDateMatcher', () => {
     const workspace = createTestWorkspace([URI.file('/home/me/journal')]);
 
     const dateOf = dailyNoteDateMatcher(workspace, dailyNotePattern(undefined));
+    assert(dateOf);
 
     expect(dateOf(URI.file('/home/me/journal/journal/2026-09-14.md'))).toEqual(
       new Date(2026, 8, 14)
@@ -245,6 +253,7 @@ describe('dailyNoteDateMatcher', () => {
     ]);
 
     const dateOf = dailyNoteDateMatcher(workspace, inNotesRoot);
+    assert(dateOf);
 
     expect(dateOf(URI.file('/home/me/notes/journal/2026-09-14.md'))).toEqual(
       new Date(2026, 8, 14)

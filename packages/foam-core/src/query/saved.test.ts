@@ -23,11 +23,13 @@ describe('parseQuery', () => {
   it('uses the provided name when present', () => {
     const result = parseQuery('wip', 'name: My WIP Notes\nfilter: "#wip"\n');
     expect(result.errors).toEqual([]);
+    assert(result.query);
     expect(result.query.name).toBe('My WIP Notes');
   });
 
   it('falls back to humanized id when name is missing', () => {
     const result = parseQuery('research-notes', 'filter: "#research"\n');
+    assert(result.query);
     expect(result.query.name).toBe('Research Notes');
   });
 
@@ -36,6 +38,7 @@ describe('parseQuery', () => {
       'research-notes',
       'name: "   "\nfilter: "#research"\n'
     );
+    assert(result.query);
     expect(result.query.name).toBe('Research Notes');
   });
 
@@ -44,6 +47,7 @@ describe('parseQuery', () => {
       'wip',
       'description: Notes I am editing\nfilter: "#wip"\n'
     );
+    assert(result.query);
     expect(result.query.description).toBe('Notes I am editing');
   });
 
@@ -60,6 +64,7 @@ select: [title, tags]
 `;
     const result = parseQuery('wip', yaml);
     expect(result.errors).toEqual([]);
+    assert(result.query);
     expect(result.query.descriptor).toEqual({
       filter: {
         and: [{ tag: '#wip' }, { not: { tag: '#archive' } }],
@@ -73,6 +78,7 @@ select: [title, tags]
   it('reports unknown fields as errors but still parses the rest', () => {
     const result = parseQuery('wip', 'filter: "#wip"\nbogus: 42\n');
     expect(result.errors).toEqual(['Unknown field "bogus"']);
+    assert(result.query);
     expect(result.query.descriptor.filter).toBe('#wip');
   });
 

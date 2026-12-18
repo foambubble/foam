@@ -782,6 +782,7 @@ Content.
         a,
         Position.create(0, 5)
       );
+      assert(result);
       expect(result.target.uri).toEqual(a.uri);
       expect(result.section.label).toEqual('Old Heading');
       expect(result.range).toEqual(Range.create(0, 2, 0, 13));
@@ -793,6 +794,7 @@ Content.
         Position.create(0, 'See [[note-a#Old'.length)
       );
       const start = 'See [[note-a#'.length;
+      assert(result);
       expect(result.target.uri.path).toEqual('/note-a.md');
       expect(result.section.label).toEqual('Old Heading');
       expect(result.range).toEqual(
@@ -808,6 +810,7 @@ Content.
         a,
         Position.create(4, 'Jump to [[#Old'.length)
       );
+      assert(result);
       expect(result.target.uri).toEqual(a.uri);
       expect(result.section.label).toEqual('Old Heading');
     });
@@ -817,6 +820,7 @@ Content.
         '![[note-a#Old Heading|alias]]',
         Position.create(0, '![[note-a#Old'.length)
       );
+      assert(result);
       expect(result.section.label).toEqual('Old Heading');
       expect(result.range.start.character).toEqual('![[note-a#'.length);
     });
@@ -826,6 +830,7 @@ Content.
         '# See [[note-a#Old Heading]]',
         Position.create(0, '# See [[note-a#Old'.length)
       );
+      assert(result);
       expect(result.target.uri.path).toEqual('/note-a.md');
       expect(result.section.label).toEqual('Old Heading');
     });
@@ -894,6 +899,7 @@ Content.
         [newerA]
       );
 
+      assert(result);
       expect(result.target).toBe(newerA);
       expect(result.section.labelRange).toEqual(Range.create(2, 2, 2, 13));
     });
@@ -962,7 +968,7 @@ Content.
           start.resource,
           start.position
         );
-        expect(found, `starting from ${start.name}`).toBeDefined();
+        assert(found, `starting from ${start.name}`);
         expect(found.target.uri.path, `starting from ${start.name}`).toEqual(
           '/note-a.md'
         );

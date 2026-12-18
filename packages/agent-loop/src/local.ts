@@ -5,7 +5,6 @@ import { render } from './render.ts';
 import { findSpec } from './start.ts';
 import { terminalFeedback } from './terminal.ts';
 
-/** What stands between a coder round and a review, in the order CI runs it. */
 export const GATE = ['yarn build', 'yarn lint', 'yarn test'];
 
 export interface LocalOptions {

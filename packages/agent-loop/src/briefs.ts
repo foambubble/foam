@@ -1,7 +1,6 @@
 import { BLOCKING_TIER } from './contracts.ts';
 import type { Finding, Outcome } from './loop.ts';
 
-/** The diff every reviewer reads: the whole branch, minus the plan. */
 export const REVIEW_DIFF = `git diff origin/main...HEAD -- . ':!specs/**/plan.md'`;
 
 interface SpecPaths {

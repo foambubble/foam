@@ -24,17 +24,12 @@ const PLAN_REFUSED =
 const RECORD_REFUSED =
   ".agent-loop/ is the loop's record of earlier rounds; a reviewer reads the change, not its history";
 
-/** The one exclusion pathspec that keeps every plan out of a patch. */
 const PLAN_EXCLUSION = /(['"]?):(?:!|\(exclude\))specs\/\*\*\/plan\.md\1/g;
 
 function commandOf(input: unknown): string {
   return String((input as { command?: unknown } | null)?.command ?? '');
 }
 
-/**
- * Whether a git command names only paths that cannot hold a plan: pathspecs
- * after `--` outside specs/, with no wildcard or magic, or blobs by `rev:path`.
- */
 function limitedAwayFromPlans(command: string): boolean {
   const tokens = command
     .split(/\s+/)
@@ -101,7 +96,6 @@ export const reviewerRefusal: Refusal = (tool, input) => {
   return null;
 };
 
-/** Each program a shell command runs, with its arguments, quoted text removed. */
 function programs(command: string): string[][] {
   return command
     .replace(/"(?:[^"\\]|\\.)*"|'[^']*'/g, '""')

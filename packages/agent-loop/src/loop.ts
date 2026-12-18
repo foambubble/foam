@@ -132,7 +132,6 @@ export async function runLoop(options: LoopOptions): Promise<LoopResult> {
     now().toISOString().replace(/[:.]/g, '-')
   );
   mkdirSync(path.dirname(runDir), { recursive: true });
-  // Not recursive: a run that finds its directory taken fails rather than share it.
   mkdirSync(runDir);
 
   const findings: Finding[] = [];
@@ -326,7 +325,6 @@ export async function runLoop(options: LoopOptions): Promise<LoopResult> {
     cold = fromReview('cold', round, review);
   }
 
-  // Anything typed after the last take is still the maintainer's, and shows as open.
   fromFeedback(round);
 
   return {

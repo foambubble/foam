@@ -56,4 +56,4 @@ If no critical notes exist, omit this section.
 ## Considerations
 
 Run the `yarn lint` command and report any failures.
-Also analize the changeset, and act as a PR reviewer to provide comments about the changes.
+Also analyze the changeset, and act as a PR reviewer to provide comments about the changes.

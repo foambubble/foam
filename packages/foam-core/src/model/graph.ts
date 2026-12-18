@@ -16,7 +16,7 @@ const uriToPlaceholderId = (uri: URI) => pathToPlaceholderId(uri.path);
 
 export class FoamGraph implements IDisposable {
   /**
-   * Placehoders by key / slug / value
+   * Placeholders by key / slug / value
    */
   public readonly placeholders: Map<string, URI> = new Map();
   /**

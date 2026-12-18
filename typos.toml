@@ -2,5 +2,29 @@
 [default.extend-words]
 ons = "ons" # add-ons
 pallette = "pallette"
+# Deliberate in tests
+nam = "nam" # Việt Nam
+fliter = "fliter" # an unknown query field
+projets = "projets" # French
+ddressed = "ddressed" # garbled prose
+
 [files]
-extend-exclude = ["CHANGELOG.md", "d3.v6.min.js", "force-graph.1.49.5.min.js", "dat.gui.min.js"]
+# .claude, .github and .changeset hold text we write too
+ignore-hidden = false
+extend-exclude = [
+  ".git/",
+  "CHANGELOG.md",
+  "d3.v6.min.js",
+  "force-graph.1.49.5.min.js",
+  "dat.gui.min.js",
+  # Copied from VS Code
+  "packages/foam-core/src/common/cancellation.ts",
+  "packages/foam-core/src/common/charCode.ts",
+  "packages/foam-core/src/common/event.ts",
+  "packages/foam-core/src/common/functional.ts",
+  "packages/foam-core/src/common/iterator.ts",
+  "packages/foam-core/src/common/lifecycle.ts",
+  "packages/foam-core/src/common/linkedList.ts",
+  "packages/foam-core/src/common/snippetParser.ts",
+  "packages/foam-core/src/common/snippetParser.test.ts",
+]

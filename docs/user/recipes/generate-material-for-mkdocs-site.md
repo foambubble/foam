@@ -113,7 +113,7 @@ plugins:
 
 ### Preview and test your site locally
 
-MkDocs provides a live preview server allowing you to preview and test your Material for MkDocs Foam site. The server will continue to rebuid your site as you write.
+MkDocs provides a live preview server allowing you to preview and test your Material for MkDocs Foam site. The server will continue to rebuild your site as you write.
 
 The simplest method to use the preview service is to run the following command whilst in the rood directory of your Foam workspace:
 

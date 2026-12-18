@@ -63,7 +63,7 @@ export default async function activate(
 
 /**
  * Provides navigation and references for Foam links.
- * - We create definintions for existing wikilinks but not placeholders
+ * - We create definitions for existing wikilinks but not placeholders
  * - We create links for both
  * - We create references for both
  *

@@ -74,6 +74,7 @@ export type {
   NoteTargetIntent,
 } from './services/note-creation-flow';
 export type {
+  JSTemplateResult,
   NoteCreationResult,
   NoteCreationTrigger,
   ProcessedTemplate,

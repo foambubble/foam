@@ -3,7 +3,7 @@ import { URI } from '../model/uri';
 import {
   Template,
   TemplateContext,
-  NoteCreationResult,
+  JSTemplateResult,
 } from './note-creation-types';
 import { extractFoamTemplateFrontmatterMetadata } from '../utils/template-frontmatter-parser';
 import { JSTemplateLoader } from './js-template-loader';
@@ -52,7 +52,7 @@ export class TemplateLoader {
     // Ensure the function returns a Promise
     const createNote = async (
       context: TemplateContext
-    ): Promise<NoteCreationResult> => {
+    ): Promise<JSTemplateResult> => {
       const result = await createNoteFunction(context);
       return result;
     };

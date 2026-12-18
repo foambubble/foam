@@ -1,6 +1,9 @@
 import { tmpdir } from 'os';
 import { mkdtempSync } from 'fs';
-import { NoteCreationEngine } from './note-creation-engine';
+import {
+  NoteCreationEngine,
+  ProcessTemplateOptions,
+} from './note-creation-engine';
 import { TriggerFactory } from './note-creation-triggers';
 import {
   Template,
@@ -68,6 +71,26 @@ Test content with title: \${FOAM_TITLE}`,
       expect(result.filepath.path).toBe('test-note.md');
       expect(result.content).toContain('# Test Note');
       expect(result.content).toContain('Test content with title: Test Note');
+    });
+
+    it('takes options forwarded from an optional parameter', async () => {
+      const { engine } = await setupFoamEngine();
+      const template: Template = {
+        type: 'markdown',
+        content: '# Note',
+        metadata: new Map([['filepath', 'forwarded.md']]),
+      };
+      const trigger = TriggerFactory.createCommandTrigger(
+        'foam-vscode.create-note'
+      );
+      const resolver = new Resolver(new Map(), new Date());
+      const forward = (options?: ProcessTemplateOptions) =>
+        engine.processTemplate(trigger, template, resolver, options);
+
+      const result = await forward();
+
+      assert(!('unsaved' in result));
+      expect(result.filepath.path).toBe('forwarded.md');
     });
 
     it('should handle command triggers with date parameters', async () => {

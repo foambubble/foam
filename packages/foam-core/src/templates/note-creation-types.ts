@@ -29,7 +29,7 @@ export type Template =
   | { type: 'markdown'; content: string; metadata: Map<string, string> }
   | {
       type: 'javascript';
-      createNote: (context: TemplateContext) => Promise<NoteCreationResult>;
+      createNote: (context: TemplateContext) => Promise<JSTemplateResult>;
     };
 
 /**
@@ -78,11 +78,21 @@ export interface UnsavedNoteResult {
 export type ProcessedTemplate = NoteCreationResult | UnsavedNoteResult;
 
 /**
+ * What a JavaScript template returns. A string `filepath` is turned into a
+ * URI: an absolute path is resolved against the workspace, any other is kept
+ * relative.
+ */
+export interface JSTemplateResult {
+  filepath: string | URI;
+  content: string;
+}
+
+/**
  * Function signature for JavaScript template functions
  */
 export type CreateNoteFunction = (
   context: TemplateContext
-) => Promise<NoteCreationResult> | NoteCreationResult;
+) => Promise<JSTemplateResult> | JSTemplateResult;
 
 /**
  * Type guard to check if trigger is a command trigger

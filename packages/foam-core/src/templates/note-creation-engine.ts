@@ -4,6 +4,7 @@ import { URI } from '../model/uri';
 import { Logger } from '../utils/log';
 import {
   NoteCreationResult,
+  JSTemplateResult,
   NoteCreationTrigger,
   ProcessedTemplate,
   Template,
@@ -64,8 +65,21 @@ export class NoteCreationEngine {
    * @param template The template object containing content or function
    * @param resolver Resolver instance with all variables pre-configured
    * @param options See {@link ProcessTemplateOptions}
-   * @returns Promise resolving to the generated content and filepath
+   * @returns Promise resolving to the generated content and filepath; to an
+   * `UnsavedNoteResult` instead only when `options.canOpenUnsaved` is set
    */
+  processTemplate(
+    trigger: NoteCreationTrigger,
+    template: Template,
+    resolver: Resolver,
+    options?: ProcessTemplateOptions & { canOpenUnsaved?: false }
+  ): Promise<NoteCreationResult>;
+  processTemplate(
+    trigger: NoteCreationTrigger,
+    template: Template,
+    resolver: Resolver,
+    options?: ProcessTemplateOptions
+  ): Promise<ProcessedTemplate>;
   async processTemplate(
     trigger: NoteCreationTrigger,
     template: Template,
@@ -113,19 +127,23 @@ export class NoteCreationEngine {
       const result = await template.createNote(templateContext);
 
       // Validate the result structure and types
-      this.validateNoteCreationResult(result);
+      this.validateJSTemplateResult(result);
 
-      if (!(result.filepath instanceof URI)) {
-        const fp = result.filepath as string;
-        const isAbsolutePath = fp.startsWith('/') || /^[a-zA-Z]:/.test(fp);
-        result.filepath = isAbsolutePath
-          ? this.foam.workspace.resolveNoteUri(fp)
-          : new URI({ scheme: 'file', path: fp.replace(/\\/g, '/') });
+      let filepath = result.filepath;
+      if (!(filepath instanceof URI)) {
+        const isAbsolutePath =
+          filepath.startsWith('/') || /^[a-zA-Z]:/.test(filepath);
+        filepath = isAbsolutePath
+          ? this.foam.workspace.resolveNoteUri(filepath)
+          : new URI({ scheme: 'file', path: filepath.replace(/\\/g, '/') });
       }
-      // Foam variables in the returned content are resolved like in a
-      // markdown template; other snippet syntax is left for the editor.
-      result.content = await resolver.resolveText(result.content);
-      return result;
+      return {
+        ...result,
+        filepath,
+        // Foam variables in the returned content are resolved like in a
+        // markdown template; other snippet syntax is left for the editor.
+        content: await resolver.resolveText(result.content),
+      };
     } catch (error) {
       const errorMessage =
         error instanceof Error ? error.message : String(error);
@@ -210,9 +228,9 @@ export class NoteCreationEngine {
   /**
    * Validates the result returned by a JavaScript template
    */
-  private validateNoteCreationResult(
+  private validateJSTemplateResult(
     result: any
-  ): asserts result is NoteCreationResult {
+  ): asserts result is JSTemplateResult {
     if (!result || typeof result !== 'object') {
       throw new Error('JavaScript template must return an object');
     }
@@ -237,7 +255,10 @@ export class NoteCreationEngine {
 
     // Optional: Validate filepath doesn't contain dangerous characters
     const invalidChars = /[<>:"|?*\x00-\x1F]/; // eslint-disable-line no-control-regex -- control characters are what it rejects
-    if (invalidChars.test(result.filepath.path)) {
+    if (
+      result.filepath instanceof URI &&
+      invalidChars.test(result.filepath.path)
+    ) {
       throw new Error(
         'JavaScript template result "filepath" contains invalid characters'
       );

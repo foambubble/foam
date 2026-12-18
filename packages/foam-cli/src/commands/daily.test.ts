@@ -102,11 +102,15 @@ describe('where foam daily puts the note without a template', () => {
         }),
       },
       async ({ rootDir }) => {
-        fs.mkdirSync(path.join(rootDir, '.foam', 'templates'), { recursive: true });
-        fs.writeFileSync(
-          path.join(rootDir, '.foam', 'templates', 'daily-note.md'),
-          legacyDailyNoteTemplate({ directory: 'diary', filenameFormat: 'dd-mm-yyyy' }, [URI.file(rootDir)])
+        const template = legacyDailyNoteTemplate(
+          { directory: 'diary', filenameFormat: 'dd-mm-yyyy' },
+          [URI.file(rootDir)]
         );
+        if (template === undefined) {
+          throw new Error('legacy settings that set a directory produce a template');
+        }
+        fs.mkdirSync(path.join(rootDir, '.foam', 'templates'), { recursive: true });
+        fs.writeFileSync(path.join(rootDir, '.foam', 'templates', 'daily-note.md'), template);
         const logger = new TestLogger();
         const code = await runDailyCommand(['--date', '2026-05-01', '--path-only', '--workspace', rootDir], logger);
         expect(exitCodeOf(code)).toBe(0);

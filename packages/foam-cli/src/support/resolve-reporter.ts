@@ -63,7 +63,8 @@ export async function resolveCliReporter(
   // only happens on `first-run-prompted` — the no-prompt path never
   // persists a choice the user didn't make, so the next interactive run
   // still prompts for real.
-  if (input.kind === 'first-run-prompted' || input.kind === 'first-run-no-prompt') {
+  const consent = decision.consent;
+  if (consent !== undefined) {
     const priorConsentEvent = State.read().consentEventFired;
     const newConsentState = input.kind === 'first-run-prompted' ? 'user' : 'tty';
     const shouldEmit = shouldEmitConsentEvent(priorConsentEvent, newConsentState);
@@ -74,7 +75,7 @@ export async function resolveCliReporter(
       const anonReporter = parent.anonymous();
       await parent.dispose();
 
-      anonReporter.trackEvent('cli.first-run', { consent: decision.consent });
+      anonReporter.trackEvent('cli.first-run', { consent });
       await anonReporter.dispose();
 
       State.patch({ consentEventFired: newConsentState });
@@ -82,7 +83,7 @@ export async function resolveCliReporter(
 
     if (input.kind === 'first-run-prompted') {
       // `granted` → persist enabled=true; `declined` → false.
-      const userSaid = decision.consent !== 'declined';
+      const userSaid = consent !== 'declined';
       persistConsent(userSaid);
     }
   }

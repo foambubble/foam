@@ -2,7 +2,6 @@ import { LitElement, html, css } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 
 /**
- * A text input with a custom inline autocomplete dropdown.
  * Emits a `value-change` CustomEvent<string> whenever the value changes.
  */
 @customElement('foam-autocomplete-input')
@@ -52,7 +51,7 @@ export class AutocompleteInput extends LitElement {
     }
   `;
 
-  /** Full list of autocomplete options. Empty means no dropdown shown. */
+  /** Empty means no dropdown shown. */
   @property({ type: Array }) options: string[] = [];
   @property({ type: String }) value = '';
   @property({ type: String }) placeholder = '';
@@ -112,7 +111,6 @@ export class AutocompleteInput extends LitElement {
               e.stopPropagation();
               this._select(filtered[this._index]);
             }
-            // if no autocomplete selection, let Enter bubble to parent
           } else if (e.key === 'Escape') {
             this._open = false;
           }

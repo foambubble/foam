@@ -154,7 +154,6 @@ export class GraphCanvas extends LitElement {
   @property({ type: Number }) maxFitZoom: number | null = null;
   @property({ type: Number }) minTapSize: number | null = null;
 
-  // Mutable rendering state closed over by force-graph callbacks.
   private rs = {
     nodeInfo: {} as VisibleGraph['nodeInfo'],
     data: { nodes: [] as { id: string }[], links: [] as GraphModelLink[] },
@@ -165,8 +164,6 @@ export class GraphCanvas extends LitElement {
     nodeSizeMultiplier: 1,
     linkWidthMultiplier: 2,
     labelMaxLength: DEFAULT_LABEL_MAX_LENGTH,
-    // Truncated labels, cached per node: the paint loop runs per node per
-    // frame, so truncating there would allocate a string every frame.
     labelByNodeId: {} as Record<string, string>,
     animateLinks: 'forward' as LinkAnimation,
     colorMode: 'type' as 'none' | 'directory' | 'type',
@@ -190,9 +187,7 @@ export class GraphCanvas extends LitElement {
     null;
   private readonly painter = new Painter();
   private firstGraphLoad = true;
-  /** Whether the layout has stopped since the graph or the forces changed. */
   private layoutSettled = false;
-  /** The duration of a fit waiting for the layout to settle. */
   private pendingFitDuration: number | null = null;
   private readonly onLayoutSettled = () => {
     this.layoutSettled = true;
@@ -204,10 +199,8 @@ export class GraphCanvas extends LitElement {
   private resizeObserver: ResizeObserver | null = null;
   private readonly onResize = () => this.resizeGraphToViewport();
 
-  /**
-   * How many particles run along a link. Only highlighted links show theirs,
-   * and a link with none lets the canvas stop repainting once nothing moves.
-   */
+  // A link with no particles lets force-graph stop repainting once nothing
+  // moves.
   private readonly particlesOnLink = (link: GraphModelLink) =>
     this.rs.animateLinks !== 'off' &&
     this.rs.graphStates?.linkStates.get(GraphModelLink.getKey(link)) ===
@@ -215,7 +208,6 @@ export class GraphCanvas extends LitElement {
       ? 1
       : 0;
 
-  /** Queues a node and its label on the painter; drawn after the frame. */
   private readonly paintNode = (
     node: any,
     ctx: CanvasRenderingContext2D,
@@ -286,10 +278,6 @@ export class GraphCanvas extends LitElement {
     );
   };
 
-  /**
-   * Paints the area that hovers and clicks a node, on the hit-test canvas:
-   * the node as drawn, and at least `minTapSize` screen px across.
-   */
   private readonly paintHitArea = (
     node: any,
     color: string,
@@ -533,7 +521,6 @@ export class GraphCanvas extends LitElement {
     }
   }
 
-  /** Fits the current graph into the available canvas area. */
   zoomToFit(duration = 500) {
     if (!this.graphInstance) return;
     if (this.maxFitZoom == null) {
@@ -559,7 +546,6 @@ export class GraphCanvas extends LitElement {
     this.graphInstance.zoom(zoom, duration);
   }
 
-  /** Sets the current zoom level without changing the graph data. */
   zoom(zoom: number, duration = 300) {
     this.graphInstance?.zoom(zoom, duration);
   }

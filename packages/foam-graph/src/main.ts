@@ -11,7 +11,6 @@ const vscode = (() => {
   try {
     return acquireVsCodeApi();
   } catch {
-    // Not in VS Code — provide a mock for browser-based development
     return {
       postMessage: (msg: unknown) =>
         console.log('[mock vscode] postMessage', msg),
@@ -46,7 +45,6 @@ element.addEventListener('view-state-reset', () => {
   bridge.resetViewState();
 });
 
-// Best effort: don't lose a change made just before the panel is closed.
 window.addEventListener('pagehide', () => bridge.flushPendingViewState());
 
 window.addEventListener('error', (error: ErrorEvent) => {

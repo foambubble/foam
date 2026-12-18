@@ -101,7 +101,6 @@ export class Painter {
   }
 
   paint(ctx: CanvasRenderingContext2D): this {
-    // Draw borders first, then fills
     for (const target of [this.bordersByColor, this.fillsByColor]) {
       for (const [color, shapes] of target.entries()) {
         ctx.beginPath();
@@ -114,7 +113,6 @@ export class Painter {
       target.clear();
     }
 
-    // Line width and dashes grow with the node, so every outline looks alike
     ctx.save();
     for (const o of this.outlines) {
       ctx.beginPath();
@@ -129,7 +127,6 @@ export class Painter {
     ctx.restore();
     this.outlines = [];
 
-    // Draw labels
     ctx.textAlign = 'center';
     ctx.textBaseline = 'top';
     for (const label of this.texts) {

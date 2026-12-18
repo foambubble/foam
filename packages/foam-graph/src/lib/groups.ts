@@ -1,20 +1,13 @@
 import type { GraphModelNode } from './types';
 import type { GroupRule } from '../protocol';
 
-/**
- * Parses a match value: if wrapped in /…/, treats it as a regex.
- * Otherwise returns a predicate for exact match.
- * Invalid regex falls back to exact match.
- */
 function makeRegexMatcher(value: string): ((s: string) => boolean) | null {
   const m = value.match(/^\/(.*)\/([gimsuy]*)$/);
   if (m) {
     try {
       const re = new RegExp(m[1], m[2]);
       return s => re.test(s);
-    } catch {
-      // Invalid regex — caller falls back to default
-    }
+    } catch {}
   }
   return null;
 }
@@ -43,7 +36,6 @@ export function matchesGroup(node: GraphModelNode, rule: GroupRule): boolean {
 
 /**
  * Returns the color of the last enabled group that matches the node.
- * Last match wins — more specific rules should be placed later in the list.
  */
 export function resolveGroupColor(
   node: GraphModelNode,

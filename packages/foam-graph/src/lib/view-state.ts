@@ -8,10 +8,6 @@ import type {
 } from './types';
 import { DEFAULT_LABEL_MAX_LENGTH } from './labels';
 
-/**
- * Built-in defaults for the interactive display state — the base layer a
- * view restore starts from, under the declared style and the saved state.
- */
 export const defaultViewState = () => ({
   showControlPanel: true,
   showNodesOfType: {

@@ -91,7 +91,6 @@ export class FoamGraph extends LitElement {
     }
   `;
 
-  // Public API
   @property({ type: Object }) graphData: GraphData | null = null;
   @property({ type: Object }) graphStyle: GraphStyle | null = null;
   @property({ type: Boolean }) showControls = false;
@@ -110,7 +109,6 @@ export class FoamGraph extends LitElement {
 
   @query('foam-graph-canvas') private canvas!: GraphCanvas;
 
-  // Internal app state
   @state() private graphModel: GraphModel | null = null;
   @state() private selectedNodeIds = new Set<string>();
   @state() private hoverNodeId: string | null = null;
@@ -126,26 +124,14 @@ export class FoamGraph extends LitElement {
   @state() private localStylePatch: GraphStyle =
     defaultViewState().localStylePatch;
   @state() private groups: GroupRule[] = defaultViewState().groups;
-  /**
-   * Whether the user keeps the panel on screen, where the host offers
-   * controls. Hiding it sets `hidden` on the panel rather than taking it out
-   * of the render, so the state only its DOM holds — which of its sections
-   * are open — is still there when it comes back.
-   */
   @state() private showControlPanel: boolean =
     defaultViewState().showControlPanel;
-  /**
-   * The user's layer of the display state: the last restored state, then
-   * the full snapshot after each user change (what the host persists).
-   * Null until a host first restores a view state.
-   */
   private userLayer: GraphViewState | null = null;
   @state() private groupDraft: GroupDraft = {
     active: false,
     property: 'type',
     value: '',
   };
-  // Pipeline: GraphData -> GraphModel -> VisibleGraph plus GraphStates for rendering.
   @state() private visibleGraph: VisibleGraph | null = null;
   @state() private graphStates: GraphStates | null = null;
 
@@ -176,12 +162,6 @@ export class FoamGraph extends LitElement {
     return resolveStyle(merged, getDefaultStyle());
   }
 
-  /**
-   * Whether the view shows anything other than what Reset view brings back:
-   * the same layering from an empty saved state, with type filters filled in
-   * for the graph's types as on load. Styles are compared resolved, so a
-   * local patch that repeats the declared style is no change.
-   */
   private get viewChanged(): boolean {
     const configured = layerViewState(this.graphStyle, {});
     const configuredStyle = resolveStyle(
@@ -222,12 +202,6 @@ export class FoamGraph extends LitElement {
       shouldRecomputeGraphStates = true;
     }
 
-    // Once a view state has been applied, a re-sent style (inline
-    // show-graph config, a foam.graph.style edit, re-invoking the open
-    // view) is re-layered under the user's state rather than written over
-    // it: defaults → new style → user layer. An untouched view follows the
-    // style; one the user adjusted keeps their choices, which the next save
-    // would otherwise persist as a reset.
     if (changed.has('graphStyle') && this.userLayer) {
       this.applyViewState(this.userLayer);
     }
@@ -421,7 +395,7 @@ export class FoamGraph extends LitElement {
     `;
   }
 
-  /** Snapshot of the interactive display state, for persistence. */
+  /** Snapshot of the interactive display state. */
   getViewState(): GraphViewState {
     return {
       showControlPanel: this.showControlPanel,
@@ -443,8 +417,7 @@ export class FoamGraph extends LitElement {
   /**
    * Applies a persisted display state with replace semantics: the state is
    * layered over built-in defaults and the declared style, never over the
-   * live interactive state — otherwise a previously shown view's tweaks
-   * would leak into the one being restored.
+   * live interactive state.
    */
   applyViewState(state: GraphViewState) {
     this.userLayer = state;
@@ -474,11 +447,6 @@ export class FoamGraph extends LitElement {
     this._recomputeGraphStates();
   }
 
-  /**
-   * Announces that the user changed a display option. Carries no payload:
-   * the host pulls `getViewState()` when it is ready to persist (e.g.
-   * after a debounce), so one snapshot is built per save, not per tick.
-   */
   private _emitViewStateChange() {
     this.userLayer = this.getViewState();
     this.dispatchEvent(
@@ -492,7 +460,6 @@ export class FoamGraph extends LitElement {
    * setting `graphData` to fit a later one.
    */
   async zoomToFit() {
-    // a new graph reaches the canvas one update after it reaches this element
     let done = await this.updateComplete;
     while (!done) done = await this.updateComplete;
     await this.canvas?.updateComplete;
@@ -540,12 +507,6 @@ export class FoamGraph extends LitElement {
     this._recomputeVisibleGraphIfSelectionAffectsScope();
   }
 
-  /**
-   * Back to the view's configured settings: defaults → declared style, with
-   * an empty user layer, so later style changes apply again. Announced as a
-   * reset rather than a change: saving this state would freeze the declared
-   * config into the view's saved state.
-   */
   private _onResetView() {
     this.applyViewState({});
     this.dispatchEvent(

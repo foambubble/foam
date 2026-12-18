@@ -11,15 +11,12 @@ import {
 export function createGraphModel(graph: GraphData): GraphModel {
   const model: GraphModel = { nodeInfo: {}, links: [] };
 
-  // Copy nodes with initialized neighbors/links
   for (const node of Object.values(graph.nodeInfo)) {
     model.nodeInfo[node.id] = { ...node, neighbors: [], links: [] };
   }
 
-  // Copy links
   model.links = graph.links.map(l => ({ ...l }));
 
-  // Process tags: create tag nodes and hierarchy links
   for (const node of Object.values(model.nodeInfo)) {
     if (!node.tags?.length) continue;
     for (const tag of node.tags) {
@@ -46,7 +43,6 @@ export function createGraphModel(graph: GraphData): GraphModel {
     }
   }
 
-  // Deduplicate links
   const seen = new Set<string>();
   model.links = model.links.filter(link => {
     const key = GraphModelLink.getKey(link);
@@ -55,7 +51,6 @@ export function createGraphModel(graph: GraphData): GraphModel {
     return true;
   });
 
-  // Build neighbor relationships
   for (const link of model.links) {
     const a = model.nodeInfo[GraphModelLink.getNodeId(link.source)];
     const b = model.nodeInfo[GraphModelLink.getNodeId(link.target)];

@@ -151,11 +151,6 @@ export function computePreviewMatchCount(
   ).length;
 }
 
-/**
- * Removes from `nodeIds` each folder that holds nothing in `nodeIds`, through
- * folders that are in it, so a folder is not left floating once everything
- * under it is hidden.
- */
 function dropFoldersHoldingNothingShown(
   graphModel: GraphModel,
   nodeIds: Set<string>

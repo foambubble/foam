@@ -57,7 +57,6 @@ export function getNodeFillAndBorder(
   } else if (colorMode === 'none') {
     baseColor = style.node['note'];
   } else if (colorMode === 'directory' && nodeInfo.type === 'folder') {
-    // the trailing slash keeps a dotted folder name from reading as a file
     baseColor = getDirectoryColor(nodeInfo.id.slice('folder:'.length) + '/');
   } else if (
     colorMode === 'directory' &&

@@ -1,7 +1,5 @@
 import type { NodeInfo, GroupRule, NodeStyle } from '../protocol';
 
-// Shared display-option shapes live in the protocol (they are part of the
-// persisted view state); re-exported here for the view-internal modules.
 export type {
   Forces,
   Labels,
@@ -61,6 +59,6 @@ export type LinkState = 'regular' | 'highlighted' | 'lessened';
 
 export interface GraphStates {
   nodeStates: Map<string, NodeState>;
-  /** Keyed by "sourceId->targetId" for identity-safe lookup across copied link objects. */
+  /** Keyed by "sourceId->targetId". */
   linkStates: Map<string, LinkState>;
 }

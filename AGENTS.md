@@ -108,6 +108,14 @@ Path strings appear only at I/O boundaries (`IDataStore` converting URI ↔ fs p
 
 **No wrappers that just rename a call.** Before extracting a helper, ask whether it adds clarity, reuse, or non-trivial logic. An `applyNoteEdits(text, issues)` that only calls `TextEdit.apply` is noise — call `TextEdit.apply`.
 
+**A comment says only what the code can't.** Production code keeps three kinds:
+
+- a doc comment stating the contract of an exported function, class or type: what a caller can rely on that the signature doesn't say;
+- a constraint forced by something we can't change (VS Code, a library, a platform, a file format) on the line it constrains, with that project's issue link if there is one;
+- a license header, `prettier-ignore`, and a disable directive's reason.
+
+Nothing else: no narration or restated code, no caller, scenario or Foam issue behind a change (git has that history), no commented-out code, banners, TODOs or defences of a workaround. If our own code needs a comment to be understood, change the code: rename, extract, or type it. Tests may name the issue they cover.
+
 **Use the project's vocabulary.** Avoid "gated" framing for access levels — prefer "accessible to X". Name a method after what it wraps rather than inventing a new term.
 
 **Put files in their proper home.** Test-only fixtures in a test folder. Generated artifacts in build output — gitignoring them inside source isn't enough. Deliverables in the project, not `/tmp`. `.agent/` is local scratch for plans and issue research.

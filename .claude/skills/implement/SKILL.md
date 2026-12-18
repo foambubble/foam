@@ -66,7 +66,7 @@ order of work.
    (`git diff origin/main...HEAD`) as one change rather than as the sequence
    you wrote it in, and tidy: drop scaffolding and debug leftovers, make
    naming match the code around it, collapse anything you wrote twice, and
-   check the comments explain why rather than restating what. Confirm each
+   delete every comment AGENTS.md doesn't keep. Confirm each
    criterion has a test that stands for it, and a user-visible change has
    its `docs/user/` update.
 

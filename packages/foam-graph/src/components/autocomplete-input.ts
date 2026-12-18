@@ -60,6 +60,11 @@ export class AutocompleteInput extends LitElement {
   @state() private _open = false;
   @state() private _index = -1;
 
+  private _openList = () => {
+    this._open = true;
+    this._index = -1;
+  };
+
   private get _filtered(): string[] {
     if (!this.value) return this.options;
     const lower = this.value.toLowerCase();
@@ -84,14 +89,10 @@ export class AutocompleteInput extends LitElement {
         type="text"
         placeholder=${this.placeholder}
         .value=${this.value}
-        @focus=${() => {
-          this._open = true;
-          this._index = -1;
-        }}
+        @focus=${this._openList}
+        @click=${this._openList}
         @blur=${() => {
-          setTimeout(() => {
-            this._open = false;
-          }, 150);
+          this._open = false;
         }}
         @input=${(e: Event) => {
           this.value = (e.target as HTMLInputElement).value;
@@ -120,7 +121,7 @@ export class AutocompleteInput extends LitElement {
       ${
         this._open && filtered.length > 0
           ? html`
-              <ul>
+              <ul @mousedown=${(e: MouseEvent) => e.preventDefault()}>
                 ${filtered.map(
                   (o, idx) => html`
                     <li

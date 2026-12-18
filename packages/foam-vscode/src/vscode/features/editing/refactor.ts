@@ -23,24 +23,13 @@ export default async function activate(
 ) {
   const foam = await foamPromise;
 
-  /**
-   * Resources that a directory rename is about to move, collected while the old
-   * paths are still indexed and consumed once the rename has happened. Keyed by
-   * the old directory URI.
-   */
   const pendingDirectoryRenames = new Map<
     string,
     ReturnType<typeof listDirectoryRenamePairs>
   >();
 
-  /**
-   * Rewrites the wikilinks that point at what is being renamed, and records
-   * what a directory rename is about to move.
-   */
   const syncBeforeRename = async (e: vscode.FileWillRenameEvent) => {
     const syncLinks = getFoamVsCodeConfig<boolean>('links.sync.enable', true);
-    // Anything still pending belongs to an earlier rename that was cancelled
-    // before it completed, so it can never be consumed.
     pendingDirectoryRenames.clear();
     const directoryRenames: Array<{ key: string; oldUri: URI; newUri: URI }> =
       [];
@@ -50,8 +39,7 @@ export default async function activate(
       const foamOldUri = fromVsCodeUri(oldUri);
       const foamNewUri = fromVsCodeUri(newUri);
 
-      // As for deletes, VS Code can announce a rename for a path Foam cannot
-      // stat; there is nothing to rewrite or move in that case.
+      // VS Code can announce a rename for a path that can't be stat'ed.
       let stat: vscode.FileStat;
       try {
         stat = await vscode.workspace.fs.stat(oldUri);
@@ -60,11 +48,7 @@ export default async function activate(
       }
       const isDirectory = stat.type === vscode.FileType.Directory;
 
-      // Noted before the links.sync check: rewriting links is optional,
-      // keeping the workspace index consistent is not.
       if (isDirectory) {
-        // Refreshed after the rewrite below. Set here too, so that a rename
-        // that never gets there still re-keys the index.
         pendingDirectoryRenames.set(
           oldUri.toString(),
           listDirectoryRenamePairs(foam.workspace, foamOldUri, foamNewUri)
@@ -113,22 +97,17 @@ export default async function activate(
 
     try {
       if (renameEdits.size > 0) {
-        // We break the update by file because applying it at once was causing
-        // dirty state and editors not always saving or closing
+        // One multi-file WorkspaceEdit leaves VS Code editors dirty or open.
         for (const renameEditForUri of renameEdits.entries()) {
           const [uri, edits] = renameEditForUri;
           const fileEdits = new vscode.WorkspaceEdit();
           fileEdits.set(uri, edits);
           await vscode.workspace.applyEdit(fileEdits);
           const editor = await vscode.workspace.openTextDocument(uri);
-          // Because the save happens within 50ms of opening the doc, it will be then closed
           await editor.save();
-          // Re-index what we just rewrote: the watcher is scoped to note
-          // extensions and may not report these files.
           await foam.workspace.fetchAndSet(fromVsCodeUri(uri));
         }
 
-        // Reporting
         const nUpdates = renameEdits.entries().reduce((acc, entry) => {
           return (acc += entry[1].length);
         }, 0);
@@ -155,10 +134,6 @@ export default async function activate(
       );
     }
 
-    // Re-listed after the rewrite: it re-indexes every file whose links it
-    // changed, and a note inside the directory being renamed can be one of
-    // them. The pairs collected above would carry a pre-rewrite copy of that
-    // note back into the index once the rename lands.
     for (const { key, oldUri, newUri } of directoryRenames) {
       pendingDirectoryRenames.set(
         key,
@@ -166,8 +141,6 @@ export default async function activate(
       );
     }
 
-    // On the first rename where there are markdown backlinks, nudge the user
-    // to enable VS Code's built-in markdown link update setting if they haven't already.
     if (
       hasMarkdownBacklinks &&
       !context.globalState.get(MARKDOWN_LINK_NOTIFICATION_KEY)
@@ -198,11 +171,8 @@ export default async function activate(
     }
   };
 
-  /**
-   * Drops the notes under a directory that is about to be deleted. The watcher
-   * is scoped to note extensions, so it never sees the directory go, and on
-   * macOS and Linux it receives no per-file event either.
-   */
+  // On macOS and Linux, VS Code's file watcher reports no per-file deletes
+  // when a directory is deleted.
   const cleanUpBeforeDelete = async (e: vscode.FileWillDeleteEvent) => {
     for (const uri of e.files) {
       // VS Code also announces a delete for a path that is already gone.
@@ -226,16 +196,8 @@ export default async function activate(
   context.subscriptions.push(
     vscode.workspace.onWillRenameFiles(e => e.waitUntil(syncBeforeRename(e))),
 
-    /**
-     * Completes a directory rename: the entries collected before the move are
-     * removed from their old paths and re-indexed under the new ones.
-     *
-     * Foam cannot rely on file watcher events here. The watcher is scoped to
-     * note and attachment extensions, and a directory rename is reported at
-     * directory granularity on several platforms, so the per-file creates that
-     * would otherwise re-index these files may never arrive. Doing it here
-     * makes the rename self-contained and platform-independent.
-     */
+    // On several platforms VS Code's file watcher reports a directory rename
+    // as one directory event, without per-file creates.
     vscode.workspace.onDidRenameFiles(e => {
       for (const { oldUri } of e.files) {
         const pairs = pendingDirectoryRenames.get(oldUri.toString());
@@ -244,9 +206,6 @@ export default async function activate(
         }
         pendingDirectoryRenames.delete(oldUri.toString());
         for (const { oldResource, newUri } of pairs) {
-          // A directory move leaves the contents, and so the parsed resource,
-          // untouched. Re-reading from disk is async, and awaiting it here
-          // leaves a window in which the note is indexed under neither path.
           foam.workspace.delete(oldResource.uri);
           foam.workspace.set({ ...oldResource, uri: newUri });
         }

@@ -3,27 +3,10 @@
 import { toSlug } from '@foam/core';
 
 /**
- * Installs renderer overrides that scope every `id` attribute inside a note's
- * rendered body to `note-<noteSlug>--<slug(originalId)>`.
- *
- * The report flattens many notes into one HTML document, so any id that
- * survives unmodified would either:
- *   - collide with the same id in another note, or
- *   - silently break cross-note `[link](note.md#id)` references that the
- *     link-rewriter already prefixes with `note-<slug>--`.
- *
- * Two sources of ids are handled by a single rule — "every id in note X
- * becomes `note-X--<slug(id)>`":
- *
- *   1. Headings emitted by markdown-it (`renderer.rules.heading_open`). The id
- *      is derived from the heading text.
- *
- *   2. Raw HTML the author wrote (`renderer.rules.html_inline` /
- *      `html_block`). Both `<a id="hello">` and `<div id='My Anchor'>` shapes
- *      are rewritten in place.
- *
- * `getCurrentNoteSlug` is read on each render so the same `md` instance can
- * render multiple notes back-to-back without re-installation.
+ * Installs renderer overrides that give a heading without an id the id
+ * `note-<noteSlug>--<slug(heading text)>`, and rewrite each `id` in raw HTML to
+ * `note-<noteSlug>--<slug(id)>`. `getCurrentNoteSlug` is called on every
+ * render; `null` leaves ids untouched.
  */
 export function installIdScoping(
   md: markdownit,
@@ -62,12 +45,6 @@ function installHeadingIds(
     }
     const id = `note-${noteSlug}--${toSlug(headingText)}`;
     const token = tokens[idx];
-    // Assumes no upstream plugin pre-assigns heading ids. If one ever does
-    // (e.g. markdown-it-attrs with a `{ #my-id }` annotation), the existing
-    // id wins and won't be scoped — which means the un-scoped id can collide
-    // across notes in the unified report document. If/when we adopt such a
-    // plugin, decide whether to always overwrite (lossy but consistent) or
-    // to scope alongside (e.g. add a second id="note-...--<author-id>").
     if (!token.attrGet('id')) {
       token.attrSet('id', id);
     }
@@ -75,12 +52,6 @@ function installHeadingIds(
   };
 }
 
-/**
- * Matches `id="..."` or `id='...'` inside raw HTML and rewrites the value to
- * the scoped+slugged form. We intentionally only touch ids in raw HTML the
- * markdown source emitted — code spans/fences come through as text, not raw
- * HTML, so they are untouched.
- */
 const ID_ATTR_RE = /\bid=("|')([^"']+)\1/g;
 
 function installRawHtmlIdRewrite(

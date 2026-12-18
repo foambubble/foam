@@ -26,7 +26,6 @@ export async function goToNote(workspace: FoamWorkspace, recency: NoteRecency) {
   return commands.executeCommand(OPEN_COMMAND.command, { uri: picked.uri });
 }
 
-/** Records the active note in `recency` now and whenever the active tab changes. */
 function trackVisitedNotes(
   workspace: FoamWorkspace,
   recency: NoteRecency
@@ -35,7 +34,6 @@ function trackVisitedNotes(
     const uri = getActiveTabUri(workspace);
     const resource = uri ? workspace.find(uri) : undefined;
     if (resource?.type === 'note') {
-      // a tab's URI can differ from the workspace's URI for the same note
       recency.visit(resource.uri);
     }
   };

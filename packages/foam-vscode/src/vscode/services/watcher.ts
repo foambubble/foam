@@ -9,10 +9,9 @@ const DEBOUNCE_MS = 100;
 
 /**
  * VS Code reports a folder created, deleted, moved or renamed as one event for
- * the folder, and may not report the files inside it at all (e.g. on Linux,
- * files written before the new folder is watched). Watchers matching folders
- * make up for it: a created folder is expanded into its files, and a deleted
- * one is forwarded for the consumer to expand.
+ * the folder, and may not report the files inside it at all (on Linux, files
+ * written before the new folder is watched). A created folder that `watchers`
+ * report is expanded into its files; a deleted one is reported as is.
  */
 export interface FolderWatch {
   watchers: FileSystemWatcher[];
@@ -36,8 +35,6 @@ export class VsCodeWatcher implements IWatcher, IDisposable {
     onDidSaveTextDocument?: Event<TextDocument>,
     folderWatch?: FolderWatch
   ) {
-    // Multiple watchers support multi-root workspaces, where each folder gets
-    // its own scoped RelativePattern watcher.
     const fileWatchers = Array.isArray(vsCodeWatcher)
       ? vsCodeWatcher
       : [vsCodeWatcher];

@@ -2,33 +2,16 @@ import { LRUCache } from 'lru-cache';
 import { FoamWorkspace, URI } from '@foam/core';
 import type { IDisposable } from '@foam/core';
 
-/**
- * Default budget for cached content, expressed in characters (~10MB of text).
- * The real memory footprint can reach about twice this, as entries also
- * memoize their line-split view on first use (see {@link ContentCache.readLines}).
- */
 const DEFAULT_MAX_SIZE_IN_CHARS = 10 * 1024 * 1024;
 
 interface CacheEntry {
   content: string;
-  /** Lazily computed by {@link ContentCache.readLines}. */
   lines?: string[];
 }
 
 /**
- * Caches the markdown content of workspace resources for presentation
- * purposes (tree view labels and tooltips, hover and completion previews).
- * `readAsMarkdown` is a drop-in replacement for the workspace method of the
- * same name it wraps.
- *
- * This cache must NOT be used for anything feeding the Foam model (parsing,
- * graph building): a stale entry here can only show a slightly outdated
- * label until the next refresh, whereas a stale read in the model pipeline
- * would corrupt the workspace state.
- *
- * Entries are invalidated by the workspace's own resource events, so the
- * cache can never outlive what the workspace knows about a file. The cache
- * is in-memory only.
+ * The markdown content of workspace resources, stale until the workspace
+ * reports the change: for display only, never for parsing or the graph.
  */
 export class ContentCache implements IDisposable {
   private cache: LRUCache<string, CacheEntry>;
@@ -49,17 +32,9 @@ export class ContentCache implements IDisposable {
     ];
   }
 
-  /**
-   * Returns the markdown content of the resource, reading it from the
-   * workspace on cache miss.
-   * Concurrent reads of the same URI share a single workspace read.
-   *
-   * Returns `null` if the resource cannot be read.
-   */
+  /** `null` when the resource can't be read. */
   readAsMarkdown(uri: URI): Promise<string | null> {
     if (uri.fragment) {
-      // for fragment URIs readAsMarkdown returns the section/block content,
-      // which invalidation (keyed by resource URI) would not catch
       return this.workspace.readAsMarkdown(uri);
     }
     return this.getEntry(uri).then(entry =>
@@ -68,12 +43,8 @@ export class ContentCache implements IDisposable {
   }
 
   /**
-   * Returns the markdown content of the resource split into lines.
-   * The split is computed once per cache entry, so callers needing a single
-   * line out of a large file (e.g. tree item labels) don't re-split the
-   * whole content for each access.
-   *
-   * Returns `null` if the resource cannot be read.
+   * `null` when the resource can't be read. The array is shared between
+   * callers: don't mutate it.
    */
   async readLines(uri: URI): Promise<string[] | null> {
     if (uri.fragment) {
@@ -105,8 +76,6 @@ export class ContentCache implements IDisposable {
           return null;
         }
         const entry: CacheEntry = { content };
-        // an invalidation while reading removes the in-flight entry, in
-        // which case the result may be stale and must not be cached
         if (this.inFlight.get(key) === promise) {
           this.cache.set(key, entry);
         }
@@ -138,10 +107,8 @@ export class ContentCache implements IDisposable {
 const perWorkspace = new WeakMap<FoamWorkspace, ContentCache>();
 
 /**
- * Returns the shared {@link ContentCache} for the given workspace, creating
- * it on first use. The cache lives exactly as long as the workspace: its
- * only external references are the workspace's own event subscriptions, so
- * both are garbage collected together and no explicit disposal is needed.
+ * The workspace's shared cache. It needs no disposal: it is collected with
+ * the workspace.
  */
 export function getContentCacheFor(workspace: FoamWorkspace): ContentCache {
   let cache = perWorkspace.get(workspace);

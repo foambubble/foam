@@ -74,8 +74,7 @@ export class VsCodeFoamConfig implements IFoamConfig {
 
   getLegacyDailyNoteSettings(): LegacyDailyNoteSettings {
     const config = workspace.getConfiguration('foam');
-    // Only what the user set: these settings are declared so VS Code can say
-    // they are no longer used, not to give them a default
+    // Not `get`: it falls back to the default that package.json declares.
     const userValue = (key: string) => {
       const value = config.inspect<string | null>(`openDailyNote.${key}`);
       return (

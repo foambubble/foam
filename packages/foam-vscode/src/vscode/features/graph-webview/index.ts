@@ -28,10 +28,8 @@ export function graphPanelTitle(view?: string): string {
 }
 
 /**
- * The view a panel is showing, recovered from its title — the serializer
- * restores the title across window reloads but passes no view argument.
- * A nameless panel maps to the `Default` bucket, the same named view
- * `resolveViewStyle` falls back to.
+ * The view a panel shows, read from its title: VS Code restores a serialized
+ * panel's title, but no view argument. `Default` for an unnamed view.
  */
 export function viewNameFromPanelTitle(title: string): string {
   return title.startsWith(GRAPH_PANEL_TITLE_PREFIX)
@@ -44,8 +42,6 @@ export default async function activate(
   foamPromise: Promise<Foam>
 ) {
   let panel: vscode.WebviewPanel | undefined = undefined;
-  // The show-graph arguments the open panel's style was resolved from, so a
-  // settings edit can re-resolve the same view instead of the bare base style.
   let panelArgs: ShowGraphArgs | undefined = undefined;
   context.subscriptions.push(
     vscode.workspace.onDidChangeConfiguration(event => {
@@ -112,7 +108,6 @@ export default async function activate(
   }
 }
 
-/** Re-sends the open view's style after a settings edit. */
 export function postRestyledView(
   panel: vscode.WebviewPanel,
   args: ShowGraphArgs | undefined
@@ -124,10 +119,8 @@ export function postRestyledView(
 }
 
 /**
- * Points a live panel at a (possibly different) view: title, declared
- * style, and — only when the view actually changed — that view's saved
- * state. Re-invoking the same view sends no restore, so an in-flight
- * interaction is not snapped back to stale saved state.
+ * Points `panel` at a view: its title, its style, and its saved state only
+ * when the view differs from the one shown.
  */
 export function retargetGraphPanel(
   panel: vscode.WebviewPanel,
@@ -159,7 +152,6 @@ export function updateGraph(panel: vscode.WebviewPanel, foam: Foam) {
 }
 
 function generateGraphData(foam: Foam) {
-  // Titles are sent in full; the webview truncates labels at render time.
   return buildGraphData(foam.workspace.list(), foam.graph.getAllConnections(), {
     resourceToId: uri => uri.path,
     includePlaceholders: true,
@@ -216,9 +208,6 @@ export function createWebviewMessageHandler(
     switch (message.type) {
       case 'webviewDidLoad': {
         const viewName = viewNameFromPanelTitle(panel.title);
-        // a deserialized panel has no initialStyle; resolve the view it
-        // was showing (from the title) so its declared config survives a
-        // window reload like its saved state does
         const style =
           initialStyle ?? resolveViewStyle({ view: viewName }).style;
         panel.webview.postMessage({
@@ -226,8 +215,6 @@ export function createWebviewMessageHandler(
           payload: style,
         });
 
-        // always sent: it also tells the webview which view later
-        // changes belong to
         panel.webview.postMessage({
           type: 'didRestoreViewState',
           payload: { viewName, state: getViewState(memento, viewName) ?? {} },
@@ -302,7 +289,6 @@ async function getWebviewContent(
     )
   );
 
-  // Replace the script paths with the appropriate webview URI.
   const filled = indexHtml.replace(
     /data-replace (src|href)="[^"]+"/g,
     match => {
@@ -331,8 +317,6 @@ export function viewConfigToStyle(config: GraphViewConfig): GraphStyle {
       )
     : undefined;
 
-  // folders are shown only where a view enables them; colouring them alone
-  // does not
   const showNodesOfType = config.show
     ? Object.fromEntries(
         Object.entries(config.show).map(([type, cfg]) => [
@@ -378,9 +362,7 @@ export function resolveViewStyle(args?: ShowGraphArgs): {
 
   let style: GraphStyle = getGraphStyle();
 
-  // an empty view name means no view name
   const viewName = args?.view || undefined;
-  // If no view name given and no inline config, fall back to the "Default" named view
   const namedView = viewName ?? (args?.config ? undefined : 'Default');
 
   if (namedView) {

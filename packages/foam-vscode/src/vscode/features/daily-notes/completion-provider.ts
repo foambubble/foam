@@ -47,8 +47,7 @@ function makeCompletionItem(
 export const fixedSnippetsProvider: CompletionItemProvider = {
   provideCompletionItems: async (document, position, _token, context) => {
     if (context.triggerKind === CompletionTriggerKind.Invoke) {
-      // Return [] to fall back to VS Code's word-based suggestions when
-      // completion is triggered without the trigger character.
+      // An empty result leaves VS Code's word-based suggestions.
       return [];
     }
     const afterCompletion = getFoamVsCodeConfig(
@@ -90,7 +89,7 @@ export const relativeSnippetsProvider: CompletionItemProvider = {
     for (const item of items) {
       item.range = range;
     }
-    // Keep the list incomplete so the user can refine the number
+    // Incomplete, so VS Code asks again as the user types on.
     return new CompletionList(items, true);
   },
 };

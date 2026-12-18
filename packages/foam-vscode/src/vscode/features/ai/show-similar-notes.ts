@@ -33,14 +33,12 @@ async function showSimilarNotes(foam: Foam): Promise<void> {
     return;
   }
 
-  // Check if the resource exists in workspace
   const resource = foam.workspace.find(uri);
   if (!resource) {
     vscode.window.showInformationMessage('This file is not a note');
     return;
   }
 
-  // Ensure embeddings are up-to-date (incremental update)
   const status: 'complete' | 'error' | 'cancelled' =
     await vscode.commands.executeCommand(BUILD_EMBEDDINGS_COMMAND.command);
 
@@ -48,7 +46,6 @@ async function showSimilarNotes(foam: Foam): Promise<void> {
     return;
   }
 
-  // Check if embedding exists for this resource
   const embedding = foam.embeddings.getEmbedding(uri);
   if (!embedding) {
     vscode.window.showInformationMessage(
@@ -57,7 +54,6 @@ async function showSimilarNotes(foam: Foam): Promise<void> {
     return;
   }
 
-  // Get similar notes
   const similar = foam.embeddings.getSimilar(uri, 10);
 
   if (similar.length === 0) {
@@ -65,7 +61,6 @@ async function showSimilarNotes(foam: Foam): Promise<void> {
     return;
   }
 
-  // Create quick pick items
   const items: vscode.QuickPickItem[] = similar.map(item => {
     const resource = foam.workspace.find(item.uri);
     const title = resource?.title || item.uri.getBasename();
@@ -79,7 +74,6 @@ async function showSimilarNotes(foam: Foam): Promise<void> {
     } as vscode.QuickPickItem & { uri: URI };
   });
 
-  // Show quick pick
   const selected = await vscode.window.showQuickPick(items, {
     placeHolder: 'Select a similar note to open',
     matchOnDescription: true,

@@ -40,61 +40,32 @@ export default async function activate(
 
 interface CreateNoteArgs {
   /**
-   * The path of the note to create.
-   * If relative it will be resolved against the workspace root.
+   * A relative path is resolved per `onRelativeNotePath`. An absolute one is
+   * resolved as a link is when there is a `sourceLink`; otherwise it is taken
+   * as is under a workspace root, else as relative to the root its first
+   * segment names.
    */
   notePath?: string | URI;
-  /**
-   * The path of the template to use.
-   */
   templatePath?: string | URI;
-  /**
-   * Whether to ask the user to select a template for the new note. If so, overwrites templatePath.
-   */
+  /** Takes precedence over `templatePath`. */
   askForTemplate?: boolean;
-  /**
-   * The text to use for the note.
-   * If a template is provided, the template has precedence
-   */
+  /** Used only when there is no template. */
   text?: string;
-  /**
-   * Variables to use in the text or template
-   */
   variables?: { [key: string]: string };
-  /**
-   * The date used to resolve the FOAM_DATE_* variables. in YYYY-MM-DD format
-   */
+  /** Resolves `FOAM_DATE_*`; a string is read as a local `YYYY-MM-DD` date. */
   date?: string | Date;
-  /**
-   * The title of the note (translates into the FOAM_TITLE variable)
-   */
+  /** The `FOAM_TITLE` variable. */
   title?: string;
-  /**
-   * The source link that triggered the creation of the note.
-   * It will be updated with the appropriate identifier to the note, if necessary.
-   */
+  /** A link to the new note, rewritten to the note's identifier if that differs. */
   sourceLink?: Location<ResourceLink>;
-  /**
-   * What to do in case the target file already exists
-   */
   onFileExists?: 'overwrite' | 'open' | 'ask' | 'cancel';
-  /**
-   * What to do if the new note path is relative
-   */
   onRelativeNotePath?:
     'resolve-from-root' | 'resolve-from-current-dir' | 'ask' | 'cancel';
 }
 
-/**
- * This function forces the date to be local by removing any time information and
- * adding a local time (noon) to it.
- * @param dateString The date string, either in YYYY-MM-DD format or any format parsable by Date()
- * @returns The parsed Date object
- */
 function forceLocalDate(dateString: string): Date {
-  // Remove the time part if present
   const dateOnly = dateString.split('T')[0];
-  // Otherwise, treat as local date by adding local noon time
+  // A date-only ISO string parses as UTC midnight; with a time, as local.
   return new Date(dateOnly + 'T12:00:00');
 }
 
@@ -107,7 +78,6 @@ export async function createNote(args: CreateNoteArgs, foam: Foam) {
         ? args.date
         : new Date();
 
-  // Create appropriate trigger based on context
   const trigger = args.sourceLink
     ? TriggerFactory.createPlaceholderTrigger(
         args.sourceLink.uri,
@@ -116,7 +86,6 @@ export async function createNote(args: CreateNoteArgs, foam: Foam) {
       )
     : TriggerFactory.createCommandTrigger('foam-vscode.create-note');
 
-  // Determine template path
   let templateUri: URI;
   if (args.askForTemplate) {
     const selectedTemplate = await askUserForTemplate();
@@ -131,7 +100,6 @@ export async function createNote(args: CreateNoteArgs, foam: Foam) {
       : await getDefaultTemplateUri();
   }
 
-  // Load template using the new system
   const templateLoader = new TemplateLoader(readFile, workspace.isTrusted);
   let template: Template | undefined;
 
@@ -151,12 +119,6 @@ export async function createNote(args: CreateNoteArgs, foam: Foam) {
     );
   }
 
-  // `notePath` follows the template `filepath` convention: a relative path
-  // goes through `onRelativeNotePath`, an absolute one is taken as is when
-  // under a workspace root and as workspace-relative otherwise (into the root
-  // its first segment names). A placeholder's note goes where its link points
-  // instead, so it is resolved the way links are.
-  // A path string takes the root's scheme: the workspace may not be on disk.
   const notePathUri =
     typeof args.notePath === 'string'
       ? foam.workspace.roots[0].forPath(args.notePath)
@@ -172,7 +134,6 @@ export async function createNote(args: CreateNoteArgs, foam: Foam) {
             ? foam.workspace.resolveUri(args.notePath)
             : foam.workspace.resolveNoteUri(args.notePath);
 
-  // Create resolver with all variables upfront
   const locale = getFoamVsCodeConfig<string>('dateLocale', 'default');
   const resolver = new Resolver(
     new Map(Object.entries(args.variables ?? {})),
@@ -200,7 +161,6 @@ export async function createNote(args: CreateNoteArgs, foam: Foam) {
     onRelativePath: args.onRelativeNotePath,
   });
 
-  // Handle source link updates for placeholders
   if (args.sourceLink && createdNote.uri) {
     const identifier = foam.workspace.getIdentifier(createdNote.uri);
     const edit = MarkdownLink.createUpdateLinkEdit(args.sourceLink.data, {
@@ -224,14 +184,6 @@ export async function createNote(args: CreateNoteArgs, foam: Foam) {
 export const CREATE_NOTE_COMMAND = {
   command: 'foam-vscode.create-note',
 
-  /**
-   * Creates a command descriptor to create a note from the given placeholder.
-   *
-   * @param placeholder the placeholder
-   * @param defaultExtension the default extension (e.g. '.md')
-   * @param extra extra command arguments
-   * @returns the command descriptor
-   */
   forPlaceholder: (
     sourceLink: Location<ResourceLink>,
     defaultExtension: string,

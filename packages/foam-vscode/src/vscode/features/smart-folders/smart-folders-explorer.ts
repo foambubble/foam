@@ -31,8 +31,6 @@ type Element =
 export class SmartFoldersProvider extends BaseTreeProvider<Element> {
   public providerId = 'smart-folders';
   public groupBy: ContextMemento<'off' | 'folder'>;
-  // Cleared on every `refresh()`. Each top-level expansion re-runs every
-  // saved query; on workspaces with many large filters that adds up.
   private uriCache = new Map<string, URI[]>();
 
   constructor(
@@ -103,8 +101,6 @@ export class SmartFoldersProvider extends BaseTreeProvider<Element> {
     return uris;
   }
 
-  // Errors are swallowed (logged) so a single broken query can't take the
-  // tree view down with it.
   private executeQueryForFolder(loaded: LoadedQuery): URI[] {
     try {
       const { results, warnings } = executeQuery(
@@ -165,7 +161,6 @@ export class SmartFoldersProvider extends BaseTreeProvider<Element> {
   }
 }
 
-/** Top-level tree item representing a saved query rendered as a Smart Folder. */
 export class SmartFolderTreeItem extends vscode.TreeItem {
   contextValue = 'smart-folder';
 
@@ -184,7 +179,6 @@ export class SmartFolderTreeItem extends vscode.TreeItem {
   }
 }
 
-/** Top-level tree item shown when a query file has parse errors. */
 export class SmartFolderErrorTreeItem extends vscode.TreeItem {
   contextValue = 'smart-folder-error';
 
@@ -206,7 +200,7 @@ export class SmartFolderErrorTreeItem extends vscode.TreeItem {
   }
 }
 
-/** Group note URIs into a tree keyed by their workspace-relative path. */
+/** Keyed by each URI's workspace-relative path. */
 export function buildFolderTree(
   uris: URI[],
   workspace: FoamWorkspace

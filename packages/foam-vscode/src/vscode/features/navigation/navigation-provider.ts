@@ -66,14 +66,8 @@ export default async function activate(
 }
 
 /**
- * Provides navigation and references for Foam links.
- * - We create definitions for existing wikilinks but not placeholders
- * - We create links for both
- * - We create references for both
- *
- * Placeholders are created as links so that when clicking on them a new note will be created.
- * Definitions are automatically invoked by VS Code on hover, whereas links require
- * the user to explicitly clicking - and we want the note creation to be explicit.
+ * A placeholder gets a document link, never a definition: VS Code requests
+ * definitions on hover, and creating a note must take an explicit click.
  */
 export class NavigationProvider
   implements
@@ -90,9 +84,6 @@ export class NavigationProvider
     private isFootnotesEnabled: () => boolean = () => true
   ) {}
 
-  /**
-   * Provide references for links, placeholders, and tags
-   */
   public provideReferences(
     document: vscode.TextDocument,
     position: vscode.Position
@@ -102,7 +93,6 @@ export class NavigationProvider
       document.getText()
     );
 
-    // Check if position is on a tag first
     const targetTag = resource.tags.find(tag =>
       Range.containsPosition(tag.range, position)
     );
@@ -110,7 +100,6 @@ export class NavigationProvider
       return this.getTagReferences(targetTag.label);
     }
 
-    // Check if position is on a link
     const targetLink: ResourceLink | undefined = resource.links.find(link =>
       Range.containsPosition(link.range, position)
     );
@@ -130,9 +119,6 @@ export class NavigationProvider
     return;
   }
 
-  /**
-   * Get all references for a given tag label across the workspace
-   */
   private getTagReferences(tagLabel: string): vscode.Location[] {
     const references: vscode.Location[] = [];
     const tagLocations = this.tags.tags.get(tagLabel) ?? [];
@@ -147,9 +133,6 @@ export class NavigationProvider
     return references;
   }
 
-  /**
-   * Create definitions for resolved links
-   */
   public async provideDefinition(
     document: vscode.TextDocument,
     position: vscode.Position
@@ -183,9 +166,8 @@ export class NavigationProvider
       return;
     }
 
-    // Resolved reference-style links (wikilinks and markdown links with [ref]: definitions)
-    // are handled by provideDocumentLinks, which emits a DocumentLink pointing directly at
-    // the target file. Returning here avoids a duplicate "2 definitions" picker.
+    // VS Code's Markdown extension already defines a reference link; a second
+    // definition would open a picker.
     if (ResourceLink.isResolvedReference(targetLink)) {
       return;
     }
@@ -194,9 +176,6 @@ export class NavigationProvider
       return;
     }
     if (uri.isPlaceholder()) {
-      // For direct path links, check if the file actually exists on disk even
-      // though it's not indexed in the workspace (e.g. extensionless files like
-      // .editorconfig that no provider recognises). If so, open it directly.
       if (targetLink.type === 'link') {
         const realUri = uri.with({ scheme: 'file' });
         if (await fileExists(realUri)) {
@@ -220,7 +199,6 @@ export class NavigationProvider
 
     const targetResource = this.workspace.get(uri);
 
-    // Attachments (PDFs, docs, etc.) and images are surfaced as DocumentLinks.
     if (
       targetResource?.type === 'attachment' ||
       targetResource?.type === 'image'
@@ -252,9 +230,6 @@ export class NavigationProvider
     return [result];
   }
 
-  /**
-   * Create links for wikilinks and placeholders
-   */
   public async provideDocumentLinks(
     document: vscode.TextDocument
   ): Promise<vscode.DocumentLink[]> {
@@ -268,21 +243,14 @@ export class NavigationProvider
       })
     );
 
-    const placeholders = targets.filter(o => o.target.isPlaceholder()); // links to resources are managed by the definition provider
+    const placeholders = targets.filter(o => o.target.isPlaceholder());
 
-    // For resolved reference-style links (wikilinks and markdown links), VS Code's
-    // built-in Markdown provider intercepts cmd+click and navigates to the definition
-    // line ([ref]: url) instead of the target file. We override this by emitting an
-    // explicit DocumentLink pointing directly at the resolved target.
     const isAttachment = (target: URI) => {
       const resource = this.workspace.get(target);
       return resource?.type === 'attachment' || resource?.type === 'image';
     };
 
-    // The clickable range mirrors the built-in Markdown extension's styling:
-    // for wikilinks the content without the surrounding brackets, for full
-    // reference links ([text][ref]) the reference label, and for collapsed
-    // ([text][]) and shortcut ([text]) reference links the text itself.
+    // The ranges VS Code's Markdown extension underlines for these links.
     const linkRange = (link: ResourceLink) => {
       if (link.type === 'wikilink') {
         return new vscode.Range(
@@ -295,7 +263,6 @@ export class NavigationProvider
       if (ResourceLink.isReferenceStyleLink(link)) {
         const fullForm = /^\[.*\]\[(.+)\]$/.exec(link.rawText);
         if (fullForm) {
-          // the reference label sits right before the closing bracket
           return new vscode.Range(
             link.range.end.line,
             link.range.end.character - 1 - fullForm[1].length,
@@ -316,6 +283,8 @@ export class NavigationProvider
       return toVsCodeRange(link.range);
     };
 
+    // VS Code's Markdown extension sends cmd+click on a reference link to its
+    // `[ref]:` line; an explicit DocumentLink goes to the target instead.
     const resolvedReferenceLinks: vscode.DocumentLink[] = targets
       .filter(
         o =>
@@ -332,12 +301,8 @@ export class NavigationProvider
         return dl;
       });
 
-    // Wikilinks and reference-style links to attachments (PDFs, docs, etc.)
-    // and images are surfaced as DocumentLinks that invoke the `vscode.open`
-    // command (the same mechanism used by the built-in Markdown extension)
-    // resolves the editor correctly at every settings scope.
-    // Direct markdown links ([text](file.pdf)) are handled by the built-in Markdown
-    // extension
+    // `vscode.open`, as VS Code's Markdown extension uses, honours the user's
+    // editor associations. That extension already links direct markdown links.
     const attachmentLinks: vscode.DocumentLink[] = targets
       .filter(o => {
         if (o.target.isPlaceholder()) return false;
@@ -365,8 +330,6 @@ export class NavigationProvider
     const links: vscode.DocumentLink[] = (
       await Promise.all(
         placeholders.map(async o => {
-          // For direct path links, skip if the file actually exists on disk but
-          // isn't indexed (e.g. extensionless dotfiles). VS Code handles them natively.
           if (o.link.type === 'link') {
             const realUri = o.target.with({ scheme: 'file' });
             if (await fileExists(realUri)) {
@@ -422,9 +385,7 @@ export class NavigationProvider
       .concat(tags);
   }
 
-  /**
-   * Show footnote content on hover over a footnote reference
-   */
+  /** Hovers footnote references only. */
   public provideHover(
     document: vscode.TextDocument,
     position: vscode.Position
@@ -451,11 +412,6 @@ export class NavigationProvider
   }
 }
 
-/**
- * Returns the Range for a URI fragment, handling both section links
- * (`#Heading`) and block anchor links (`#^blockid`).
- * Returns null if the fragment is empty or not found.
- */
 function resolveFragmentRange(
   resource: Resource,
   fragment: string

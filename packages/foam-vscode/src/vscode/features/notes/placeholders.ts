@@ -23,19 +23,14 @@ import { FoamWorkspace } from '@foam/core';
 import { FolderTreeItem } from '../../utils/tree-views/folder-tree-provider';
 import { instrumentTreeView } from '../../services/telemetry';
 
-/** Retrieve the placeholders configuration */
 export function getPlaceholdersConfig(): GroupedResourcesConfig {
   const placeholderCfg = vscode.workspace.getConfiguration('foam.placeholders');
   const exclude: string[] = placeholderCfg.get('exclude') ?? [];
   return { exclude };
 }
 
-/**
- * Decides which placeholders the panel shows: `foam.placeholders.exclude`
- * applies, `foam.files.include` doesn't — see {@link PlaceholderMatcher}.
- */
+/** Applies `foam.placeholders.exclude`, but not `foam.files.include`. */
 export async function createPlaceholderMatcher(): Promise<IMatcher> {
-  // Only used to split the excludes by workspace folder
   const { excludePatterns } = await createMatcherAndDataStore(
     [],
     getPlaceholdersConfig().exclude

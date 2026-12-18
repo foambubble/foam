@@ -33,8 +33,6 @@ import { buildWorkspaceWatchGlob } from './vscode/utils/watch-glob';
 import { OllamaEmbeddingProvider } from './ai/providers/ollama/ollama-provider';
 import { initTelemetry } from './vscode/services/telemetry';
 
-// Injected by esbuild's `define` (and the vitest config), so telemetry can
-// attach version dimensions without a runtime package.json read
 declare const __FOAM_VSCODE_VERSION__: string;
 declare const __CORE_VERSION__: string;
 
@@ -67,7 +65,6 @@ export async function activate(context: ExtensionContext) {
       })
     );
 
-    // Prepare Foam
     const includes = Config.getFilesInclude();
     const excludes = Config.getFilesExclude();
     const {
@@ -117,16 +114,12 @@ export async function activate(context: ExtensionContext) {
               ? await workspace.findFiles(new RelativePattern(uri, watchGlob))
               : [];
           } catch {
-            // Already gone again
             return [];
           }
         },
       }
     );
     context.subscriptions.push(watcher);
-    // Attributes the workspace load time to reading vs parsing vs neither, so
-    // that a slow startup reported by a user can be diagnosed from the log
-    // alone.
     const profiler = new LoadProfiler();
     const eventLoopMonitor = new EventLoopMonitor();
 
@@ -134,7 +127,6 @@ export async function activate(context: ExtensionContext) {
 
     const parserCache = await VsCodeBasedParserCache.create(context);
     context.subscriptions.push(parserCache);
-    // A change to `markdown.math.enabled` applies from the next activation
     const parser = createMarkdownParser([], parserCache, profiler.onParse, {
       math: workspace
         .getConfiguration('markdown')
@@ -155,7 +147,6 @@ export async function activate(context: ExtensionContext) {
 
     context.subscriptions.push(markdownProvider, attachmentProvider);
 
-    // Initialize embedding provider
     const experimentalEnabled = workspace
       .getConfiguration('foam')
       .get('experimental');
@@ -177,14 +168,11 @@ export async function activate(context: ExtensionContext) {
       embeddingProvider,
     });
 
-    // Load the features
     const featuresPromises = features.map(feature =>
       feature(context, foamPromise)
     );
 
     const foam = await foamPromise;
-    // Register for disposal right away: a feature failing to load further
-    // down must not leave the workspace/graph/watchers alive and untracked
     context.subscriptions.push(foam);
     profiler.stop();
     eventLoopMonitor.stop();
@@ -203,8 +191,6 @@ export async function activate(context: ExtensionContext) {
       })
     );
 
-    // One broken feature must degrade that feature only, not abort the whole
-    // activation (which would also skip extendMarkdownIt for every feature)
     const settled = await Promise.allSettled(featuresPromises);
     settled.forEach((result, i) => {
       if (result.status === 'rejected') {

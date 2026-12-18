@@ -4,30 +4,19 @@ import {
 } from '../../services/embedding-provider';
 import { Logger } from '@foam/core';
 
-/**
- * Configuration for Ollama embedding provider
- */
 export interface OllamaConfig {
-  /** Base URL for Ollama API (default: http://localhost:11434) */
   url: string;
-  /** Model name to use for embeddings (default: nomic-embed-text) */
   model: string;
-  /** Request timeout in milliseconds (default: 30000) */
+  /** Milliseconds. */
   timeout: number;
 }
 
-/**
- * Default configuration for Ollama
- */
 export const DEFAULT_OLLAMA_CONFIG: OllamaConfig = {
   url: 'http://localhost:11434',
   model: 'nomic-embed-text',
   timeout: 30000,
 };
 
-/**
- * Embedding provider that uses Ollama for generating embeddings
- */
 export class OllamaEmbeddingProvider implements EmbeddingProvider {
   private config: OllamaConfig;
 
@@ -35,12 +24,7 @@ export class OllamaEmbeddingProvider implements EmbeddingProvider {
     this.config = { ...DEFAULT_OLLAMA_CONFIG, ...config };
   }
 
-  /**
-   * Generate an embedding for the given text
-   */
   async embed(text: string): Promise<number[]> {
-    // normalize text to suitable input (format and size)
-    // TODO we should better handle long texts by chunking them and averaging embeddings
     const input = text.substring(0, 6000).normalize();
 
     try {
@@ -96,15 +80,11 @@ export class OllamaEmbeddingProvider implements EmbeddingProvider {
     }
   }
 
-  /**
-   * Check if Ollama is available and the model is accessible
-   */
   async isAvailable(): Promise<boolean> {
     try {
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), 5000);
 
-      // Try to reach the Ollama API
       const response = await fetch(`${this.config.url}/api/tags`, {
         method: 'GET',
         signal: controller.signal,
@@ -130,9 +110,6 @@ export class OllamaEmbeddingProvider implements EmbeddingProvider {
     }
   }
 
-  /**
-   * Get provider information including model details
-   */
   getProviderInfo(): EmbeddingProviderInfo {
     return {
       name: 'Ollama',
@@ -150,9 +127,6 @@ export class OllamaEmbeddingProvider implements EmbeddingProvider {
     };
   }
 
-  /**
-   * Get current configuration
-   */
   getConfig(): OllamaConfig {
     return { ...this.config };
   }

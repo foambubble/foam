@@ -6,28 +6,11 @@ import { fromVsCodeUri, toVsCodeWorkspaceEdit } from '../../utils/vsc-utils';
 import { Logger } from '@foam/core';
 import { Position } from '@foam/core';
 
-/**
- * Command definition for the tag rename functionality.
- *
- * This command provides workspace-wide tag renaming capabilities with multiple
- * invocation methods: command palette, context menus, and programmatic calls.
- */
 export const RENAME_TAG_COMMAND = {
-  /** VS Code command identifier */
   command: 'foam-vscode.rename-tag',
-  /** Display name shown in command palette */
   title: 'Foam: Rename Tag',
 };
 
-/**
- * Activates the rename tag command feature.
- *
- * Registers the rename tag command with VS Code and sets up error handling.
- * The command supports multiple parameter combinations for different use cases.
- *
- * @param context VS Code extension context for registering disposables
- * @param foamPromise Promise that resolves to the initialized Foam instance
- */
 export default async function activate(
   context: vscode.ExtensionContext,
   foamPromise: Promise<Foam>
@@ -51,31 +34,6 @@ export default async function activate(
   );
 }
 
-/**
- * Execute the tag rename operation with flexible parameter handling.
- *
- * This function handles the complete tag rename workflow:
- * 1. Determine which tag to rename (from parameters, cursor position, or user selection)
- * 2. Get the new tag name (from parameters or user input)
- * 3. Validate the rename operation
- * 4. Apply the changes across the workspace
- *
- * @param foam The Foam instance containing workspace and tag information
- * @param tagLabelOrItem Optional tag to rename (string label or TagItem from explorer)
- * @param newTagName Optional new name for the tag
- *
- * @example
- * ```typescript
- * // Rename specific tag programmatically
- * await executeRenameTag(foam, 'oldtag', 'newtag');
- *
- * // Interactive rename with tag picker
- * await executeRenameTag(foam);
- *
- * // Rename tag from Tags Explorer context
- * await executeRenameTag(foam, tagItem);
- * ```
- */
 async function executeRenameTag(
   foam: Foam,
   tagLabelOrItem?: string | TagItem,
@@ -83,7 +41,6 @@ async function executeRenameTag(
 ): Promise<void> {
   let tagLabel: string | undefined;
 
-  // Determine the tag to rename
   if (typeof tagLabelOrItem === 'string') {
     tagLabel = tagLabelOrItem;
   } else if (
@@ -93,7 +50,6 @@ async function executeRenameTag(
   ) {
     tagLabel = tagLabelOrItem.tag;
   } else {
-    // Try to detect tag from current cursor position
     const activeEditor = vscode.window.activeTextEditor;
     if (activeEditor && activeEditor.document.languageId === 'markdown') {
       const vsPosition = activeEditor.selection.active;
@@ -104,7 +60,6 @@ async function executeRenameTag(
     }
   }
 
-  // If we still don't have a tag, show picker
   if (!tagLabel) {
     const allTags = Array.from(foam.tags.tags.keys()).sort();
 
@@ -119,14 +74,12 @@ async function executeRenameTag(
     });
 
     if (!tagLabel) {
-      return; // User cancelled
+      return;
     }
   }
 
-  // Get the new tag name from user or use provided parameter
   let finalNewTagName = newTagName;
 
-  // If newTagName was provided, validate it first
   if (finalNewTagName) {
     const cleanValue = finalNewTagName.startsWith('#')
       ? finalNewTagName.substring(1)
@@ -141,7 +94,6 @@ async function executeRenameTag(
       throw new Error(validation.message);
     }
 
-    // Handle merge confirmation if needed
     if (validation.isMerge) {
       const confirmed = await vscode.window.showWarningMessage(
         `Tag "${cleanValue}" already exists (${
@@ -180,7 +132,6 @@ async function executeRenameTag(
           return validation.message;
         }
 
-        // Show merge information but allow the input
         if (validation.isMerge) {
           return {
             message: `Will merge into existing tag: ${value} - ${
@@ -195,16 +146,14 @@ async function executeRenameTag(
     });
 
     if (!finalNewTagName) {
-      return; // User cancelled
+      return;
     }
   }
 
-  // Clean the new name
   const cleanNewName = finalNewTagName.startsWith('#')
     ? finalNewTagName.substring(1)
     : finalNewTagName;
 
-  // Final validation and merge confirmation for input box flow
   const finalValidation = TagEdit.validateTagRename(
     foam.tags,
     tagLabel,
@@ -215,7 +164,6 @@ async function executeRenameTag(
     throw new Error(finalValidation.message);
   }
 
-  // Check for child tags and offer hierarchical rename
   const childTags = TagEdit.findChildTags(foam.tags, tagLabel);
   const hasChildren = childTags.length > 0;
   let useHierarchicalRename = false;
@@ -234,11 +182,10 @@ async function executeRenameTag(
     if (choice === 'Rename All (Parent + Children)') {
       useHierarchicalRename = true;
     } else if (choice !== 'Rename Only Parent') {
-      return; // User cancelled
+      return;
     }
   }
 
-  // Handle merge confirmation if needed (for input box flow)
   if (finalValidation.isMerge) {
     const confirmed = await vscode.window.showWarningMessage(
       `Tag "${cleanNewName}" already exists (${
@@ -253,35 +200,19 @@ async function executeRenameTag(
     );
 
     if (confirmed !== 'Merge Tags') {
-      return; // User cancelled merge
+      return;
     }
   }
 
-  // Perform the rename
   await performTagRename(foam, tagLabel, cleanNewName, useHierarchicalRename);
 }
 
-/**
- * Perform the actual tag rename operation by applying workspace edits.
- *
- * This internal function generates all necessary text edits and applies them
- * to the workspace. It provides user feedback through VS Code notifications
- * and logs the operation results.
- *
- * @param foam The Foam instance containing workspace and tag information
- * @param oldTagLabel The current tag label to be renamed
- * @param newTagLabel The new tag label to rename to
- * @param useHierarchicalRename Whether to rename child tags as well
- * @throws Error if workspace edits cannot be applied
- * @internal
- */
 async function performTagRename(
   foam: Foam,
   oldTagLabel: string,
   newTagLabel: string,
   useHierarchicalRename: boolean = false
 ): Promise<void> {
-  // Generate all the edits - use hierarchical method if requested
   const tagEditResult = useHierarchicalRename
     ? TagEdit.createHierarchicalRenameEdits(foam.tags, oldTagLabel, newTagLabel)
     : TagEdit.createRenameTagEdits(foam.tags, oldTagLabel, newTagLabel);
@@ -293,17 +224,14 @@ async function performTagRename(
     return;
   }
 
-  // Convert to VS Code WorkspaceEdit
   const workspaceEdit = toVsCodeWorkspaceEdit(
     tagEditResult.edits,
     foam.workspace
   );
 
-  // Apply the edits
   const success = await vscode.workspace.applyEdit(workspaceEdit);
 
   if (success) {
-    // Calculate unique file count from workspace edits
     const uniqueFiles = new Set(
       tagEditResult.edits.map(edit => edit.uri.toString())
     ).size;

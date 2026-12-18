@@ -22,25 +22,16 @@ import {
 } from './markdown-link-anchors';
 import { installTableWrapping } from './wrap-tables';
 
-/**
- * Reads bytes for an attachment so the report can inline it as a data URI.
- * Returns null when the attachment can't be read; the inlining path then
- * skips this attachment (no entry in the inline-src map).
- */
+/** Returns `null` when the attachment can't be read; it is then not inlined. */
 export type AttachmentReader = (uri: URI) => Promise<Buffer | null>;
 
 /**
- * How a markdown link to a workspace attachment (PDF, spreadsheet, doc,
- * etc.) is rendered in the report:
+ * How a markdown link to a workspace attachment renders:
  *
- * - `'ignore'` (default): drop the anchor and render the link's label as
- *   plain text. Keeps the report portable — a clickable target that only
- *   resolves on the author's machine is worse than no target at all.
- * - `'file'`: rewrite to an absolute `file://` URL. Useful for personal
- *   reports that won't be shared; breaks if the HTML is moved.
+ * - `'ignore'`: drop the anchor and render the link's label as plain text.
+ * - `'file'`: rewrite the href to an absolute `file://` URL.
  *
- * Images (`![alt](image.png)`) are inlined as data URIs regardless of
- * this option.
+ * Images are inlined as data URIs either way.
  */
 export type AttachmentLinkMode = 'ignore' | 'file';
 
@@ -48,18 +39,15 @@ export interface RenderReportOptions {
   workspace: FoamWorkspace;
   graph: FoamGraph;
   parser: ResourceParser;
-  /** URIs of the notes to include, in document order. */
+  /** The notes to include, in document order. */
   noteUris: URI[];
-  /** Map from URI to the note's exported body (`ExportedNote.body`). */
+  /** Each note's markdown, keyed by `URI.toString()`. */
   noteContent: Map<string, string>;
-  /** Title shown at the top of the report. */
   title: string;
-  /** ISO timestamp shown in the header. */
   generatedAt: Date;
   /** Resolves an attachment URI to bytes; returns null to leave the src alone. */
   readAttachment: AttachmentReader;
-  /** How to render markdown links to attachments. Defaults to `'ignore'`
-   * so the report stays portable as a standalone artifact. */
+  /** How markdown links to attachments render. Defaults to `'ignore'`. */
   attachmentLinks?: AttachmentLinkMode;
 }
 
@@ -71,10 +59,7 @@ interface RenderedNote {
   previewHtml: string;
 }
 
-/**
- * Renders the report as a single self-contained HTML string. Caller writes
- * it to disk and (optionally) opens it.
- */
+/** Renders the report as one self-contained HTML document. */
 export async function renderReport(
   options: RenderReportOptions
 ): Promise<string> {
@@ -90,28 +75,20 @@ export async function renderReport(
     attachmentLinks = 'ignore',
   } = options;
 
-  // Slugs are computed relative to the deepest directory shared by every
-  // included note. That keeps anchors short (no `/Users/...` baked in) and
-  // self-contained — no need to know the workspace root.
   const slugBase = commonPathBase(noteUris);
   const includedSlugs = new Map<string, string>();
   for (const uri of noteUris) {
     includedSlugs.set(uri.toString(), slugForUri(uri, slugBase));
   }
 
-  // `slugFor` is total (used for own-section anchors where the URI is
-  // known to be in the report). `reportSlug` returns null for URIs outside
-  // the report, used by callers that need to drop the anchor for excluded
-  // notes (link-anchors plugin, foam-query's `toHref`).
   const slugFor = (uri: URI) =>
     includedSlugs.get(uri.toString()) ?? slugForUri(uri, slugBase);
   const reportSlug = (uri: URI) => includedSlugs.get(uri.toString()) ?? null;
 
   const linkResolver = createHtmlPageLinkResolver(noteUris, slugFor);
 
-  // Collect attachments referenced by any included note and inline them as
-  // data URIs. We do this before rendering so the markdown-it `normalizeLink`
-  // hook can serve the cached data URIs synchronously.
+  // markdown-it's `normalizeLink` is synchronous, so attachments are read
+  // before rendering.
   const inlinedSrc = new Map<string, string>();
   await inlineAttachments({
     workspace,
@@ -121,9 +98,6 @@ export async function renderReport(
     inlinedSrc,
   });
 
-  // Per-note current-resource pointer — set before each render so foam-query's
-  // `$current` and self-fragment embeds resolve against the right note. The
-  // section-anchor plugin reads the slug off the same pointer.
   let currentResource: Resource | null = null;
   const getCurrentResource = () => currentResource;
   const getCurrentNoteSlug = () =>
@@ -140,8 +114,6 @@ export async function renderReport(
     linkResolver,
     getCurrentResource,
     isTrusted: () => false,
-    // Map foam-query result URIs to in-doc anchors, or `null` for notes
-    // outside the report set (rendered as plain text by `noteLink`).
     toHref: (uri: URI) => {
       const slug = reportSlug(uri);
       if (!slug) return null;
@@ -152,8 +124,6 @@ export async function renderReport(
     getEmbedNoteType: () => 'full-card',
     renderContext,
     innerMdOptions: { html: true },
-    // Wrap so the report owns the chrome — see `.report-query-result` styles.
-    // `empty` shape stays unwrapped so the placeholder reads as a paragraph.
     onDidRender: event =>
       event.shape === 'empty'
         ? event.html
@@ -216,9 +186,6 @@ interface InlineAttachmentsArgs {
 async function inlineAttachments(args: InlineAttachmentsArgs): Promise<void> {
   const { workspace, noteUris, readAttachment, inlinedSrc } = args;
 
-  // Phase 1: collect every attachment ref across every included note, grouped
-  // by attachment URI. We need every raw-target string each URI was referenced
-  // with so the inline-src lookup hits at render time.
   const rawTargetsByUri = new Map<
     string,
     { uri: URI; rawTargets: Set<string> }
@@ -237,28 +204,19 @@ async function inlineAttachments(args: InlineAttachmentsArgs): Promise<void> {
     }
   }
 
-  // Phase 2: read every unique attachment in parallel. Failures (null bytes
-  // or thrown exceptions) are localised to the attachment — the rest still
-  // inline. The promise array is unordered; results land in `inlinedSrc`
-  // independently.
   await Promise.all(
     Array.from(rawTargetsByUri.values()).map(async ({ uri, rawTargets }) => {
       let bytes: Buffer | null;
       try {
         bytes = await readAttachment(uri);
       } catch {
-        return; // best-effort
+        return;
       }
       if (!bytes) return;
       const mime = mimeForExtension(uri.path);
       const base64 = bytes.toString('base64');
       const dataUri = `data:${mime};base64,${base64}`;
-      // Store under the resolved absolute path so the wikilink-embed plugin's
-      // `withLinksRelativeToWorkspaceRoot` rewrite still hits.
       inlinedSrc.set(uri.path, dataUri);
-      // And store under every raw target that referenced this URI — that's
-      // what markdown-it will hand to `normalizeLink` at render time (e.g.
-      // `logo.png` rather than the resolved absolute path).
       for (const rawTarget of rawTargets) {
         inlinedSrc.set(rawTarget, dataUri);
       }
@@ -267,18 +225,10 @@ async function inlineAttachments(args: InlineAttachmentsArgs): Promise<void> {
 }
 
 interface AttachmentRef {
-  /** The string markdown-it will hand to `normalizeLink` at render time. */
   rawTarget: string;
-  /** The resolved absolute URI of the attachment in the workspace. */
   uri: URI;
 }
 
-/**
- * Walks a resource's parsed `links` and yields every reference that points at
- * an image or attachment in the workspace. Uses `workspace.resolveLink` so
- * reference-style images (`![alt][ref]`), wikilink embeds (`![[image.png]]`),
- * and standard markdown images (`![alt](logo.png)`) are all handled uniformly.
- */
 function collectAttachmentRefs(
   workspace: FoamWorkspace,
   resource: Resource
@@ -303,14 +253,6 @@ function collectAttachmentRefs(
   return out;
 }
 
-/**
- * Returns the literal `src` string markdown-it will see for this link at
- * render time — wikilink target, markdown link target, or resolved reference
- * URL — so we can use it as a key in the inline-data-URI map. Returns `null`
- * when `analyzeLink` can't produce a non-empty target (malformed link, or a
- * link with only a fragment), in which case there's nothing to add to the
- * inline map for this reference.
- */
 function rawTargetFor(link: ResourceLink): string | null {
   try {
     const { target } = MarkdownLink.analyzeLink(link);
@@ -359,11 +301,6 @@ function installImageInliner(
   };
 }
 
-/**
- * Translates the `AttachmentLinkMode` enum (see its docstring for semantics)
- * into the per-link callback the markdown-link-anchors plugin expects. Path
- * segments are percent-encoded so spaces survive the `file://` URL.
- */
 function buildAttachmentHrefResolver(
   mode: AttachmentLinkMode
 ): AttachmentHrefResolver {
@@ -453,11 +390,6 @@ interface WrapDocumentArgs {
   previewsHtml: string;
 }
 
-/**
- * Foam icon as a URL-encoded SVG data URI, used as the report's favicon so
- * the HTML file stays self-contained (no external asset to ship alongside it).
- * Mirrors `assets/icon/foam-icon.svg`; keep them in sync if the brand changes.
- */
 const FAVICON_DATA_URI =
   'data:image/svg+xml;utf8,' +
   encodeURIComponent(
@@ -468,19 +400,9 @@ const FAVICON_DATA_URI =
       '</svg>'
   );
 
-/**
- * A fresh nonce per export, used to gate script execution in the report.
- *
- * The report is a standalone file meant to be shared, and note content is
- * rendered with raw-HTML passthrough, so without this a `<script>` (or an
- * inline `on*=` handler) written into a note would run in the browser of
- * whoever opens the report. The CSP below allows only the report's own
- * nonce'd script; the injected markup survives but is inert.
- *
- * Uses Web Crypto rather than `node:crypto` so the web build still bundles.
- */
 function createNonce(): string {
   const bytes = new Uint8Array(16);
+  // Web Crypto rather than `node:crypto`, so the web build still bundles.
   crypto.getRandomValues(bytes);
   return Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
 }

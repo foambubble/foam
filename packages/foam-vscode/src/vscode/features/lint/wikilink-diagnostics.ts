@@ -231,10 +231,6 @@ const createReplaceBlockCommand = (
   return action;
 };
 
-/**
- * Given a diagnostic range that starts at `#` and ends just before `|` or
- * `]]`, return the range covering only the fragment value (everything after `#`).
- */
 const fragmentValueRange = (diagnosticRange: vscode.Range): vscode.Range =>
   new vscode.Range(
     diagnosticRange.start.line,

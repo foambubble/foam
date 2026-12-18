@@ -57,13 +57,11 @@ export class HeadingRenameProvider implements vscode.RenameProvider {
     }
     const { target, section } = found;
 
-    // Edit 1: update the heading text in the note that holds it
     const headingEdit = {
       uri: target.uri,
       edit: { range: section.labelRange, newText: newName },
     };
 
-    // Edit 2+: update all links pointing to this section
     const linkEditResult = HeadingEdit.createRenameSectionEdits(
       this.foam.graph,
       this.foam.workspace,
@@ -100,10 +98,6 @@ export class HeadingRenameProvider implements vscode.RenameProvider {
     );
   }
 
-  /**
-   * The workspace's notes that are open in the editor, parsed from their
-   * text there: the workspace only has what was last saved.
-   */
   private parseOpenNotes(document: vscode.TextDocument): Resource[] {
     const documents = [
       document,

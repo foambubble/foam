@@ -7,10 +7,8 @@ import { RenderContext } from '@foam/core';
 import { FoamQueryRenderEvent, ToHref } from '@foam/core';
 
 /**
- * Options for both the production and web-extension flavours of
- * `markdownItFoamQuery`. Shared so a typo in one branch breaks the other at
- * type-check time. The web twin ignores `readSource` / `parser` /
- * `createInnerMd` since none of them work in the browser host.
+ * The web-extension `markdownItFoamQuery` ignores `readSource`, `parser` and
+ * `createInnerMd`.
  */
 export interface FoamQueryOptions {
   isTrusted: () => boolean;
@@ -28,14 +26,11 @@ export interface FoamQueryOptions {
    */
   createInnerMd?: () => markdownit;
 
-  /**
-   * Source reader for source-derived fields
-   */
   readSource?: SourceReader;
 
   /**
-   * Parser used to find links inside source-derived cells so they can be
-   * rewritten to absolute workspace paths.
+   * When given, links inside source-derived cells are rewritten to absolute
+   * workspace paths.
    */
   parser?: ResourceParser;
 
@@ -46,9 +41,8 @@ export interface FoamQueryOptions {
   renderContext: RenderContext;
 
   /**
-   * Hook fired after each foam-query fence renders. The returned string
-   * replaces the HTML the fence rule would have emitted, giving the host a
-   * chance to wrap, decorate, or strip query output without inspecting it.
+   * Called after each foam-query fence renders; the returned string replaces
+   * the fence's HTML.
    */
   onDidRender?: (event: FoamQueryRenderEvent) => string;
 }

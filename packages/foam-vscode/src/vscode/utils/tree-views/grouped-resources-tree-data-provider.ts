@@ -16,21 +16,6 @@ export interface GroupedResourcesConfig {
 
 type GroupedResourceTreeItem = UriTreeItem | FolderTreeItem<URI>;
 
-/**
- * Provides the ability to expose a TreeDataExplorerView in VSCode. This class will
- * iterate over each Resource in the FoamWorkspace, call the provided filter predicate, and
- * display the Resources.
- *
- * **NOTE**: In order for this provider to correctly function, you must define the following command in the package.json file:
- * ```
- * foam-vscode.views.${providerId}.group-by-folder
- * foam-vscode.views.${providerId}.group-off
- * ```
- * Where `providerId` is the same string provided to the constructor.
- * @export
- * @class GroupedResourcesTreeDataProvider
- * @implements {vscode.TreeDataProvider<GroupedResourceTreeItem>}
- */
 export abstract class GroupedResourcesTreeDataProvider extends FolderTreeProvider<
   GroupedResourceTreeItem,
   URI
@@ -38,18 +23,9 @@ export abstract class GroupedResourcesTreeDataProvider extends FolderTreeProvide
   public groupBy: ContextMemento<'off' | 'folder'>;
 
   /**
-   * Creates an instance of GroupedResourcesTreeDataProvider.
-   * **NOTE**: In order for this provider to correctly function, you must define the following command in the package.json file:
-   * ```
-   * foam-vscode.views.${this.providerId}.group-by:folder
-   * foam-vscode.views.${this.providerId}.group-by:off
-   * ```
-   * Where `providerId` is the same string provided to this constructor.
-   *
-   * @param {string} providerId A **unique** providerId, this will be used to generate necessary commands within the provider.
-   * @param {vscode.Memento} state The state to use for persisting the panel settings.
-   * @param {IMatcher} matcher The matcher to use for filtering the uris.
-   * @memberof GroupedResourcesTreeDataProvider
+   * Registers the commands `foam-vscode.views.<providerId>.group-by:folder`
+   * and `foam-vscode.views.<providerId>.group-by:off`, which `package.json`
+   * must declare; `providerId` must be unique.
    */
   constructor(
     protected providerId: string,
@@ -109,8 +85,6 @@ export abstract class GroupedResourcesTreeDataProvider extends FolderTreeProvide
     return item;
   }
 
-  /**
-   * Return the URIs before the filtering by the matcher is applied
-   */
+  /** Unfiltered: the provider applies the matcher. */
   abstract getUris(): URI[];
 }

@@ -59,12 +59,7 @@ async function runExportHtmlPage(foam: Foam): Promise<void> {
   const title = await pickTitle(defaultTitle);
   if (title === undefined) return;
 
-  // Default filename derives from the title the user typed so renamed reports
-  // get matching files (e.g. "Q2 Memo" → `q2-memo.html`). Falls back to the
-  // entry note's slug when the title is empty after slugging.
   const titleSlug = toSlug(title);
-  // Slug the entry-point against its own directory so the fallback is just
-  // the basename (`intro.html`) instead of an absolute-path slug.
   const entryDir = entryPoint.path.replace(/\/[^/]*$/, '');
   const fallbackSlug = slugForUri(entryPoint, entryDir);
   const defaultName = `${titleSlug || fallbackSlug}.html`;

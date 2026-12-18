@@ -16,8 +16,6 @@ export default async function activate(
 ) {
   const foam = await foamPromise;
 
-  // Refresh the markdown preview whenever the workspace changes so that
-  // foam-query embed blocks show up-to-date results in real time.
   context.subscriptions.push(
     foam.workspace.onDidAdd(() =>
       vscode.commands.executeCommand('markdown.preview.refresh')
@@ -36,13 +34,8 @@ export default async function activate(
       const graph = foam.graph;
       const parser = foam.services.parser;
 
-      // One render context per `extendMarkdownIt` call — shared between the
-      // embed and query plugins so embed↔query cycles get caught.
       const renderContext = createRenderContext();
 
-      // For `$current` in foam-query and for self-fragment embeds. The
-      // context's top wins so a foam-query inside note B's body sees B,
-      // not the active editor's note.
       const getCurrentResource = () => {
         const stack = renderContext.current();
         if (stack.length > 0) {
@@ -58,15 +51,11 @@ export default async function activate(
           graph,
           parser,
           linkResolver: createVsCodeLinkResolver(),
-          // Read once, like the markdown provider's copy in extension.ts.
           directoryMode: Config.getLinksDirectoryMode(),
           getCurrentResource,
           isTrusted: () => vscode.workspace.isTrusted,
-          // Build the full href shape the preview webview expects:
-          // a leading-slash workspace-relative path, percent-encoded.
-          // The URI's fragment is dropped here because foam-query result
-          // titles always link to the note as a whole — they don't carry a
-          // section target. If that changes, append `#${uri.fragment}`.
+          // VS Code's preview resolves a leading-slash href against the
+          // workspace root.
           toHref: (uri: URI) =>
             encodeURI(
               `/${vscode.workspace.asRelativePath(toVsCodeUri(uri), false)}`
@@ -81,8 +70,8 @@ export default async function activate(
             true
           ),
           renderContext,
-          // By render time `md` carries every extension's plugins and VS
-          // Code's own, so embedded content renders with all of them.
+          // VS Code adds its own rules and later extensions' plugins to `md`
+          // after this returns.
           createInnerMd: () => withoutSourceMap(md),
         },
         md
@@ -92,10 +81,9 @@ export default async function activate(
 }
 
 /**
- * `md`, rendering without the `data-line` attribute and `code-line` class
- * that VS Code's preview puts on block tokens to sync scrolling with the
- * editor. Line numbers from embedded content index another note, so the
- * preview would map them onto the wrong lines of the open document.
+ * VS Code's preview syncs scrolling through the `data-line` attribute and
+ * `code-line` class on block tokens, read as lines of the open document;
+ * embedded content's line numbers index another note.
  */
 function withoutSourceMap(md: markdownit): markdownit {
   const inner: markdownit = Object.create(md);

@@ -88,8 +88,6 @@ export default async function activate(
                 sourceUri.isEqual(t.resource?.uri)
             )
           : undefined;
-        // doing it as a two reveal process as revealing just the resource
-        // was only working when the tag item was already expanded
         if (resourceItem) {
           treeView.reveal(resourceItem, {
             select: true,
@@ -159,7 +157,6 @@ export class TagsProvider extends FolderTreeProvider<TagTreeItem, string> {
   }
 
   refresh(): void {
-    // listTags sorts by name by default — matches previous behavior.
     this.tags = listTags(this.foamTags, {});
     super.refresh();
   }
@@ -184,7 +181,7 @@ export class TagsProvider extends FolderTreeProvider<TagTreeItem, string> {
     walk(node, tag => {
       const tagLocations = this.foamTags.tags.get(tag) ?? [];
       tagLocations.forEach(location => uniqueUris.add(location.uri.toString()));
-      return 0; // Return value not used when collecting URIs
+      return 0;
     });
     return uniqueUris.size;
   }
@@ -215,10 +212,8 @@ export class TagsProvider extends FolderTreeProvider<TagTreeItem, string> {
       return children;
     }
 
-    // Subtags are managed by the FolderTreeProvider
     const subtags = await super.getChildren(element);
 
-    // Compute the resources children
     const resourceTags: ResourceRangeTreeItem[] = [];
     if (element) {
       const tagLocations = this.foamTags.tags.get(element.tag) ?? [];

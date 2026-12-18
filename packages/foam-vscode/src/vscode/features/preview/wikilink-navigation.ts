@@ -11,20 +11,11 @@ import { isEmpty } from 'lodash';
 import { toSlug } from '@foam/core';
 import { isNone } from '@foam/core';
 
-/**
- * Per-link render result returned by the host. Plugins shouldn't need to
- * know about VS Code's webview href shape, the report's intra-document
- * anchors, or any other host-specific concern — they just resolve to a
- * resource and ask the host how to render that.
- *
- * All string fields are interpolated into HTML by this plugin, which applies
- * attribute-boundary escaping at the seam — return values verbatim; don't
- * pre-escape.
- */
+/** String fields are HTML-escaped when rendered: return them unescaped. */
 export interface ResolvedLinkRendering {
   /** href to put on the anchor; null/undefined renders as plain text. */
   href?: string | null;
-  /** Extra CSS class(es), space-separated. Defaults to `foam-note-link`. */
+  /** CSS class(es), space-separated. Defaults to `foam-note-link`. */
   className?: string;
   /** title attribute; defaults to `${resource.title}${formattedFragment}`. */
   title?: string;
@@ -33,9 +24,8 @@ export interface ResolvedLinkRendering {
 }
 
 /**
- * Decides how a resolved wikilink should render. `linkFragment` is already
- * normalized (e.g. `#__blockid`, `#section-slug`); `formattedFragment` is the
- * user-facing form (`#^blockid`, `#Section`).
+ * `linkFragment` is already normalized (e.g. `#__blockid`, `#section-slug`);
+ * `formattedFragment` is the user-facing form (`#^blockid`, `#Section`).
  */
 export type LinkResolver = (input: {
   resource: Resource;
@@ -70,10 +60,6 @@ export const markdownItWikilinkNavigation = (
           range: Range.create(0, 0),
           isEmbed: false,
         });
-        // formattedFragment is shown to the user in link labels/titles.
-        // linkFragment is used in the href — block ids use the '__' prefix to
-        // match the id emitted by block-anchor-ids.ts and avoid '^' which is
-        // not a valid CSS identifier character.
         const formattedFragment = blockId
           ? `#^${blockId}`
           : section
@@ -86,11 +72,7 @@ export const markdownItWikilinkNavigation = (
             : '';
         const label = isEmpty(alias) ? `${target}${formattedFragment}` : alias;
 
-        // [[#section]] and [[#^blockid]] links (same-file self-references)
         if (target.length === 0) {
-          // we don't have a good way to check if the section/block exists within
-          // the open file, so we just create a regular link for it.
-          // Title shows '^blockid' for user clarity; href uses '__blockid' prefix.
           const fragmentTitle = blockId ? `^${blockId}` : section;
           return getResourceLink(fragmentTitle, linkFragment, label);
         }
@@ -121,16 +103,6 @@ export const markdownItWikilinkNavigation = (
           return renderedLabel;
         }
 
-        // Attribute-boundary escape every host-supplied value: `className`,
-        // `renderedTitle`, `rendering.href`, and the visible `renderedLabel`
-        // all flow in from the LinkResolver, and a third-party resolver
-        // could return any of them with characters that would otherwise
-        // close the attribute or inject markup.
-        // Attribute-boundary escape every host-supplied value: `className`,
-        // `renderedTitle`, `rendering.href`, and the visible `renderedLabel`
-        // all flow in from the LinkResolver, and a third-party resolver
-        // could return any of them with characters that would otherwise
-        // close the attribute or inject markup.
         const className = escapeHtml(rendering.className ?? 'foam-note-link');
         const safeTitle = escapeHtml(renderedTitle);
         const safeHref = escapeHtml(rendering.href);
@@ -146,9 +118,7 @@ export const markdownItWikilinkNavigation = (
     },
   });
   // VS Code builds the outline and heading slugs from each heading's text
-  // tokens, and skips the custom tokens markdown-it-regex creates. Give each
-  // wikilink token a text child holding the link source, so headings keep it.
-  // Rendering still goes through `replace` above.
+  // tokens, and skips the custom tokens markdown-it-regex creates.
   md.core.ruler.push('connect-wikilinks-text', state => {
     for (const block of state.tokens) {
       for (const token of block.children ?? []) {

@@ -14,11 +14,6 @@ import {
 import { fromVsCodeUri, toVsCodeUri } from '../../utils/vsc-utils';
 import { writeFile } from '../../services/editor';
 
-/**
- * VS Code adapter for the core {@link QueryStore}: adds a
- * {@link vscode.FileSystemWatcher} + an in-memory cache so the tree view
- * can re-render without re-reading every YAML on each refresh.
- */
 export class SmartFolderStorage implements IDisposable {
   private cache: Map<string, LoadedQuery> = new Map();
   private onDidUpdateEmitter = new Emitter<void>();
@@ -42,13 +37,8 @@ export class SmartFolderStorage implements IDisposable {
     }
     await this.reloadAll();
 
-    // The watcher tracks the same set of files the QueryStore enumerates.
-    // We have to repeat the glob here because vscode requires it as a
-    // RelativePattern up front; the matching definition stays in core.
-    // Unlike the listing in createVsCodeQueryOps, this stays rooted at the
-    // workspace root on purpose: a watcher based on the queries folder would
-    // not fire when that folder is created, which is when the first query is
-    // saved.
+    // A VS Code watcher based in a folder doesn't fire when that folder is
+    // created, so this one is based at the workspace root.
     this.watcher = vscode.workspace.createFileSystemWatcher(
       new vscode.RelativePattern(toVsCodeUri(this.workspaceRoot), QUERIES_GLOB)
     );
@@ -129,12 +119,9 @@ function createVsCodeQueryOps(workspaceRoot: URI) {
 
   return {
     list: async (pattern: string): Promise<URI[]> => {
-      // Root the search at the pattern's literal directory prefix: from the
-      // workspace root, ripgrep walks the whole workspace.
+      // ripgrep walks everything under the folder it searches from.
       const segments = pattern.split('/');
       const firstGlobSegment = segments.findIndex(s => /[*?{[]/.test(s));
-      // No glob characters at all means the pattern names a single file: its
-      // last segment is the filename, the rest the folder to search in.
       const splitAt =
         firstGlobSegment === -1 ? segments.length - 1 : firstGlobSegment;
       const base = workspaceRoot.joinPath(...segments.slice(0, splitAt));

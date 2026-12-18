@@ -57,15 +57,9 @@ class DateItem implements QuickPickItem {
 }
 
 function generateDateItems(ws: FoamWorkspace): DateItem[] {
-  const items = [
-    ...range(0, 32), // next month
-    ...range(-31, 0), // last month
-  ].map(offset => {
+  const items = [...range(0, 32), ...range(-31, 0)].map(offset => {
     const date = new Date();
     date.setDate(date.getDate() + offset);
-    // TODO this is only compatible with default settings as it would
-    // be otherwise hard to "guess" the daily note path
-    // Ideally we would read the daily note path from the config or template to properly match
     const noteBasename = dayjs(date).format('YYYY-MM-DD');
     const exists = ws.find(noteBasename) ? true : false;
     return new DateItem(date, offset, exists);

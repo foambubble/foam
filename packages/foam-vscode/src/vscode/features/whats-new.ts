@@ -3,19 +3,13 @@ import { hash } from '@foam/core';
 
 export const WHATS_NEW_LAST_SEEN_KEY = 'foam.whatsNew.lastSeen';
 
-/**
- * Extracts the h1 heading text from WHATS_NEW.md content.
- * Used as the notification title. Returns undefined if no h1 heading is found.
- */
+/** The first h1's text; `undefined` without one. */
 export function parseWhatsNewTitle(content: string): string | undefined {
   const match = content.match(/^#\s+(.+)$/m);
   return match?.[1].trim();
 }
 
-/**
- * Reads WHATS_NEW.md from the extension directory.
- * Returns undefined if the file does not exist.
- */
+/** `undefined` when the extension's WHATS_NEW.md can't be read. */
 export async function readWhatsNewFile(
   extensionUri: Uri
 ): Promise<string | undefined> {
@@ -56,10 +50,6 @@ export default async function activate(context: ExtensionContext) {
   const title = parseWhatsNewTitle(content);
   const message = title ? `What's new in Foam: ${title}` : "What's new in Foam";
 
-  // Fire-and-forget: the notification must not block extension activation,
-  // because activate() is awaited by Promise.all in extension.ts.
-  // If we awaited here, the extension would never finish activating until
-  // the user clicks a button.
   window.showInformationMessage(message, 'Show me', 'Dismiss').then(choice => {
     if (choice === 'Show me') {
       showWhatsNew(context.extensionUri);

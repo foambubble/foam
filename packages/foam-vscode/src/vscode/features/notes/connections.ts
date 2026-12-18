@@ -203,12 +203,6 @@ export class ConnectionsTreeDataProvider extends BaseTreeProvider<vscode.TreeIte
       });
       item.getChildren = () => Promise.resolve(children);
       item.description = `(${items.length}) ${item.description}`;
-      // item.iconPath = children.every(c => c.variant === children[0].variant)
-      //   ? children[0].iconPath
-      //   : new vscode.ThemeIcon(
-      //       'arrow-swap',
-      //       new vscode.ThemeColor('charts.purple')
-      //     );
       resourceItems.push(item);
     }
     resourceItems.sort((a, b) => a.label.localeCompare(b.label));

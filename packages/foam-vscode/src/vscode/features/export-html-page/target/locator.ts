@@ -7,30 +7,14 @@ import {
 import { slugForUri } from '../slug';
 
 export interface HtmlPageLocatorOptions {
-  /**
-   * Deepest directory shared by every included note. The locator uses it
-   * to compute short, self-contained slugs (so `/a/b/c.md` becomes `c`,
-   * not the absolute path). Computed once by the caller from the selected
-   * notes — see `HtmlPageTarget`'s constructor.
-   */
+  /** The directory note slugs are relative to. */
   slugBase: string;
 }
 
 /**
- * Locator factory for the HTML-page target.
- *
- * Section anchors and section ids are scoped together via `note-<slug>--`:
- * `sectionAnchor('intro')` and `sectionId('intro')` both produce
- * `note-foo--intro` so links and headings agree by construction.
- *
- * The "is this note in the export" check reads from `context.notes` —
- * the pipeline's canonical post-selection list — rather than a Set built
- * separately at construction time. Same source as `selectByUris`; no
- * second source of truth to keep in sync.
- *
- * Map keys throughout the pipeline use `URI.path`; the locator follows
- * suit so the lookup against `context.locations` upstream and the
- * `included` check here speak the same language.
+ * Notes outside `context.notes` locate to `null`. A note's href is
+ * `#note-<slug>`, its `sectionAnchor(s)` is `#note-<slug>--<s>`, and its
+ * `sectionId(s)` is the same without the `#`.
  */
 export const createHtmlPageLocator = (
   options: HtmlPageLocatorOptions

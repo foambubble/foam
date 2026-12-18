@@ -9,20 +9,7 @@ import { escapeHtml } from '@foam/core';
 import { requiresSource } from '@foam/core';
 import type { FoamQueryOptions } from './foam-query-options';
 
-// Web-extension twin of `foam-query-renderer.ts`. The full version reads note
-// source from disk via `readFileSync` to support `body` / `content` /
-// `section[...]` fields; that capability is unavailable in the browser host.
-// Queries still work — those fields render as a "not supported" warning, and
-// every non-source field renders normally.
-
-// Pulls field names out of a YAML-ish `select:` (either inline `[a, b]` or
-// block-sequence `- a\n  - b`) without a full YAML parse. Pure heuristics —
-// we only need to know whether *any* source-derived field was selected so we
-// can prepend the warning.
 function selectMentionsSourceField(content: string): boolean {
-  // Strip line continuations and pick out anything that looks like a token
-  // inside a `select:` block. Quoted fields (e.g. 'section[X]') are caught by
-  // the same scan.
   const tokens = content.match(
     /(?:^|[\s,[\-'"])([A-Za-z][\w.-]*(?:\[[^\]]*\])?)/g
   );

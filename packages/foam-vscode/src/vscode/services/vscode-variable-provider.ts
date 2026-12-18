@@ -6,9 +6,8 @@ import { VariableProvider } from '@foam/core';
 export type { VariableProvider };
 
 /**
- * VS Code implementation of VariableProvider.
- * Resolves FOAM_TITLE via an input box, FOAM_SELECTED_TEXT from the active
- * editor selection, and FOAM_CURRENT_DIR from the active editor's directory.
+ * Resolves FOAM_TITLE with an input box, FOAM_SELECTED_TEXT from the active
+ * editor's selection, and FOAM_CURRENT_DIR from the active editor's directory.
  */
 export class VsCodeVariableProvider implements VariableProvider {
   async resolveTitle(): Promise<string> {

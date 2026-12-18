@@ -27,6 +27,7 @@ import { getFoamVsCodeConfig } from '../config';
 import { toVsCodeUri } from '../utils/vsc-utils';
 import { assertInsideWorkspace } from './untrusted-write';
 
+/** `overwrite` asks for another path rather than discard an unsaved note there. */
 export type OnFileExistStrategy =
   | 'open'
   | 'overwrite'
@@ -93,13 +94,10 @@ const createFnForOnFileExistsStrategy =
         return;
       }
       case 'overwrite':
-        // Overwrite never discards unsaved work: an open unsaved note
-        // holding the path has nothing on disk to replace, so ask instead.
         if (findUnsavedDocAt(existingFile)) {
           return askForAnotherPath(existingFile);
         }
         if (intent === 'open-unsaved') {
-          // The unsaved note replaces the file only when the user saves it.
           return 'keep';
         }
         await deleteFile(existingFile);
@@ -141,7 +139,6 @@ async function askUserForFilepathConfirmation(
 
 export interface CreateNoteOptions {
   trigger: NoteCreationTrigger;
-  /** Resolver with all variables pre-configured. */
   resolver: Resolver;
   /** Loads the template; `undefined` uses the default new-note text. */
   loadTemplate: () => Promise<Template | undefined>;
@@ -149,15 +146,14 @@ export interface CreateNoteOptions {
   fallbackFilepath?: URI;
   onFileExists?: OnFileExistStrategy;
   onRelativePath?: OnRelativePathStrategy;
-  /** Replace the editor selection with a link to the new note. Default true. */
+  /** Defaults to true. */
   replaceSelectionWithLink?: boolean;
 }
 
 export const NoteFactory = {
   /**
-   * Runs the core note creation flow with VS Code behavior: the strategies
-   * above for existing and relative targets, the note opened in an editor
-   * as a snippet, and the selection (if any) replaced with a link to it.
+   * Opens the note in an editor as a snippet, and replaces the selection, if
+   * any, with a link to it.
    */
   createNote: async (
     foam: Foam,
@@ -168,7 +164,6 @@ export const NoteFactory = {
     const hooks: NoteCreationHooks = {
       loadTemplate: options.loadTemplate,
       fileExists: async uri => {
-        // Every candidate, before `onFileExists` may delete a file there.
         if (!workspace.isTrusted) {
           await assertInsideWorkspace(uri, foam.workspace.roots);
         }

@@ -15,9 +15,8 @@ export const markdownItRemoveLinkReferences = (
       );
 
       Object.keys(state.env.references).forEach(refKey => {
-        // Remove all references that have corresponding wikilinks.
-        // If the markdown parser sees a reference, it will format it before
-        // we get a chance to create the wikilink.
+        // markdown-it turns the `[x]` in `[[x]]` into a reference link when
+        // `[x]: …` is defined, before the wikilink plugin sees it.
         if (foamLinks.includes(refKey.toLowerCase())) {
           delete state.env.references[refKey];
         }

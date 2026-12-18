@@ -22,16 +22,8 @@ export default async function activate(
 }
 
 export interface OpenResourceArgs {
-  /**
-   * The URI of the resource to open.
-   * If present the `filter` param is ignored
-   */
+  /** Takes precedence over `filter`. */
   uri?: URI | string | vscode.Uri;
-
-  /**
-   * The filter object that describes which notes to consider
-   * for opening
-   */
   filter?: QueryFilter;
 }
 

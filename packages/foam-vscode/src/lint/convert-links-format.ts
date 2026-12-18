@@ -6,16 +6,8 @@ import { MarkdownLink } from '@foam/core';
 import { TextEdit } from '@foam/core';
 
 /**
- * convert a link based on its workspace and the note containing it.
- * According to targetFormat parameter to decide output format. If link.type === targetFormat, then it simply copy
- * the rawText into LinkReplace. Therefore, it's recommended to filter before conversion.
- * If targetFormat isn't supported, or the target resource pointed by link cannot be found, the function will throw
- * exception.
- * @param link
- * @param targetFormat 'wikilink' | 'link'
- * @param workspace
- * @param note
- * @returns LinkReplace { newText: string; range: Range; }
+ * Leaves the link's text unchanged when it is external, already in
+ * `targetFormat`, or points at a placeholder.
  */
 export function convertLinkFormat(
   link: ResourceLink,
@@ -28,7 +20,6 @@ export function convertLinkFormat(
     return { newText: link.rawText, range: link.range };
   }
   const targetUri = workspace.resolveLink(resource, link);
-  /* If it's already the target format or a placeholder, no transformation happens */
   if (link.type === targetFormat || targetUri.scheme === 'placeholder') {
     return {
       newText: link.rawText,
@@ -58,16 +49,13 @@ export function convertLinkFormat(
   }
 
   if (targetFormat === 'link') {
-    /* if alias is empty, construct one as target#section */
     if (alias === '') {
-      /* in page anchor have no filename */
       if (relativeUri.getBasename() === resource.uri.getBasename()) {
         target = '';
       }
       alias = `${target}${sectionDivider}${section}`;
     }
 
-    /* if it's originally an embedded note, the markdown link shouldn't be embedded */
     const isEmbed = targetRes.type === 'image' ? link.isEmbed : false;
 
     return MarkdownLink.createUpdateLinkEdit(link, {

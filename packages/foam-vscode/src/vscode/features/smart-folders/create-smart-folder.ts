@@ -3,11 +3,7 @@ import { FoamTags, QueryFilter, sanitizeQueryId } from '@foam/core';
 import { SmartFolderStorage } from './smart-folder-storage';
 import { toVsCodeUri } from '../../utils/vsc-utils';
 
-/**
- * Walks the user through creating a new Smart Folder via Quick Picks.
- * The minimal flow is: name → pick tags from existing workspace tags.
- * The resulting YAML file is opened for further editing.
- */
+/** Asks for a name and tags, then opens the new smart folder's file. */
 export async function createSmartFolder(
   storage: SmartFolderStorage,
   foamTags: FoamTags
@@ -34,9 +30,6 @@ export async function createSmartFolder(
 
   const allTags = Array.from(foamTags.tags.keys()).sort();
 
-  // Skip the picker entirely when the workspace has no tags — showing an
-  // empty Quick Pick would be a dead end. The user gets a `*` filter and
-  // edits the YAML to refine it.
   let pickedTags: vscode.QuickPickItem[] | undefined;
   if (allTags.length > 0) {
     const tagItems: vscode.QuickPickItem[] = allTags.map(t => ({ label: t }));
@@ -83,10 +76,7 @@ async function uniqueId(
   throw new Error(`Failed to generate a unique id for the smart folder`);
 }
 
-/**
- * Confirms with the user and deletes the smart folder file. Triggered from
- * the tree view context menu.
- */
+/** Asks the user to confirm first. */
 export async function deleteSmartFolder(
   storage: SmartFolderStorage,
   id: string,

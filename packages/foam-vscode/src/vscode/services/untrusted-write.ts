@@ -7,9 +7,8 @@ import { FoamError, URI } from '@foam/core';
  * once symlinks are resolved. A `..` after a symlink must stay inside both
  * ways a file system may read it: from the symlink's target, as the OS does,
  * and from the path as written, as a lexical normalization does. A dangling
- * symlink on the way counts as outside, since writing through it would create
- * its target wherever it points. Only local files have symlinks to follow;
- * any other `uri` passes.
+ * symlink on the way counts as outside. Only local files have symlinks to
+ * follow; any other `uri` passes.
  */
 export async function assertInsideWorkspace(
   uri: URI,
@@ -37,12 +36,6 @@ export async function assertInsideWorkspace(
   }
 }
 
-/**
- * Where `fsPath` lands when resolved one part at a time, as the OS does: a
- * symlink followed where it is met, a `..` taken from the real folder reached
- * so far, and a part that doesn't exist yet kept as a folder created there.
- * Undefined through a dangling symlink.
- */
 async function realPathOf(fsPath: string): Promise<string | undefined> {
   const { root } = path.parse(fsPath);
   let real = root;
@@ -68,10 +61,7 @@ async function realPathOf(fsPath: string): Promise<string | undefined> {
   return real;
 }
 
-/**
- * Whether `fsPath` is `parent` or under it, by the OS's path rules: a
- * backslash separates only on Windows, so it isn't read through a URI.
- */
+/** By the OS's path rules, not a URI's: a backslash separates only on Windows. */
 function isWithin(fsPath: string, parent: string): boolean {
   const relative = path.relative(parent, fsPath);
   return (

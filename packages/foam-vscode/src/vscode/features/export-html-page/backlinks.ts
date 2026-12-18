@@ -6,9 +6,8 @@ export interface BacklinkEntry {
 }
 
 /**
- * Returns the backlinks to `target` whose source notes are also included in
- * the report (`includedUris`). Each source appears at most once even if it
- * links to the target multiple times.
+ * The backlinks to `target` whose source is in `includedUris`, one per
+ * source.
  */
 export function collectInReportBacklinks(
   workspace: FoamWorkspace,

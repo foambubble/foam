@@ -63,9 +63,6 @@ export function getWikilinkDefinitionSetting(): WikilinkDefinitionSetting {
     .get('linkReferenceDefinitions', 'off');
 }
 
-/**
- * The edits that bring the document's link reference definitions up to date.
- */
 async function getWikilinkDefinitionEdits(
   doc: TextDocument,
   fWorkspace: FoamWorkspace,
@@ -76,7 +73,6 @@ async function getWikilinkDefinitionEdits(
     return [];
   }
 
-  // `off` means Foam doesn't manage definitions, so saving writes nothing
   const setting = getWikilinkDefinitionSetting();
   if (setting === 'off') {
     return [];

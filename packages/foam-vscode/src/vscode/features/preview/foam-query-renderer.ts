@@ -31,9 +31,8 @@ export function markdownItFoamQuery(
     onDidRender,
   } = options;
 
-  // Synchronous read: the markdown-it fence rule is sync but `IDataStore.read`
-  // is async, so source-derived fields are limited to local file URIs — same
-  // constraint the embed plugin lives with.
+  // markdown-it renders synchronously and `IDataStore.read` is async, so
+  // source-derived fields can only read local files.
   const readSource: SourceReader =
     options.readSource ??
     ((uri: URI): string | null => {
@@ -48,8 +47,6 @@ export function markdownItFoamQuery(
   const renderMarkdown = createInnerMd
     ? (text: string, opts?: { sourceUri?: URI }): string => {
         const sourceUri = opts?.sourceUri;
-        // A `[[link]]` from note X must resolve against X, not the page
-        // hosting the query — rewrite to absolute paths before rendering.
         let toRender = text;
         if (parser && sourceUri) {
           try {

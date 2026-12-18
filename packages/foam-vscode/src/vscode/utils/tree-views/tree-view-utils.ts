@@ -106,11 +106,9 @@ export class ResourceRangeTreeItem extends BaseTreeItem {
     const blockInfo = getBlockFor(markdown, this.range.start);
     const { nLines } = blockInfo;
     let { block } = blockInfo;
-    // Long blocks need to be interrupted or they won't display in hover preview
-    // We keep the extra lines so that the count in the preview is correct
     if (nLines > 15) {
       const tmp = block.split('\n');
-      tmp.splice(15, 1, '\n'); // replace a line with a blank line to interrupt the block
+      tmp.splice(15, 1, '\n');
       block = tmp.join('\n');
     }
     const tooltip = getNoteTooltip(block ?? this.label ?? '');
@@ -237,14 +235,6 @@ export function createConnectionItemsForResource(
   return Promise.all(backlinkItems);
 }
 
-/**
- * Expands a node and its children in a tree view that match a given predicate
- *
- * @param treeView - The tree view to expand nodes in
- * @param provider - The tree data provider for the view
- * @param element - The element to expand
- * @param when - A function that returns true if the node should be expanded
- */
 export async function expandNode<T>(
   treeView: vscode.TreeView<any>,
   provider: vscode.TreeDataProvider<T>,
@@ -273,13 +263,6 @@ export async function expandNode<T>(
   }
 }
 
-/**
- * Expands all items in a tree view that match a given predicate
- *
- * @param treeView - The tree view to expand items in
- * @param provider - The tree data provider for the view
- * @param when - A function that returns true if the node should be expanded
- */
 export async function expandAll<T>(
   treeView: vscode.TreeView<T>,
   provider: vscode.TreeDataProvider<T>,

@@ -1,16 +1,10 @@
 import { FoamWorkspace, FoamGraph, URI, traverseGraph } from '@foam/core';
 
 /**
- * Breadth-first traversal of outgoing links starting at `entryPoint`, up to
- * `depth` levels. Returns notes in BFS visitation order (entry point first).
- *
- * Constraints, matching the report spec:
- * - Placeholders are skipped (only resolved notes appear).
- * - Attachments and images are skipped — traversal follows note-to-note links
- *   only. Attachments are pulled in transitively at render time as needed.
- * - Cycles are handled: a note is added at most once.
- * - Within a level, links are followed in the order they appear in the source
- *   note (`graph.getLinks` preserves source order).
+ * The notes reachable from `entryPoint` within `depth` outgoing-link hops,
+ * each once, in breadth-first order with the entry point first and each
+ * note's links in source order. Placeholders and attachments are left out;
+ * empty when `entryPoint` isn't a note.
  */
 export function collectNoteSet(
   workspace: FoamWorkspace,

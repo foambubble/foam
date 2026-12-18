@@ -8,19 +8,12 @@ export const SEARCH_TAG_COMMAND = {
 };
 
 /**
- * Generates a regex search pattern that matches both inline tags (#tag) and YAML front matter tags.
- *
- * @param tagLabel The tag label to search for (without # prefix)
- * @returns A regex pattern string that matches the tag in both formats
+ * A regex source matching `tagLabel` (given without `#`) as an inline tag and
+ * in front matter `tags`, as an inline array or a list.
  */
 export function generateTagSearchPattern(tagLabel: string): string {
-  // Escape special regex characters in tag label
   const escapedTag = tagLabel.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
-  // Pattern matches three cases:
-  // 1. #tag - inline hashtags with word boundary
-  // 2. tags: [...tag...] - YAML front matter array format
-  // 3. ^\s*-\s+tag\s*$ - YAML front matter list format (tag is the only content after dash)
   return `#${escapedTag}\\b|tags:.*?\\b${escapedTag}\\b|^\\s*-\\s+${escapedTag}\\b\\s*$`;
 }
 
@@ -36,7 +29,6 @@ export default async function activate(
       async (tagLabelOrItem?: string | TagItem) => {
         let tagLabel: string | undefined;
 
-        // Handle both string and TagItem parameters
         if (typeof tagLabelOrItem === 'string') {
           tagLabel = tagLabelOrItem;
         } else if (
@@ -48,7 +40,6 @@ export default async function activate(
         }
 
         if (!tagLabel) {
-          // If no tag provided, show tag picker
           const allTags = Array.from(foam.tags.tags.keys()).sort();
           if (allTags.length === 0) {
             vscode.window.showInformationMessage('No tags found in workspace.');
@@ -61,11 +52,10 @@ export default async function activate(
           });
 
           if (!tagLabel) {
-            return; // User cancelled
+            return;
           }
         }
 
-        // Generate search pattern that matches both inline and YAML tags
         const searchPattern = generateTagSearchPattern(tagLabel);
 
         await vscode.commands.executeCommand('workbench.action.findInFiles', {

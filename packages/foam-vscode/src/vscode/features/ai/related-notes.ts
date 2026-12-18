@@ -28,7 +28,6 @@ export default async function activate(
   const refreshView = async () => {
     await provider.refresh();
 
-    // Update context for conditional viewsWelcome messages
     vscode.commands.executeCommand(
       'setContext',
       'foam.relatedNotes.state',
@@ -80,7 +79,6 @@ export class RelatedNotesTreeDataProvider extends BaseTreeProvider<vscode.TreeIt
   async refresh(): Promise<void> {
     const uri = this.target;
 
-    // Clear if no target or target is not a note
     if (!uri) {
       this.relatedNotes = [];
       this.nValues = 0;
@@ -98,10 +96,8 @@ export class RelatedNotesTreeDataProvider extends BaseTreeProvider<vscode.TreeIt
       return;
     }
 
-    // Check if current note has an embedding
     this.currentNoteHasEmbedding = this.embeddings.getEmbedding(uri) !== null;
 
-    // Get similar notes (user can click "Build Embeddings" button if needed)
     const similar = this.embeddings.getSimilar(uri, 10);
     this.relatedNotes = similar.filter(n => n.similarity > 0.6);
     this.nValues = this.relatedNotes.length;
@@ -113,8 +109,6 @@ export class RelatedNotesTreeDataProvider extends BaseTreeProvider<vscode.TreeIt
       return [];
     }
 
-    // If no related notes found, show appropriate message in viewsWelcome
-    // The empty array will trigger the viewsWelcome content
     if (this.relatedNotes.length === 0) {
       return [];
     }
@@ -127,16 +121,12 @@ export class RelatedNotesTreeDataProvider extends BaseTreeProvider<vscode.TreeIt
         }
 
         const item = new ResourceTreeItem(resource, this.workspace);
-        // Show similarity score as percentage in description
         item.description = `${Math.round(similarity * 100)}%`;
         return item;
       })
       .filter(item => item !== null) as ResourceTreeItem[];
   }
 
-  /**
-   * Returns the current state of the related notes panel
-   */
   public getState(): 'no-note' | 'no-embedding' | 'ready' {
     if (!this.target) {
       return 'no-note';

@@ -1,9 +1,6 @@
 import { URI } from '@foam/core';
 import { EmbeddingCache, EmbeddingCacheEntry } from './embedding-cache';
 
-/**
- * Simple in-memory implementation of embedding cache
- */
 export class InMemoryEmbeddingCache implements EmbeddingCache {
   private cache: Map<string, EmbeddingCacheEntry> = new Map();
 

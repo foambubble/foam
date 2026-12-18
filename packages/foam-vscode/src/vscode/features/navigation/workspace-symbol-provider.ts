@@ -18,19 +18,12 @@ export default async function activate(
   );
 }
 
-/**
- * Provides workspace symbols for note aliases.
- * Allows users to search for notes by their aliases using "Go To Symbol in Workspace" (Ctrl+T/Cmd+T).
- */
+/** Note aliases as workspace symbols. */
 export class FoamWorkspaceSymbolProvider
   implements vscode.WorkspaceSymbolProvider
 {
   constructor(private workspace: FoamWorkspace) {}
 
-  /**
-   * Provide workspace symbols for note aliases.
-   * Called every time the user types in the symbol search box.
-   */
   provideWorkspaceSymbols(query: string): vscode.SymbolInformation[] {
     return this.workspace
       .list()

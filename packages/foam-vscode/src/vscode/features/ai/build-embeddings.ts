@@ -15,7 +15,6 @@ export default async function activate(
   foamPromise: Promise<Foam>
 ) {
   const foam = await foamPromise;
-  // Deduplicate concurrent executions
   const deduplicator = new TaskDeduplicator<
     'complete' | 'cancelled' | 'error'
   >();
@@ -48,7 +47,6 @@ async function buildEmbeddings(
     return 'complete';
   }
 
-  // Show progress notification
   return await vscode.window.withProgress(
     {
       location: vscode.ProgressLocation.Window,

@@ -97,7 +97,6 @@ async function runLint(foam: Foam): Promise<LintResult> {
   let updatedHeadingCount = 0;
   let updatedDefinitionListCount = 0;
 
-  // Apply edits to non-dirty notes via the file system
   await Promise.all(
     allIssues.entries
       .filter(({ uri }) => !dirtyFsPaths.has(uri.toFsPath()))
@@ -117,7 +116,7 @@ async function runLint(foam: Foam): Promise<LintResult> {
       })
   );
 
-  // Handle dirty editors in serial — VS Code only allows edits on active editors
+  // One at a time: VS Code edits only through the active editor.
   for (const doc of dirtyTextDocuments) {
     const editor = await window.showTextDocument(doc);
     const foamUri = fromVsCodeUri(editor.document.uri);

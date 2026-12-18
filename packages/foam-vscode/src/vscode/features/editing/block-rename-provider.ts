@@ -56,7 +56,6 @@ export class BlockRenameProvider implements vscode.RenameProvider {
     const fileUri = fromVsCodeUri(document.uri);
     const oldId = info.blockId;
 
-    // Edit 1: update the block anchor text in the current document
     const anchorEdit: WorkspaceTextEdit = {
       uri: fileUri,
       edit: {
@@ -70,7 +69,6 @@ export class BlockRenameProvider implements vscode.RenameProvider {
       },
     };
 
-    // Edit 2+: update all links pointing to this block
     const linkEditResult = HeadingEdit.createRenameBlockEdits(
       this.foam.graph,
       this.foam.workspace,
@@ -89,11 +87,6 @@ export class BlockRenameProvider implements vscode.RenameProvider {
     );
   }
 
-  /**
-   * If the cursor is within the `markerRange` of a block anchor that exists in
-   * the workspace resource, returns the block id and the VS Code range covering
-   * only the id text (after the `^`). Returns undefined otherwise.
-   */
   private getBlockAnchorAtCursor(
     document: vscode.TextDocument,
     position: vscode.Position
@@ -109,9 +102,6 @@ export class BlockRenameProvider implements vscode.RenameProvider {
     if (!block) {
       return undefined;
     }
-    // idRange covers only the id text (after the `^`).
-    // markerRange.end.character - id.length gives the correct start regardless
-    // of whether the marker is inline (" ^id") or own-line ("^id").
     const idStart = block.markerRange.end.character - block.id.length;
     const idRange = toVsCodeRange(
       Range.create(

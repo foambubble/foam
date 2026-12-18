@@ -3,13 +3,10 @@ import markdownit from 'markdown-it';
 import { Foam } from './core/model/foam';
 
 /**
- * Optional contributions a feature can return at activation time. The
- * extension entrypoint aggregates these across all features:
- * - `extendMarkdownIt` is composed left-to-right and exposed on the public
- *   `extendMarkdownIt` extension export.
- * - `telemetry` keys are merged into the once-per-session `workspace-stats`
- *   event. Values are already-bucketed strings; key collisions across
- *   features last-write-win (caught at PR review).
+ * What a feature may contribute at activation. The `extendMarkdownIt`s of all
+ * features are composed in order into the extension's `extendMarkdownIt`
+ * export. `telemetry` entries, already bucketed, join the `workspace-stats`
+ * event; on a key collision the later feature wins.
  */
 export interface FoamFeatureResult {
   extendMarkdownIt?: (md: markdownit) => markdownit;

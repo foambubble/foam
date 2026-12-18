@@ -40,12 +40,10 @@ For a full list of features see [the VS Code snippets page](https://code.visuals
 2. create a note from this template by running the \`Foam: Create New Note From Template\` command
 `;
 
-/** Where new templates are created: the first workspace root's folder. */
+/** The templates folder of the first workspace root. */
 export const getTemplatesDir = () =>
   getTemplatesDirIn(fromVsCodeUri(workspace.workspaceFolders[0].uri));
 
-// Default templates are looked up in every root, so one kept in a notes
-// folder added as a secondary root works in every workspace.
 const getAllTemplatesDirs = () =>
   workspace.workspaceFolders.map(folder =>
     getTemplatesDirIn(fromVsCodeUri(folder.uri))
@@ -65,13 +63,11 @@ export const getDailyNoteTemplateUri = () =>
     fileExists
   );
 
-// Each search is rooted at a templates folder: a workspace-relative glob
-// makes ripgrep walk the whole workspace, node_modules included.
-// Only the files directly in the folder are templates, as in `foam list
-// templates`, so the pattern stays non-recursive.
+/** The files directly in each workspace root's templates folder. */
 export async function getTemplates(): Promise<URI[]> {
   const found = await Promise.all(
     getAllTemplatesDirs().map(dir =>
+      // ripgrep walks everything under the folder it searches from.
       workspace.findFiles(
         new RelativePattern(toVsCodeUri(dir), '*.{md,js}'),
         null
@@ -109,8 +105,6 @@ export async function askUserForTemplate() {
     )
   ).sort((t1, t2) => sortTemplatesMetadata(t1.metadata, t2.metadata));
 
-  // Templates in different workspace folders can share a label, e.g. a
-  // `meeting.md` in each: only then is the folder shown, to tell them apart.
   const foldersByLabel = new Map<string, Set<string>>();
   for (const { label, folder } of templatesMetadata) {
     foldersByLabel.set(
@@ -138,9 +132,6 @@ export async function askUserForTemplate() {
           delete item[key];
         }
       });
-      // The label only shows the basename, so keep the listed file itself:
-      // it may be in a subfolder, or in another root of a multi-root
-      // workspace.
       return { ...item, templateUri };
     })
   );

@@ -42,10 +42,7 @@ export default async function activate(
     if (treeView.visible) {
       if (target) {
         const item = await findTreeItemByUri(provider, toVsCodeUri(target));
-        // Check if the item is already selected.
-        // This check is needed because always calling reveal() will
-        // cause the tree view to take the focus from the item when
-        // browsing the notes explorer
+        // VS Code's reveal() takes the focus from the item being browsed.
         if (
           item &&
           !treeView.selection.find(
@@ -217,8 +214,7 @@ export class NotesProvider extends FolderTreeProvider<
     const item = super.createFolderTreeItem(node, name, parent);
     if (this.filterText) {
       item.collapsibleState = vscode.TreeItemCollapsibleState.Expanded;
-      // Assign a unique id so VS Code treats this as a new item and
-      // honours collapsibleState = Expanded rather than its cached state
+      // VS Code keeps the collapsed state of a known id over collapsibleState.
       item.id = `filtered:${node.path.join('/')}`;
     }
     return item;

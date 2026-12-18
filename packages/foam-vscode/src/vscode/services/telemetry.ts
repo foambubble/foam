@@ -17,17 +17,9 @@ export interface TelemetryServiceOptions {
 }
 
 /**
- * VS Code telemetry adapter. Wraps the Azure App Insights client from
- * `@vscode/extension-telemetry` and prefixes every event with `vscode.`
- * so the same App Insights resource can host events from CLI and MCP
- * without collision.
- *
- * Attaches Foam's common dimensions (`foam.component`, `foam.version`,
- * `foam.coreVersion`) to every event via the library's `commonProperties`
- * hook, so CLI / MCP / VS Code events can be filtered by the same
- * dimension names. The library additionally attaches its own `common.*`
- * set (extension name/version, OS, VS Code version, machine ID) — see
- * `docs/user/tools/telemetry.md` for the full list.
+ * Sends every event prefixed `vscode.`, carrying `foam.component`,
+ * `foam.version` and `foam.coreVersion` besides the library's own `common.*`
+ * properties (listed in `docs/user/tools/telemetry.md`).
  */
 export class TelemetryService implements IDisposable {
   private reporter: TelemetryReporter;
@@ -76,17 +68,11 @@ export class TelemetryService implements IDisposable {
     });
   }
 
-  /**
-   * Fired once per activation, before Foam loads. The canonical "active session" metric.
-   */
   trackSession(): void {
     this.trackEvent('session-started');
   }
 
-  /**
-   * Fired every time a command is invoked. Also fires `session-with-command` once
-   * per session on the first invocation, distinguishing "Foam loaded" from "Foam was used".
-   */
+  /** The first call also sends `session-with-command`. */
   trackCommand(command: string): void {
     if (!this.sessionWithCommandFired) {
       this.trackEvent('session-with-command');
@@ -95,44 +81,28 @@ export class TelemetryService implements IDisposable {
     this.trackEvent('command', { command });
   }
 
-  /**
-   * Fired the first time a markdown file is opened in this session.
-   * Proxy for "this workspace is being used for notes, not just code".
-   */
+  /** Sends `session-with-note` on the first call only. */
   trackNoteOpened(): void {
     if (this.sessionWithNoteFired) return;
     this.trackEvent('session-with-note');
     this.sessionWithNoteFired = true;
   }
 
-  /**
-   * Fired the first time a given tree view becomes visible in a session.
-   * Proxy for "the user actually looks at this panel" — distinguishes
-   * panels users keep open from ones they ignore. Subsequent visibility
-   * changes for the same panel are dropped.
-   */
+  /** Sends `panel-visible` on the first call per panel only. */
   trackPanelVisible(panel: string): void {
     if (this.panelVisibleFired.has(panel)) return;
     this.panelVisibleFired.add(panel);
     this.trackEvent('panel-visible', { panel });
   }
 
-  /**
-   * Fired the first time the user interacts with a given panel in a session
-   * (click, selection change). Subsequent interactions for the same panel
-   * are dropped — the goal is "did they engage at all", not interaction
-   * volume. If we want intensity later, add a separate event.
-   */
+  /** Sends `panel-interaction` on the first call per panel only. */
   trackPanelInteraction(panel: string): void {
     if (this.panelInteractionFired.has(panel)) return;
     this.panelInteractionFired.add(panel);
     this.trackEvent('panel-interaction', { panel });
   }
 
-  /**
-   * Once per session: the values of selected enum/boolean settings.
-   * Free-text settings (paths, templates) are never included.
-   */
+  /** Sends selected enum and boolean settings, never free-text ones. */
   trackConfigSnapshot(): void {
     const cfg = workspace.getConfiguration('foam');
 
@@ -161,21 +131,7 @@ export class TelemetryService implements IDisposable {
     this.trackEvent('config-snapshot', properties);
   }
 
-  /**
-   * Once per session: bucketed workspace shape. No paths or note titles.
-   *
-   * `noteCount` is markdown notes only; `attachmentCount` covers images +
-   * other attachments. Keeping them separate lets analytics distinguish
-   * "heavy writer" workspaces from "image-heavy scratchpad" workspaces,
-   * which otherwise look identical when collapsed into a single total.
-   */
-  /**
-   * `extras` carries per-feature contributions (smart-folder count, etc.)
-   * already pre-formatted by the caller. The two positional args remain
-   * because they're computed centrally from the workspace; everything else
-   * comes through the bag so the event schema can grow without churning
-   * this signature.
-   */
+  /** The counts are sent bucketed; `extras` is sent as given. */
   trackWorkspaceStats(
     noteCount: number,
     attachmentCount: number,
@@ -193,11 +149,6 @@ export class TelemetryService implements IDisposable {
   }
 }
 
-/**
- * `files.defaultNoteExtension` is a free-string user setting — clamp it to a
- * known allowlist so telemetry can't be turned into an unbounded dimension.
- * Anything we don't recognize collapses to `other`.
- */
 const KNOWN_NOTE_EXTENSIONS = new Set([
   'md',
   'markdown',
@@ -221,7 +172,6 @@ function bucketNoteExtension(raw: string): string {
   return KNOWN_NOTE_EXTENSIONS.has(normalized) ? normalized : 'other';
 }
 
-// Singleton — initialized once in extension.ts, then imported where needed.
 let _telemetry: TelemetryService | null = null;
 
 export function initTelemetry(opts: TelemetryServiceOptions): TelemetryService {
@@ -234,10 +184,9 @@ export function getTelemetry(): TelemetryService | null {
 }
 
 /**
- * Wires `trackPanelVisible` + `trackPanelInteraction` into a tree view's
- * visibility and selection events. Returns the disposables — caller must
- * register them (typically `context.subscriptions.push(...)`). No-ops if
- * the telemetry singleton hasn't been initialized.
+ * Reports `treeView`'s visibility and selection as `panelId`. The caller owns
+ * the returned disposables. Events are dropped while telemetry is
+ * uninitialized.
  */
 export function instrumentTreeView<T>(
   treeView: TreeView<T>,

@@ -9,37 +9,14 @@ import { deleteFile, dirExists, readFile, writeFile } from './editor';
 import { fromVsCodeUri } from '../utils/vsc-utils';
 
 /**
- * This is a best effort implementation to cache resources.
- * It's not a perfect solution, but it's a good start.
- *
- * We use the URI and a checksum of the markdown file to cache the resource.
- *
- * Entries live in an in-memory LRU cache; persistence shards them across a
- * fixed number of bucket files under the extension storage area:
- *
- *   <storageUri>/parser-cache/bucket-00.json ... bucket-3f.json
- *
- * A resource always maps to the same bucket (hash of its URI), and only
- * buckets touched since the last sync are rewritten, so the cost of
- * persisting is proportional to what changed, not to the workspace size.
- * A corrupted bucket file only invalidates the notes in that bucket, which
- * are transparently re-parsed.
- *
- * Global LRU recency is not preserved across restarts (entries are
- * re-inserted bucket by bucket); eviction order self-corrects as entries
- * are accessed.
- *
- * Bump CACHE_VERSION whenever the cached Resource schema changes (e.g. new
- * fields added to Block, ResourceLink, etc.) so stale persisted entries are
- * discarded automatically on the next startup.
+ * Persists entries in the workspace's extension storage, best effort: an
+ * unreadable cache file is discarded and its notes are parsed again.
  */
 export default class VsCodeBasedParserCache implements ParserCache {
-  // v6: tag range computation fixed (substring frontmatter matches,
-  // multi-line paragraph hashtags) — cached ranges must be recomputed
-  // v7: Section.headingRange added
-  // v8: Resource.tasks added
-  // v9: Section.labelRange added
-  // v10: no wikilinks or tags read inside math ($…$, $$…$$)
+  /**
+   * Bump when the cached `Resource` or what the parser produces changes: a
+   * stored version that differs discards the persisted cache on startup.
+   */
   static CACHE_VERSION = 10;
   static CACHE_VERSION_KEY = 'foam-cache-version';
   static CACHE_DIR_NAME = 'parser-cache';
@@ -63,8 +40,6 @@ export default class VsCodeBasedParserCache implements ParserCache {
       max: size,
       updateAgeOnGet: true,
       updateAgeOnHas: false,
-      // set()/del() mark their bucket dirty themselves; eviction is the
-      // only other way an entry leaves the cache and must be persisted
       dispose: (_entry, key, reason) => {
         if (reason === 'evict') {
           this._dirty.add(bucketOf(key));
@@ -93,8 +68,6 @@ export default class VsCodeBasedParserCache implements ParserCache {
       );
       await this.clear();
       if (this._cacheDir && (await dirExists(this._cacheDir))) {
-        // deleting the outdated files failed: don't stamp the new version,
-        // or the stale entries would be loaded as current data next startup
         Logger.warn(
           'Could not remove the outdated parser cache — will retry on next startup'
         );
@@ -140,7 +113,6 @@ export default class VsCodeBasedParserCache implements ParserCache {
         this._cache.set(key, entry);
       }
     } catch (e) {
-      // a corrupted bucket only costs re-parsing its own notes
       Logger.warn(`Failed to load cache bucket ${uri.toFsPath()}: ${e}`);
       await deleteQuietly(uri);
     }
@@ -150,7 +122,6 @@ export default class VsCodeBasedParserCache implements ParserCache {
     this.scheduleSync.cancel();
     this._cache.clear();
     this._dirty.clear();
-    // let any in-flight write settle, so it cannot recreate files afterwards
     await this._pendingWrite;
     if (this._cacheDir) {
       await deleteQuietly(this._cacheDir);
@@ -186,20 +157,13 @@ export default class VsCodeBasedParserCache implements ParserCache {
     this.scheduleSync();
   }
 
-  /**
-   * Persists any pending change immediately, bypassing the debounce.
-   */
+  /** Persists every pending change now. */
   async flush(): Promise<void> {
-    // sync directly instead of flushing the debounce: buckets dirtied by
-    // eviction (or by a failed write) have no scheduled sync to flush
     this.scheduleSync.cancel();
     await this.performSync();
   }
 
-  /**
-   * Register the cache in `context.subscriptions` so the latest parse
-   * results are persisted on shutdown (best effort).
-   */
+  /** Flushes best effort: VS Code doesn't await `dispose`. */
   dispose(): void {
     this.flush();
   }
@@ -209,7 +173,6 @@ export default class VsCodeBasedParserCache implements ParserCache {
   }, 1000);
 
   private performSync(): Promise<void> {
-    // writes are chained so two syncs can never interleave
     this._pendingWrite = this._pendingWrite.then(() =>
       this.writeDirtyBuckets()
     );
@@ -225,7 +188,6 @@ export default class VsCodeBasedParserCache implements ParserCache {
       buckets.set(index, []);
     }
     this._dirty = new Set();
-    // single pass over the keys; only entries of dirty buckets are serialized
     for (const [key, entry] of this._cache.entries()) {
       buckets.get(bucketOf(key))?.push([key, entry]);
     }
@@ -239,8 +201,6 @@ export default class VsCodeBasedParserCache implements ParserCache {
             await writeFile(this.bucketUri(index), JSON.stringify(entries));
           }
         } catch (e) {
-          // the bucket stays dirty and is retried on the next sync or flush;
-          // rescheduling here would retry a persistent failure forever
           Logger.warn(`Failed to write cache bucket ${index}: ${e}`);
           this._dirty.add(index);
         }
@@ -252,14 +212,9 @@ export default class VsCodeBasedParserCache implements ParserCache {
 async function deleteQuietly(uri: URI): Promise<void> {
   try {
     await deleteFile(uri);
-  } catch {
-    // the file may not exist — deleting is best effort
-  }
+  } catch {}
 }
 
-/**
- * FNV-1a — stable across sessions, so a URI always lands in the same bucket
- */
 function bucketOf(key: string): number {
   let hash = 0x811c9dc5;
   for (let i = 0; i < key.length; i++) {

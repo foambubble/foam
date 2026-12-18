@@ -12,39 +12,22 @@ import {
 import { FoamWorkspace } from '@foam/core';
 import { URI } from '@foam/core';
 
-/**
- * Represents a similar resource with its similarity score
- */
 export interface SimilarResource {
   uri: URI;
   similarity: number;
 }
 
-/**
- * Context information for embedding progress
- */
 export interface EmbeddingProgressContext {
-  /** URI of the current resource */
   uri: URI;
-  /** Title of the current resource */
   title: string;
 }
 
-/**
- * Manages embeddings for all resources in the workspace
- */
 export class FoamEmbeddings implements IDisposable {
-  /**
-   * Maps resource paths to their URIs and embeddings
-   */
   private embeddings: Map<string, Embedding & { uri: URI }> = new Map();
 
   private onDidUpdateEmitter = new Emitter<void>();
   onDidUpdate = this.onDidUpdateEmitter.event;
 
-  /**
-   * List of disposables to destroy with the embeddings
-   */
   private disposables: IDisposable[] = [];
 
   constructor(
@@ -53,37 +36,22 @@ export class FoamEmbeddings implements IDisposable {
     private readonly cache?: EmbeddingCache
   ) {}
 
-  /**
-   * Get the embedding for a resource
-   * @param uri The URI of the resource
-   * @returns The embedding vector, or null if not found
-   */
   public getEmbedding(uri: URI): number[] | null {
     const embedding = this.embeddings.get(uri.path);
     return embedding ? embedding.vector : null;
   }
 
-  /**
-   * Check if embeddings are available
-   * @returns true if at least one embedding exists
-   */
   public hasEmbeddings(): boolean {
     return this.embeddings.size > 0;
   }
 
-  /**
-   * Get the number of embeddings
-   * @returns The count of embeddings
-   */
   public size(): number {
     return this.embeddings.size;
   }
 
   /**
-   * Find similar resources to a given resource
-   * @param uri The URI of the target resource
-   * @param topK The number of similar resources to return
-   * @returns Array of similar resources sorted by similarity (highest first)
+   * Up to `topK` resources other than `uri`, most similar first; empty when
+   * `uri` has no embedding.
    */
   public getSimilar(uri: URI, topK: number = 10): SimilarResource[] {
     const targetEmbedding = this.getEmbedding(uri);
@@ -94,7 +62,6 @@ export class FoamEmbeddings implements IDisposable {
     const similarities: SimilarResource[] = [];
 
     for (const [path, embedding] of this.embeddings.entries()) {
-      // Skip self
       if (path === uri.path) {
         continue;
       }
@@ -109,16 +76,13 @@ export class FoamEmbeddings implements IDisposable {
       });
     }
 
-    // Sort by similarity (highest first) and take top K
     similarities.sort((a, b) => b.similarity - a.similarity);
     return similarities.slice(0, topK);
   }
 
   /**
-   * Calculate cosine similarity between two vectors
-   * @param a First vector
-   * @param b Second vector
-   * @returns Similarity score between -1 and 1 (higher is more similar)
+   * In [-1, 1], higher is more similar; 0 when either vector is all zeros.
+   * @throws Error when the vectors differ in length.
    */
   public cosineSimilarity(a: number[], b: number[]): number {
     if (a.length !== b.length) {
@@ -144,14 +108,13 @@ export class FoamEmbeddings implements IDisposable {
   }
 
   /**
-   * Update embeddings for a single resource
-   * @param uri The URI of the resource to update
-   * @returns The embedding vector, or null if not found/not processed
+   * Re-embeds `uri` unless its cached checksum still matches. `null` when
+   * `uri` isn't a note or embedding fails, and when it's gone from the
+   * workspace, in which case its embedding is dropped.
    */
   public async updateResource(uri: URI): Promise<Embedding | null> {
     const resource = this.workspace.find(uri);
     if (!resource) {
-      // Resource deleted, remove embedding
       this.embeddings.delete(uri.path);
       if (this.cache) {
         this.cache.del(uri);
@@ -160,7 +123,6 @@ export class FoamEmbeddings implements IDisposable {
       return null;
     }
 
-    // Skip non-note resources (attachments)
     if (resource.type !== 'note') {
       return null;
     }
@@ -170,14 +132,12 @@ export class FoamEmbeddings implements IDisposable {
       const text = this.prepareTextForEmbedding(resource.title, content);
       const textChecksum = hash(text);
 
-      // Check cache if available
       if (this.cache && this.cache.has(uri)) {
         const cached = this.cache.get(uri);
         if (cached.checksum === textChecksum) {
           Logger.debug(
             `Skipping embedding for ${uri.toFsPath()} - content unchanged`
           );
-          // Use cached embedding
           const embedding: Embedding = {
             vector: cached.embedding,
             createdAt: Date.now(),
@@ -187,7 +147,6 @@ export class FoamEmbeddings implements IDisposable {
         }
       }
 
-      // Generate new embedding
       const vector = await this.provider.embed(text);
 
       const embedding: Embedding = {
@@ -196,7 +155,6 @@ export class FoamEmbeddings implements IDisposable {
       };
       this.embeddings.set(uri.path, { ...embedding, uri: resource.uri });
 
-      // Update cache
       if (this.cache) {
         this.cache.set(uri, {
           checksum: textChecksum,
@@ -213,11 +171,8 @@ export class FoamEmbeddings implements IDisposable {
   }
 
   /**
-   * Update embeddings for all notes, processing only missing or stale ones
-   * @param onProgress Optional callback to report progress
-   * @param cancellationToken Optional token to cancel the operation
-   * @returns Promise that resolves when all embeddings are updated
-   * @throws CancellationError if the operation is cancelled
+   * Embeds every note whose embedding is missing or stale.
+   * @throws CancellationError when `cancellationToken` is cancelled.
    */
   public async update(
     onProgress?: ProgressCallback<EmbeddingProgressContext>,
@@ -225,7 +180,6 @@ export class FoamEmbeddings implements IDisposable {
   ): Promise<void> {
     const start = Date.now();
 
-    // Filter to only process notes (not attachments)
     const allResources = Array.from(this.workspace.resources());
     const resources = allResources.filter(r => r.type === 'note');
 
@@ -237,9 +191,7 @@ export class FoamEmbeddings implements IDisposable {
     let generated = 0;
     let reused = 0;
 
-    // Process embeddings sequentially to avoid overwhelming the service
     for (let i = 0; i < resources.length; i++) {
-      // Check for cancellation
       if (cancellationToken?.isCancellationRequested) {
         Logger.info(
           `Embedding build cancelled. Processed ${i}/${resources.length} notes.`
@@ -263,19 +215,15 @@ export class FoamEmbeddings implements IDisposable {
         const text = this.prepareTextForEmbedding(resource.title, content);
         const textChecksum = hash(text);
 
-        // Check cache if available
         if (this.cache && this.cache.has(resource.uri)) {
           const cached = this.cache.get(resource.uri);
           if (cached.checksum === textChecksum) {
-            // Check if we already have this embedding in memory
             const existing = this.embeddings.get(resource.uri.path);
             if (existing) {
-              // Already have current embedding, skip
               reused++;
               continue;
             }
 
-            // Restore from cache
             this.embeddings.set(resource.uri.path, {
               uri: resource.uri,
               vector: cached.embedding,
@@ -286,7 +234,6 @@ export class FoamEmbeddings implements IDisposable {
           }
         }
 
-        // Generate new embedding
         const vector = await this.provider.embed(text);
         this.embeddings.set(resource.uri.path, {
           uri: resource.uri,
@@ -294,7 +241,6 @@ export class FoamEmbeddings implements IDisposable {
           createdAt: Date.now(),
         });
 
-        // Update cache
         if (this.cache) {
           this.cache.set(resource.uri, {
             checksum: textChecksum,
@@ -320,12 +266,6 @@ export class FoamEmbeddings implements IDisposable {
     this.onDidUpdateEmitter.fire();
   }
 
-  /**
-   * Prepare text for embedding by combining title and content
-   * @param title The title of the note
-   * @param content The markdown content of the note
-   * @returns The combined text to embed
-   */
   private prepareTextForEmbedding(title: string, content: string): string {
     const parts: string[] = [];
 
@@ -341,12 +281,8 @@ export class FoamEmbeddings implements IDisposable {
   }
 
   /**
-   * Create FoamEmbeddings from a workspace
-   * @param workspace The workspace to generate embeddings for
-   * @param provider The embedding provider to use
-   * @param keepMonitoring Whether to automatically update embeddings when workspace changes
-   * @param cache Optional cache for storing embeddings
-   * @returns The FoamEmbeddings instance
+   * With `keepMonitoring`, the embeddings follow the workspace's adds, updates
+   * and deletes until disposed.
    */
   public static fromWorkspace(
     workspace: FoamWorkspace,
@@ -357,7 +293,6 @@ export class FoamEmbeddings implements IDisposable {
     const embeddings = new FoamEmbeddings(workspace, provider, cache);
 
     if (keepMonitoring) {
-      // Update embeddings when resources change
       embeddings.disposables.push(
         workspace.onDidAdd(resource => {
           embeddings.updateResource(resource.uri);

@@ -33,7 +33,7 @@ export class TagCompletionProvider implements vscode.CompletionItemProvider<vsco
     }
 
     const completionTags = this.createCompletionTagItems();
-    // In the front matter a `#` starts a YAML comment, so a typed one goes
+    // In YAML front matter a `#` starts a comment, so a typed one is dropped.
     const typed = text.slice(context.start, offset);
     if (context.frontmatter && typed.startsWith('#')) {
       const hash = new vscode.Range(

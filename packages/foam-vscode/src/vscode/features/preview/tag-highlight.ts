@@ -25,8 +25,7 @@ export const markdownItFoamTags = (
   });
 };
 
-// Commands can't be run in the preview (see https://github.com/microsoft/vscode/issues/102532)
-// for we just return the tag as a span
+// The preview can't run commands: https://github.com/microsoft/vscode/issues/102532
 const getFoamTag = (content: string) =>
   `<span class='foam-tag'>${content}</span>`;
 

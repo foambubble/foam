@@ -39,20 +39,12 @@ export const fromVsCodeUri = (u: Uri): FoamURI =>
 export const toVsCodeTextEdit = (edit: FoamTextEdit): TextEdit =>
   new TextEdit(toVsCodeRange(edit.range), edit.newText);
 
-/**
- * Convert WorkspaceTextEdit array to VS Code WorkspaceEdit.
- *
- * @param workspaceTextEdits Array of workspace text edits to convert
- * @param workspace Foam workspace for URI resolution
- * @returns VS Code WorkspaceEdit ready for application
- */
 export const toVsCodeWorkspaceEdit = (
   workspaceTextEdits: WorkspaceTextEdit[],
   workspace: FoamWorkspace
 ): WorkspaceEdit => {
   const workspaceEdit = new WorkspaceEdit();
 
-  // Group edits by URI
   const editsByUri = new Map<string, { uri: Uri; edits: TextEdit[] }>();
 
   for (const workspaceTextEdit of workspaceTextEdits) {
@@ -80,7 +72,6 @@ export const toVsCodeWorkspaceEdit = (
     editsByUri.set(uriKey, existingEntry);
   }
 
-  // Apply grouped edits to workspace
   for (const { uri, edits } of editsByUri.values()) {
     workspaceEdit.set(uri, edits);
   }
@@ -88,11 +79,7 @@ export const toVsCodeWorkspaceEdit = (
   return workspaceEdit;
 };
 
-/**
- * Converts a platform-agnostic LintIssue to a VS Code Diagnostic.
- * Severity is always Warning; source is always 'Foam'.
- * relatedInfo entries are mapped directly using their message field.
- */
+/** Always a Warning, from source `Foam`. */
 export const lintIssueToDiagnostic = (issue: LintIssue): Diagnostic => {
   const diagnostic = new Diagnostic(
     toVsCodeRange(issue.range),
@@ -113,9 +100,7 @@ export const lintIssueToDiagnostic = (issue: LintIssue): Diagnostic => {
   return diagnostic;
 };
 
-/**
- * A class that wraps context value, syncs it via setContext, and provides a typed interface to it.
- */
+/** A memento value mirrored into the VS Code context key of the same name. */
 export class ContextMemento<T> {
   private defaultValue: T;
   constructor(
@@ -138,9 +123,6 @@ export class ContextMemento<T> {
   }
 }
 
-/**
- * Implementation of the Memento interface that uses a Map as backend
- */
 export class MapBasedMemento implements Memento {
   get<T>(key: unknown, defaultValue?: unknown | T): T | T {
     return (this.map.get(key as string) as T) || (defaultValue as T);

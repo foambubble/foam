@@ -20,19 +20,11 @@ function addDays(base: Date, days: number): Date {
   return d;
 }
 
-/**
- * Returns the next occurrence of the given day of the week on or after the reference date.
- * If the reference date is already the target day, returns it unchanged (distance 0).
- */
 function nextOccurrenceOf(referenceDate: Date, dayIndex: number): Date {
   const distance = (dayIndex + 7 - referenceDate.getDay()) % 7;
   return addDays(referenceDate, distance);
 }
 
-/**
- * Returns the most recent past occurrence of the given day of the week before the reference date.
- * If the reference date is already the target day, goes back a full week.
- */
 function lastOccurrenceOf(referenceDate: Date, dayIndex: number): Date {
   const currentDay = referenceDate.getDay();
   const distance =

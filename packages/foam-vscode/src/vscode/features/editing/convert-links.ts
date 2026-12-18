@@ -38,10 +38,6 @@ export default async function activate(
   );
 }
 
-/**
- * Converts the wikilink at `position` in the document at `uri`, or, when
- * either is missing, the wikilink at the cursor of the active text editor.
- */
 async function convertWikilinkToMarkdown(
   foam: Foam,
   uri?: vscode.Uri,
@@ -67,7 +63,6 @@ async function convertWikilinkToMarkdown(
   try {
     const document = await vscode.workspace.openTextDocument(location.uri);
     const documentUri = fromVsCodeUri(document.uri);
-    // Re-parse from current text to handle dirty editor state
     const resource = foam.services.parser.parse(
       documentUri,
       document.getText()
@@ -86,8 +81,6 @@ async function convertWikilinkToMarkdown(
     }
 
     const linkInfo = MarkdownLink.analyzeLink(targetLink);
-    // Resolve the link the way navigation does. resolveLink may embed the
-    // section as a URI fragment; strip it to get the resource URI.
     const targetUri = foam.workspace
       .resolveLink(resource, targetLink)
       .asPlain();
@@ -147,7 +140,6 @@ async function convertMarkdownToWikilink(foam: Foam): Promise<void> {
 
   try {
     const documentUri = fromVsCodeUri(document.uri);
-    // Re-parse from current text to handle dirty editor state
     const resource = foam.services.parser.parse(
       documentUri,
       document.getText()
@@ -165,7 +157,6 @@ async function convertMarkdownToWikilink(foam: Foam): Promise<void> {
     }
 
     const linkInfo = MarkdownLink.analyzeLink(targetLink);
-    // resolveLink may embed the section as a URI fragment; strip it to get the resource URI
     const targetUri = foam.workspace
       .resolveLink(resource, targetLink)
       .asPlain();

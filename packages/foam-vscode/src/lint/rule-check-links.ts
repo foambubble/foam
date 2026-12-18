@@ -10,14 +10,9 @@ export const UNKNOWN_BLOCK_CODE = 'unknown-block';
 export const DUPLICATE_BLOCK_ID_CODE = 'duplicate-block-id';
 
 /**
- * Checks all wikilinks in a resource for semantic issues:
- * - ambiguous identifiers (multiple targets)
- * - unknown sections
- * - unknown block anchors
- *
- * Returns LintIssue[] with no `fix` (these require human judgment).
- * `relatedInfo` carries candidate targets/sections/blocks for the VS Code adapter
- * to surface as code actions.
+ * Ambiguous identifiers, unknown sections and unknown block anchors in the
+ * resource's wikilinks. No issue has a `fix`; `relatedInfo` lists the
+ * candidate targets, sections or blocks.
  */
 export function checkLinks(
   resource: Resource,
@@ -82,10 +77,7 @@ export function checkLinks(
   return issues;
 }
 
-/**
- * Checks a resource for duplicate block IDs within the same document.
- * Returns LintIssue[] with no `fix`.
- */
+/** Flags each occurrence of a block ID after its first; no issue has a `fix`. */
 export function checkDuplicateBlocks(resource: Resource): LintIssue[] {
   const issues: LintIssue[] = [];
   const blocksByID = new Map<string, Block[]>();
@@ -101,7 +93,6 @@ export function checkDuplicateBlocks(resource: Resource): LintIssue[] {
     if (blocks.length < 2) {
       continue;
     }
-    // Only flag duplicates (2nd occurrence onwards); the first is fine.
     for (const block of blocks.slice(1)) {
       issues.push({
         code: DUPLICATE_BLOCK_ID_CODE,
@@ -121,10 +112,6 @@ export function checkDuplicateBlocks(resource: Resource): LintIssue[] {
   return issues;
 }
 
-/**
- * Returns the range covering `#fragment` within a wikilink's raw text.
- * Starts at `#` and ends immediately after the fragment, before any `|` or `]]`.
- */
 function getFragmentRange(link: ResourceLink, fragment: string): Range {
   const hashPos = link.rawText.indexOf('#');
   if (hashPos < 0) {

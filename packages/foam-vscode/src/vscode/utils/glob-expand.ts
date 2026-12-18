@@ -1,7 +1,4 @@
-/**
- * Expands simple brace alternates in a glob pattern, e.g.
- * 'ignoredFile{1,2}.txt' => ['ignoredFile1.txt', 'ignoredFile2.txt']
- */
+/** Expands every non-nested `{a,b}` group: `f{1,2}.txt` gives `f1.txt`, `f2.txt`. */
 export function expandAlternateGroups(pattern: string): string[] {
   const match = pattern.match(/^(.*)\{([^{}]+)\}(.*)$/);
   if (!match) {

@@ -88,6 +88,7 @@ Some of these are checks, and a failing check says what to do instead. When the 
 | `foam-core` imports no Node built-ins; `foam-vscode` uses `workspace.fs`, and its domain folders don't import `vscode` | `no-restricted-imports`       |
 | Every lint rule is an error or off, and no disable directive is unused                                                 | the `lint` scripts' flags     |
 | Strict TypeScript in `foam-core` (its tests too), `foam-cli` and `foam-mcp`                                            | `tsc`                         |
+| "Workspace", never "vault" (Obsidian's term)                                                                           | CI: _Spell Check with Typos_  |
 
 **`packages/foam-core` is the platform-agnostic core.** No `vscode` import. No Node `path` — it runs in browser and React Native too, so use the POSIX-safe helpers in `src/utils/path.ts` (`relativeTo`, `joinPath`, `getBasename`, `getExtension`, `getDirectory`). vm-dependent scripting exports (`TemplateLoader`, `resolveDailyNote`, `noteCreate`, `renderJsQuery`) live behind the `@foam/core/scripting` subpath to keep the main barrel bundler-safe.
 
@@ -106,7 +107,7 @@ Path strings appear only at I/O boundaries (`IDataStore` converting URI ↔ fs p
 
 **No wrappers that just rename a call.** Before extracting a helper, ask whether it adds clarity, reuse, or non-trivial logic. An `applyNoteEdits(text, issues)` that only calls `TextEdit.apply` is noise — call `TextEdit.apply`.
 
-**Use the project's vocabulary.** "Workspace", never "vault" (that's Obsidian's term). Avoid "gated" framing for access levels — prefer "accessible to X". Name a method after what it wraps rather than inventing a new term.
+**Use the project's vocabulary.** Avoid "gated" framing for access levels — prefer "accessible to X". Name a method after what it wraps rather than inventing a new term.
 
 **Put files in their proper home.** Test-only fixtures in a test folder. Generated artifacts in build output — gitignoring them inside source isn't enough. Deliverables in the project, not `/tmp`. `.agent/` is local scratch for plans and issue research.
 

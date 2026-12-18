@@ -1,6 +1,6 @@
 # Coming from Obsidian
 
-Good news: an Obsidian vault is, for the most part, already a Foam workspace. Both store your notes as plain Markdown files in a directory, so in most cases you can just open your vault folder in VS Code with the Foam extension installed and start working.
+Good news: an Obsidian vault is, for the most part, already a Foam workspace. Both store your notes as plain Markdown files in a directory, so in most cases you can just open your Obsidian vault in VS Code with the Foam extension installed and start working.
 
 ## Try it in 30 seconds
 

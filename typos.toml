@@ -1,7 +1,19 @@
 # See https://github.com/crate-ci/typos/blob/master/docs/reference.md to configure typos
+[default]
+extend-ignore-re = [
+  # "vault" where it names Obsidian's own concept, or the rule against it
+  "Obsidian vaults?",
+  "never \"vault\"",
+  # A shipped What's New entry: editing it shows What's New to users again
+  "navigate large vaults",
+]
+
 [default.extend-words]
 ons = "ons" # add-ons
 pallette = "pallette"
+# Foam's word is workspace; vault is Obsidian's
+vault = "workspace"
+vaults = "workspaces"
 # Deliberate in tests
 nam = "nam" # Việt Nam
 fliter = "fliter" # an unknown query field

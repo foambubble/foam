@@ -25,7 +25,6 @@ export function registerTagTools(
   opts: { readOnly?: boolean } = {}
 ) {
   const { readOnly = false } = opts;
-  // ─── list_tags ─────────────────────────────────────────────────────────────
   register(
     'list_tags',
     {
@@ -45,7 +44,6 @@ export function registerTagTools(
     }
   );
 
-  // ─── search_by_tag ─────────────────────────────────────────────────────────
   register(
     'search_by_tag',
     {
@@ -61,7 +59,6 @@ export function registerTagTools(
         tags: [cleanTag],
         limit: args.limit,
       });
-      // Reuse NoteItem serialization shape (search match is a superset).
       return json(
         matches.map(m => ({
           id: m.id,
@@ -78,7 +75,6 @@ export function registerTagTools(
     return;
   }
 
-  // ─── add_tags ──────────────────────────────────────────────────────────────
   register(
     'add_tags',
     {
@@ -105,7 +101,6 @@ export function registerTagTools(
     }
   );
 
-  // ─── remove_tags ───────────────────────────────────────────────────────────
   register(
     'remove_tags',
     {
@@ -131,7 +126,6 @@ export function registerTagTools(
     }
   );
 
-  // ─── rename_tag ────────────────────────────────────────────────────────────
   register(
     'rename_tag',
     {

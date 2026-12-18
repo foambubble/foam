@@ -33,7 +33,6 @@ export function registerGraphTools(
   opts: { readOnly?: boolean } = {}
 ) {
   const { readOnly = false } = opts;
-  // ─── get_connections ───────────────────────────────────────────────────────
   register(
     'get_connections',
     {
@@ -62,7 +61,6 @@ export function registerGraphTools(
     }
   );
 
-  // ─── get_orphans ───────────────────────────────────────────────────────────
   register(
     'get_orphans',
     {
@@ -80,7 +78,6 @@ export function registerGraphTools(
     }
   );
 
-  // ─── get_deadends ──────────────────────────────────────────────────────────
   register(
     'get_deadends',
     {
@@ -97,7 +94,6 @@ export function registerGraphTools(
     }
   );
 
-  // ─── get_placeholders ──────────────────────────────────────────────────────
   register(
     'get_placeholders',
     {
@@ -111,7 +107,6 @@ export function registerGraphTools(
     }
   );
 
-  // ─── traverse_graph ────────────────────────────────────────────────────────
   register(
     'traverse_graph',
     {
@@ -136,7 +131,6 @@ export function registerGraphTools(
     }
   );
 
-  // ─── get_graph_summary ─────────────────────────────────────────────────────
   register(
     'get_graph_summary',
     {
@@ -190,7 +184,6 @@ export function registerGraphTools(
     }
   );
 
-  // ─── get_workspace_info ────────────────────────────────────────────────────
   register(
     'get_workspace_info',
     {
@@ -208,7 +201,6 @@ export function registerGraphTools(
         orphan_count: getOrphans(foam.workspace, foam.graph).length,
         placeholder_count: foam.graph.placeholders.size,
         connection_count: foam.graph.getAllConnections().length,
-        // total resource count (notes + attachments)
         resource_count: all.length,
         read_only: readOnly,
       });

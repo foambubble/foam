@@ -20,7 +20,6 @@ export function registerQueryTools(
   queryStore: QueryStore,
   rootUri: URI
 ) {
-  // ─── list_queries ──────────────────────────────────────────────────────────
   register(
     'list_queries',
     {
@@ -42,7 +41,6 @@ export function registerQueryTools(
     }
   );
 
-  // ─── get_query ─────────────────────────────────────────────────────────────
   register(
     'get_query',
     {
@@ -70,7 +68,6 @@ export function registerQueryTools(
     }
   );
 
-  // ─── run_query ─────────────────────────────────────────────────────────────
   register(
     'run_query',
     {
@@ -138,7 +135,6 @@ function countMatches(descriptor: QueryDescriptor, foam: Foam): number {
   }
 }
 
-// Drop `uri` because we re-emit it separately as a workspace-relative path.
 function projectionFields(view: { uri: URI } & Record<string, unknown>) {
   const { uri: _uri, ...rest } = view;
   return rest;

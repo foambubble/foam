@@ -32,7 +32,6 @@ export function registerResourceTools(
   opts: { readOnly?: boolean } = {}
 ) {
   const { readOnly = false } = opts;
-  // ─── list_resources ────────────────────────────────────────────────────────
   register(
     'list_resources',
     {
@@ -54,7 +53,6 @@ export function registerResourceTools(
     }
   );
 
-  // ─── get_resource ──────────────────────────────────────────────────────────
   register(
     'get_resource',
     {
@@ -83,7 +81,6 @@ export function registerResourceTools(
     }
   );
 
-  // ─── read_resource ─────────────────────────────────────────────────────────
   register(
     'read_resource',
     {
@@ -110,7 +107,6 @@ export function registerResourceTools(
     return;
   }
 
-  // ─── create_resource ───────────────────────────────────────────────────────
   register(
     'create_resource',
     {
@@ -123,7 +119,6 @@ export function registerResourceTools(
       },
     },
     async args => {
-      // MCP is agent-driven; never grant JS-template execution rights.
       const result = await noteCreate(
         foam,
         dataStore,
@@ -143,7 +138,6 @@ export function registerResourceTools(
     }
   );
 
-  // ─── update_resource ───────────────────────────────────────────────────────
   register(
     'update_resource',
     {
@@ -183,7 +177,6 @@ export function registerResourceTools(
     }
   );
 
-  // ─── delete_resource ───────────────────────────────────────────────────────
   register(
     'delete_resource',
     {
@@ -215,7 +208,6 @@ export function registerResourceTools(
     }
   );
 
-  // ─── move_resource ─────────────────────────────────────────────────────────
   register(
     'move_resource',
     {

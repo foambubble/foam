@@ -3,15 +3,9 @@ import { ITelemetryReporter, bucketDuration } from '@foam/core';
 /**
  * Wraps a tool handler to fire `mcp.tool-invoked` (and `mcp.error` on
  * failure) for every invocation. The provided `onInvoked` callback fires
- * after every successful or failed invocation, so the server can drive
- * the once-per-session `mcp.session-with-tool` event.
+ * after every successful or failed invocation.
  *
- * Composed *outside* `withToolErrorHandling` so the inner wrapper still
- * converts thrown errors to a structured `{ isError: true }` result —
- * which we then observe as a failure.
- *
- * Unconstrained on `TResult` — the SDK's CallToolResult shape is open and
- * we only need to peek at the optional `isError` flag.
+ * A result with `isError: true` counts as a failure.
  */
 export function withToolTelemetry<TArgs, TResult>(
   reporter: ITelemetryReporter,
@@ -30,8 +24,6 @@ export function withToolTelemetry<TArgs, TResult>(
       }
       return result;
     } catch (e) {
-      // Should be rare: withToolErrorHandling normally catches first. But
-      // if a handler skipped that wrapper, we still record the error.
       outcome = 'error';
       reporter.trackError('tool-dispatch', e, { tool: toolName });
       throw e;

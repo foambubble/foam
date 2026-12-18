@@ -10,9 +10,8 @@ export type ToolErrorResult = {
 };
 
 /**
- * Converts a thrown error (typically a FoamError from a `@foam/core`
- * domain function) into the MCP CallToolResult error shape. Unknown
- * errors are surfaced as `io_error`.
+ * Converts a thrown error into the MCP CallToolResult error shape. Errors
+ * other than `FoamError` are surfaced as `io_error`.
  */
 export function mapErrorToToolResult(err: unknown): ToolErrorResult {
   if (err instanceof FoamError) {
@@ -45,7 +44,7 @@ export function mapErrorToToolResult(err: unknown): ToolErrorResult {
 
 /**
  * Wraps a tool handler so any thrown error becomes a structured tool
- * error response instead of crashing the server.
+ * error response.
  */
 export function withToolErrorHandling<TArgs, TResult extends object>(
   handler: (args: TArgs) => Promise<TResult>

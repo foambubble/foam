@@ -10,14 +10,14 @@ import type {
   TraversalResult,
 } from '@foam/core';
 
-// ─── URI conversion at the wire boundary ─────────────────────────────────────
-
 /**
  * Converts a wire-format URI string into a URI object.
  * Accepts:
  *   - `file://` URIs (parsed verbatim)
  *   - absolute filesystem paths (`/foo/bar.md`)
  *   - workspace-relative paths (`notes/foo.md`) — resolved against `rootUri`
+ *
+ * Throws `invalid_input` unless the result lies inside `rootUri`.
  */
 export function parseUriInput(input: string, rootUri: URI): URI {
   let uri: URI;
@@ -25,9 +25,6 @@ export function parseUriInput(input: string, rootUri: URI): URI {
   else if (input.startsWith('/')) uri = URI.file(input);
   else uri = rootUri.joinPath(input);
 
-  // Containment: the resolved URI must live inside `rootUri`. This blocks
-  // absolute paths, `file://` URIs, and `..`-segments that would otherwise
-  // give MCP callers arbitrary filesystem access via the data store.
   if (uri.scheme !== rootUri.scheme || !isWithinPath(uri, rootUri)) {
     throw new FoamError(
       'invalid_input',
@@ -41,11 +38,8 @@ export function parseUriInput(input: string, rootUri: URI): URI {
 /**
  * Converts a URI to its wire-format string.
  *
- * - Placeholder URIs (broken wikilink targets) become `placeholder:<id>` —
- *   they have no real filesystem location, so trying to make them
- *   workspace-relative produces nonsense like `../../../<cwd>/<id>`.
- * - File URIs become a workspace-relative POSIX path when under `rootUri`,
- *   otherwise an absolute path.
+ * - Placeholder URIs (broken wikilink targets) become `placeholder:<id>`.
+ * - File URIs become a POSIX path relative to `rootUri`.
  */
 export function uriToOutputString(uri: URI, rootUri: URI): string {
   if (uri.scheme === 'placeholder') {
@@ -53,8 +47,6 @@ export function uriToOutputString(uri: URI, rootUri: URI): string {
   }
   return relativeTo(uri.path, rootUri.path);
 }
-
-// ─── JSON shapes ─────────────────────────────────────────────────────────────
 
 export interface JsonNoteItem {
   id: string;
@@ -124,8 +116,6 @@ export interface JsonTraversalResult {
   nodes: Array<{ uri: string; title: string; type: string; distance: number }>;
   edges: Array<{ source: string; target: string; label?: string }>;
 }
-
-// ─── Serializers ─────────────────────────────────────────────────────────────
 
 export function serializeNoteItem(item: NoteItem, rootUri: URI): JsonNoteItem {
   return { ...item, uri: uriToOutputString(item.uri, rootUri) };

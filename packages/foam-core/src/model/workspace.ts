@@ -360,7 +360,7 @@ export class FoamWorkspace implements IDisposable {
    * @param forResource the resource to compute the identifier for
    */
   public getIdentifier(forResource: URI, exclude?: URI[]): string {
-    const amongst = [];
+    const amongst: URI[] = [];
     const basename = forResource.getBasename();
 
     this.listByIdentifier(basename).forEach(res => {
@@ -416,7 +416,7 @@ export class FoamWorkspace implements IDisposable {
     }
 
     return forResources.map(uri => {
-      const amongst = adjacentPaths.get(uri.getBasename()).get(uri.path);
+      const amongst = adjacentPaths.get(uri.getBasename())?.get(uri.path);
       // A URI outside the workspace has no place in the order
       return amongst
         ? this.getIdentifierAmongst(uri, amongst)

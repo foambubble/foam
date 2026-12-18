@@ -57,7 +57,9 @@ export class JSTemplateLoader {
         throw error;
       }
       throw new JSTemplateError(
-        `Failed to load template: ${error.message}`,
+        `Failed to load template: ${
+          error instanceof Error ? error.message : String(error)
+        }`,
         template.path
       );
     }
@@ -118,7 +120,9 @@ export class JSTemplateLoader {
             throw error;
           }
           throw new JSTemplateError(
-            `Template execution failed: ${error.message}`,
+            `Template execution failed: ${
+              error instanceof Error ? error.message : String(error)
+            }`,
             template.path
           );
         }
@@ -128,7 +132,9 @@ export class JSTemplateLoader {
         throw error;
       }
       throw new JSTemplateError(
-        `Failed to create function: ${error.message}`,
+        `Failed to create function: ${
+          error instanceof Error ? error.message : String(error)
+        }`,
         template.path
       );
     }

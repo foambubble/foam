@@ -8,6 +8,10 @@
     "lib": ["ES2022"],
     "noEmit": true
   },
-  "files": ["src/index.ts", "types/host-globals.d.ts"],
+  "files": [
+    "src/index.ts",
+    "types/host-globals.d.ts",
+    "types/untyped-modules.d.ts"
+  ],
   "include": []
 }

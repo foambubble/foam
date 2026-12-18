@@ -168,7 +168,9 @@ export class Resolver implements VariableResolver {
           value = resolveFoamTitleSafe(this);
           break;
         case 'FOAM_SLUG':
-          value = toSlug(await this.resolve(new Variable('FOAM_TITLE')));
+          value = this.resolve(new Variable('FOAM_TITLE')).then(title =>
+            toSlug(title ?? '')
+          );
           break;
         case 'FOAM_SELECTED_TEXT':
           value = Promise.resolve(

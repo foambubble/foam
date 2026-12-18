@@ -115,9 +115,10 @@ export function getOrphans(
   return workspace.list().filter(r => {
     if (excludeTypes.includes(r.type)) return false;
     const outgoing = ignoreOutgoingExcluded
-      ? graph
-          .getLinks(r.uri)
-          .filter(c => !excludeTypes.includes(workspace.find(c.target)?.type))
+      ? graph.getLinks(r.uri).filter(c => {
+          const target = workspace.find(c.target);
+          return !target || !excludeTypes.includes(target.type);
+        })
       : graph.getLinks(r.uri);
     const incoming = graph.getBacklinks(r.uri);
     return outgoing.length === 0 && incoming.length === 0;
@@ -145,9 +146,10 @@ export function listDeadends(
   const deadends = workspace.list().filter(r => {
     if (excludeTypes.includes(r.type)) return false;
     const outgoing = ignoreOutgoingExcluded
-      ? graph
-          .getLinks(r.uri)
-          .filter(c => !excludeTypes.includes(workspace.find(c.target)?.type))
+      ? graph.getLinks(r.uri).filter(c => {
+          const target = workspace.find(c.target);
+          return !target || !excludeTypes.includes(target.type);
+        })
       : graph.getLinks(r.uri);
     return outgoing.length === 0;
   });
@@ -163,17 +165,14 @@ export function listPlaceholders(
     uri,
     sources: graph.getBacklinks(uri).map(conn => conn.source),
   }));
-  const sources = placeholders.flatMap(p => p.sources);
-  const ids = workspace.getIdentifiers(sources);
-  const idBySource = new Map(
-    sources.map((source, i) => [source.toString(), ids[i]])
-  );
+  const ids = workspace.getIdentifiers(placeholders.flatMap(p => p.sources));
+  let next = 0;
 
   return placeholders.map(({ uri, sources }) => ({
     placeholder_id: uri.path.split('/').pop()!,
     uri,
     referenced_by: sources.map(source => ({
-      id: idBySource.get(source.toString()),
+      id: ids[next++],
       uri: source,
       title: workspace.find(source)?.title ?? '',
     })),

@@ -101,8 +101,10 @@ const createProcessor = (math: boolean): unified.Processor => {
 
 const parser = createProcessor(true);
 
-export function getLinkDefinitions(markdown: string): NoteLinkDefinition[] {
-  const definitions: NoteLinkDefinition[] = [];
+export function getLinkDefinitions(
+  markdown: string
+): Array<NoteLinkDefinition & { range: Range }> {
+  const definitions: Array<NoteLinkDefinition & { range: Range }> = [];
   const tree = parser.parse(markdown);
   visit(tree, node => {
     if (node.type === 'definition') {
@@ -302,7 +304,7 @@ export function createMarkdownParser(
           continue; // skip reference scan on definition lines
         }
         FOOTNOTE_REF_RE.lastIndex = 0;
-        let m: RegExpExecArray;
+        let m: RegExpExecArray | null;
         while ((m = FOOTNOTE_REF_RE.exec(line)) !== null) {
           const id = m[1];
           const ref = Range.create(i, m.index, i, m.index + m[0].length);
@@ -321,36 +323,32 @@ export function createMarkdownParser(
     },
   };
 
-  const cachedParser: ResourceParser = {
-    parse: (uri: URI, markdown: string): Resource => {
-      const start = performance.now();
-      const actualChecksum = hash(markdown) + checksumSuffix;
-      if (cache.has(uri)) {
-        const { checksum, resource } = cache.get(uri);
-        if (actualChecksum === checksum) {
+  if (isSome(cache)) {
+    return {
+      parse: (uri: URI, markdown: string): Resource => {
+        const start = performance.now();
+        const actualChecksum = hash(markdown) + checksumSuffix;
+        const cached = cache.get(uri);
+        if (cached && cached.checksum === actualChecksum) {
           onParse?.({
             uri,
             chars: markdown.length,
             ms: performance.now() - start,
             cacheHit: true,
           });
-          return resource;
+          return cached.resource;
         }
-      }
-      const resource = foamParser.parse(uri, markdown);
-      cache.set(uri, { checksum: actualChecksum, resource });
-      onParse?.({
-        uri,
-        chars: markdown.length,
-        ms: performance.now() - start,
-        cacheHit: false,
-      });
-      return resource;
-    },
-  };
-
-  if (isSome(cache)) {
-    return cachedParser;
+        const resource = foamParser.parse(uri, markdown);
+        cache.set(uri, { checksum: actualChecksum, resource });
+        onParse?.({
+          uri,
+          chars: markdown.length,
+          ms: performance.now() - start,
+          cacheHit: false,
+        });
+        return resource;
+      },
+    };
   }
   if (!onParse) {
     return foamParser;
@@ -581,11 +579,9 @@ const sectionsPlugin: ParserPlugin = {
       );
 
       // Close all the sections that are not parents of the current section
-      while (
-        sectionStack.length > 0 &&
-        sectionStack[sectionStack.length - 1].level >= level
-      ) {
-        const section = sectionStack.pop();
+      let section = sectionStack.at(-1);
+      while (section && section.level >= level) {
+        sectionStack.pop();
         note.sections.push({
           label: section.label,
           level: section.level,
@@ -593,6 +589,7 @@ const sectionsPlugin: ParserPlugin = {
           headingRange: section.headingRange,
           labelRange: section.labelRange,
         });
+        section = sectionStack.at(-1);
       }
 
       // Add the new section to the stack
@@ -601,12 +598,11 @@ const sectionsPlugin: ParserPlugin = {
   },
   onDidVisitTree: (tree, note) => {
     const end = Position.create(
-      astPointToFoamPosition(tree.position.end).line + 1,
+      astPointToFoamPosition(tree.position!.end).line + 1,
       0
     );
     // Close all the remaining sections
-    while (sectionStack.length > 0) {
-      const section = sectionStack.pop();
+    for (const section of sectionStack.splice(0).reverse()) {
       note.sections.push({
         label: section.label,
         level: section.level,
@@ -857,7 +853,7 @@ const aliasesPlugin: ParserPlugin = {
     if (isSome(props.alias)) {
       const aliases = Array.isArray(props.alias)
         ? props.alias
-        : props.alias.split(',').map(m => m.trim());
+        : props.alias.split(',').map((m: string) => m.trim());
       for (const alias of aliases) {
         note.aliases.push({
           title: alias,
@@ -873,7 +869,7 @@ const wikilinkPlugin: ParserPlugin = {
   visit: (node, note, noteSource) => {
     if (node.type === 'wikiLink') {
       const isEmbed =
-        noteSource.charAt(node.position!.start.offset - 1) === '!';
+        noteSource.charAt(node.position!.start.offset! - 1) === '!';
 
       const literalContent = noteSource.substring(
         isEmbed
@@ -884,10 +880,10 @@ const wikilinkPlugin: ParserPlugin = {
 
       const range = isEmbed
         ? Range.create(
-            node.position.start.line - 1,
-            node.position.start.column - 2,
-            node.position.end.line - 1,
-            node.position.end.column - 1
+            node.position!.start.line - 1,
+            node.position!.start.column - 2,
+            node.position!.end.line - 1,
+            node.position!.end.column - 1
           )
         : astPositionToFoamRange(node.position!);
 
@@ -964,7 +960,7 @@ const handleError = (
   plugin: ParserPlugin,
   fnName: string,
   uri: URI | undefined,
-  e: Error
+  e: unknown
 ): void => {
   const name = plugin.name || '';
   Logger.warn(

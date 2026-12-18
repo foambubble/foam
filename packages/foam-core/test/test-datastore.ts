@@ -8,7 +8,7 @@ import fs from 'fs';
 import path from 'path';
 
 function getFiles(directory: string) {
-  const files = [];
+  const files: string[] = [];
   getFilesFromDir(files, directory);
   return files;
 }

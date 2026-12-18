@@ -131,11 +131,11 @@ export abstract class Task {
         { range: Range.createFromPosition(end), newText: ` [[${toDay}]]` },
       ];
     }
-    return linksFrom.map(({ link }) => {
+    return linksFrom.map(({ link, day }) => {
       const { target, alias } = MarkdownLink.analyzeLink(link);
       return MarkdownLink.createUpdateLinkEdit(link, {
-        target: target.slice(0, target.length - fromDay.length) + toDay,
-        alias: alias === fromDay ? toDay : alias,
+        target: target.slice(0, target.length - day.length) + toDay,
+        alias: alias === day ? toDay : alias,
       });
     });
   }

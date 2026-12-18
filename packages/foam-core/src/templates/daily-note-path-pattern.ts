@@ -196,6 +196,9 @@ export function dailyNotePathMatcher(
     const year = values.get('year');
     const month = values.get('month');
     const day = values.get('day');
+    if (year === undefined || month === undefined || day === undefined) {
+      return undefined;
+    }
     // A pattern matches dates the calendar does not have, e.g. 2026-02-31
     return calendarDate(year, month, day);
   };

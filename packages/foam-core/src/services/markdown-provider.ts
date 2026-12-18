@@ -276,8 +276,9 @@ export function createMarkdownReferences(
       }
 
       // Extract base path and link name separately.
-      const basePath = relativeUri.path.split('/').slice(0, -1).join('/');
-      const linkName = relativeUri.path.split('/').pop();
+      const segments = relativeUri.path.split('/');
+      const basePath = segments.slice(0, -1).join('/');
+      const linkName = segments[segments.length - 1];
 
       const encodedURL = encodeURIComponent(linkName).replace(/%20/g, ' ');
 

@@ -203,9 +203,7 @@ export class AlwaysIncludeMatcher implements IMatcher {
     return true;
   }
 
-  refresh(): Promise<void> {
-    return;
-  }
+  async refresh(): Promise<void> {}
 }
 
 
@@ -224,7 +222,5 @@ export class SubstringExcludeMatcher implements IMatcher {
     return !uri.path.includes(this.exclude[0]);
   }
 
-  refresh(): Promise<void> {
-    return;
-  }
+  async refresh(): Promise<void> {}
 }

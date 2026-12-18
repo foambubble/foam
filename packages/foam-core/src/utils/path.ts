@@ -195,8 +195,8 @@ const posix = {
  * @returns [path, authority] where path is a POSIX representation for the
  *     given input and authority is undefined except for UNC paths.
  */
-export function fromFsPath(path: string): [string, string] {
-  let authority: string;
+export function fromFsPath(path: string): [string, string | undefined] {
+  let authority: string | undefined;
   if (isUNCShare(path)) {
     [path, authority] = parseUNCShare(path);
   } else if (hasDrive(path)) {

@@ -237,6 +237,10 @@ export async function createNote(
   };
 
   if ('unsaved' in result) {
+    const { openUnsaved } = hooks;
+    if (!openUnsaved) {
+      throw new Error('An unsaved note needs the openUnsaved hook');
+    }
     // The suggested path goes through the same checks as a file target: the
     // editor saves to it without asking, so it must be free and allowed.
     let uri: URI | undefined;
@@ -250,7 +254,7 @@ export async function createNote(
       }
       uri = resolved.target;
     }
-    await hooks.openUnsaved(result.content, uri);
+    await openUnsaved(result.content, uri);
     return { status: 'opened-unsaved', uri };
   }
 

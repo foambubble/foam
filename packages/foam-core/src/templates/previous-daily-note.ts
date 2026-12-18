@@ -97,7 +97,10 @@ function namedRoot(
     return undefined;
   }
   const name = /^\/([^/]+)\//.exec(first.text)?.[1];
-  const root = name === undefined ? undefined : findRootByName(name, roots);
+  if (name === undefined) {
+    return undefined;
+  }
+  const root = findRootByName(name, roots);
   return (
     root && {
       root,

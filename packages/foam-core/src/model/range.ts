@@ -67,8 +67,7 @@ export abstract class Range {
   }
 
   /**
-   * Compares two ranges by their start position, e.g. for use as a sort
-   * comparator.
+   * Compares two ranges by their start position.
    */
   static compareTo(a: Range, b: Range): number {
     return Position.compareTo(a.start, b.start);

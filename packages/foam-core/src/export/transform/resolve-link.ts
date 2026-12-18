@@ -2,15 +2,7 @@ import { Resource, ResourceLink } from '../../model/note';
 import type { ResolvedLink } from '../target';
 import { ExportContext } from '../types';
 
-/**
- * Pre-resolves a link against the artifact set. The result tells the
- * target's `SourceLinkRewriter` exactly what shape this link takes in the
- * output address space, so the rewriter only has to decide how to *emit*
- * (not where things live).
- *
- * Returns `null` for external links — those are passed through verbatim,
- * no target involvement.
- */
+/** Null for an external link. */
 export const resolveExportLink = (
   link: ResourceLink,
   note: Resource,
@@ -57,7 +49,6 @@ export const resolveExportLink = (
     };
   }
 
-  // Non-note resource (asset).
   const assetResolution = context.assetResolutions.get(targetResource.uri.path);
   if (!assetResolution || assetResolution.kind === 'skip') {
     return {

@@ -20,21 +20,14 @@ export type ExportValueResolver<TValue, TContext> =
 
 /**
  * Selects the notes that make it into the export, in the order they should
- * appear in the output. Stateful selection (e.g. BFS, foam-query results,
- * hand-picked URIs) belongs upstream of the pipeline: the caller computes
- * the list and hands it over.
+ * appear in the output.
  */
 export type ExportSelector = (
   workspace: FoamWorkspace,
   graph: FoamGraph
 ) => Resource[];
 
-/**
- * Context passed to `includeAsset`.
- *
- * Assets are only evaluated after they have been reached from links inside
- * notes that already passed `include`.
- */
+/** `includeAsset` is only asked about assets linked from exported notes. */
 export interface ExportAssetContext extends ExportRuntimeContext {
   /** The note set that made it into the exported site. */
   exportedNotes: Resource[];
@@ -42,12 +35,6 @@ export interface ExportAssetContext extends ExportRuntimeContext {
   linkedFrom: Resource[];
 }
 
-/**
- * Programmable asset filter.
- *
- * This is the asset-selection API for export. Convenience helpers such as
- * `exportAssets.content()` produce values of this type.
- */
 export type ExportAssetMatcher = (
   resource: Resource,
   context: ExportAssetContext
@@ -70,10 +57,9 @@ export interface ExportConfig {
   graph?: FoamGraph;
   contentRoot?: string | URI;
   /**
-   * Selects which notes (and in what order) the export emits. Defaults to
-   * every note in workspace iteration order, scoped to `contentRoot` if set.
-   * Use the `selectAll` / `selectByUris` helpers, a foam-query result, or a
-   * hand-built `Resource[]` (e.g. the URIs the user picked in a quick-pick).
+   * Selects which notes the export emits, and in what order. Defaults to
+   * every note in workspace iteration order. Whatever it selects outside
+   * `contentRoot` is dropped.
    */
   select?: ExportSelector;
   /**
@@ -99,7 +85,7 @@ export interface ExportedNote {
   markdown: string;
   /**
    * `markdown` without the frontmatter and, when the title comes from it,
-   * the first H1: what a target that shows the title on its own renders.
+   * the first H1.
    */
   body: string;
   backlinks: ExportedBacklink[];
@@ -122,9 +108,8 @@ export interface ExportedSite {
 }
 
 /**
- * Runtime-compatible with the `GraphData` payload expected by `@foam/graph-view`.
- * Export keeps a local copy of the shape so targets can emit graph JSON
- * without depending on the site package at build time.
+ * Runtime-compatible with the `GraphData` payload expected by
+ * `@foam/graph-view`.
  */
 export interface ExportedGraphNode {
   id: string;
@@ -160,8 +145,8 @@ export interface ExportArtifactSet {
   /** In selection order — same order the selector handed to the pipeline. */
   notes: ExportedNote[];
   /**
-   * In asset-discovery order: the order assets were first encountered by
-   * walking the selected notes' links.
+   * The assets resolved as `file`, in the order they were first encountered
+   * by walking the selected notes' links.
    */
   assets: ExportedAsset[];
   /** In selection order — same as `notes`. */
@@ -175,16 +160,8 @@ export interface ExportContext extends ExportRuntimeContext {
   resources: Resource[];
   notes: Resource[];
   assets: Resource[];
-  /**
-   * Target-resolved location for each note, keyed by URI.path. Built by
-   * walking `notes` through `target.locator.locate`. The canonical "where
-   * does each note live in the output's address space" source — pipeline
-   * derivations (routes manifest, graph IDs, backlinks) read from here.
-   */
+  /** The location of each note the target located, keyed by URI.path. */
   locations: Map<string, PublishLocation>;
-  /**
-   * Target-resolved materialisation for each asset, keyed by URI.path.
-   * Built by walking `assets` through `target.assetStrategy.resolve`.
-   */
+  /** The target's resolution for each asset, keyed by URI.path. */
   assetResolutions: Map<string, AssetResolution>;
 }

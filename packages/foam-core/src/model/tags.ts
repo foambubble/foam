@@ -11,20 +11,15 @@ export class FoamTags implements IDisposable {
   private onDidUpdateEmitter = new Emitter<void>();
   onDidUpdate = this.onDidUpdateEmitter.event;
 
-  /**
-   * List of disposables to destroy with the tags
-   */
   private disposables: IDisposable[] = [];
 
   constructor(private readonly workspace: FoamWorkspace) {}
 
   /**
-   * Computes all tags in the workspace and keep them up-to-date
+   * Computes all tags in the workspace.
    *
-   * @param workspace the target workspace
-   * @param keepMonitoring whether to recompute the links when the workspace changes
-   * @param debounceFor how long to wait between change detection and tags update
-   * @returns the FoamTags
+   * @param keepMonitoring whether to recompute the tags when the workspace changes
+   * @param debounceFor how many milliseconds to wait between change detection and tags update
    */
   public static fromWorkspace(
     workspace: FoamWorkspace,

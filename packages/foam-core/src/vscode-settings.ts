@@ -157,7 +157,7 @@ const DEFAULT_FILES_EXCLUDE = [
  *
  * Keys starting with `!` are exceptions (VS Code 1.145+) that re-include part
  * of an excluded folder. Foam doesn't apply them, so what they re-include stays
- * excluded; passed on as a glob, a lone `!x` would match every path but `x`.
+ * excluded.
  */
 export function filesExcludeGlobs(filesExclude: Record<string, unknown>) {
   return Object.keys(filesExclude).filter(

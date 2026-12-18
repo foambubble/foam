@@ -55,9 +55,6 @@ export const transformNote = async (
 
   const rewrittenMarkdown =
     edits.length === 0 ? markdown : TextEdit.apply(markdown, edits);
-  // The first H1 duplicates the title unless a different frontmatter title
-  // replaces it. Link edits don't add or remove lines, so the parsed heading
-  // lines still apply to the rewritten text.
   const titleHeading = note.sections.find(s => s.level === 1);
   const frontmatterTitle = properties.title;
   const isTitle =

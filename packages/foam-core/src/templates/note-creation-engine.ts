@@ -13,20 +13,9 @@ import {
   isPlaceholderTrigger,
 } from './note-creation-types';
 import { extractFoamTemplateFrontmatterMetadata } from '../utils/template-frontmatter-parser';
-/**
- * Characters that are invalid in file names
- * Based on UNALLOWED_CHARS from variable-resolver.ts but excluding filepaths
- * related chars and chars permissible in filepaths
- */
 const FILEPATH_UNALLOWED_CHARS = '<>?*"|';
 
-/**
- * Sanitizes a filepath by replacing invalid characters with dashes
- * @param filepath The filepath to sanitize
- * @returns The sanitized filepath
- */
 function sanitizeFilepath(filepath: string): string {
-  // Escape special regex characters and create character class
   const escapedChars = FILEPATH_UNALLOWED_CHARS.replace(/[\\^\-\]]/g, '\\$&');
   const regex = new RegExp(`[${escapedChars}]`, 'g');
   return filepath.replace(regex, '-');
@@ -35,25 +24,20 @@ function sanitizeFilepath(filepath: string): string {
 export interface ProcessTemplateOptions {
   /**
    * Target for a markdown template that does not set a `filepath`. Used as
-   * given — a relative URI stays relative — instead of deriving a name from
-   * `FOAM_TITLE`, so the title is not requested when the target is already
-   * known. JavaScript templates return their own filepath.
+   * given — a relative URI stays relative — and without requesting a title.
+   * Ignored by JavaScript templates.
    */
   defaultFilepath?: URI;
   /**
    * Whether the client can open the note as an unsaved editor. When set, a
    * markdown template with no `filepath` and no `defaultFilepath` yields an
    * `UnsavedNoteResult`, suggesting a name only when a title is
-   * already available (see `Resolver.isTitleAvailable`) — the title prompt
-   * belongs to the template's content, not to its target. Clients without
-   * the capability keep deriving a filename from the title.
+   * already available (see `Resolver.isTitleAvailable`). Clients without
+   * the capability derive a filename from the title.
    */
   canOpenUnsaved?: boolean;
 }
 
-/**
- * Unified engine for creating notes from both Markdown and JavaScript templates
- */
 export class NoteCreationEngine {
   constructor(private foam: Foam) {}
 
@@ -61,10 +45,7 @@ export class NoteCreationEngine {
    * Processes a template and generates note content and filepath
    * This method only handles template processing, not file creation
    *
-   * @param trigger The trigger that initiated the note creation
-   * @param template The template object containing content or function
    * @param resolver Resolver instance with all variables pre-configured
-   * @param options See {@link ProcessTemplateOptions}
    * @returns Promise resolving to the generated content and filepath; to an
    * `UnsavedNoteResult` instead only when `options.canOpenUnsaved` is set
    */
@@ -108,9 +89,6 @@ export class NoteCreationEngine {
     return result;
   }
 
-  /**
-   * Executes a JavaScript template
-   */
   private async executeJSTemplate(
     trigger: NoteCreationTrigger,
     template: Template & { type: 'javascript' },
@@ -126,7 +104,6 @@ export class NoteCreationEngine {
     try {
       const result = await template.createNote(templateContext);
 
-      // Validate the result structure and types
       this.validateJSTemplateResult(result);
 
       let filepath = result.filepath;
@@ -140,8 +117,6 @@ export class NoteCreationEngine {
       return {
         ...result,
         filepath,
-        // Foam variables in the returned content are resolved like in a
-        // markdown template; other snippet syntax is left for the editor.
         content: await resolver.resolveText(result.content),
       };
     } catch (error) {
@@ -152,22 +127,16 @@ export class NoteCreationEngine {
     }
   }
 
-  /**
-   * Executes a Markdown template using variable resolution
-   */
   private async executeMarkdownTemplate(
     template: Template & { type: 'markdown' },
     resolver: Resolver,
     options: ProcessTemplateOptions
   ): Promise<ProcessedTemplate> {
-    // Use the provided resolver directly for variable resolution
     const resolvedContent = await resolver.resolveText(template.content);
 
-    // Process frontmatter metadata
     const [frontmatterMetadata, cleanContent] =
       extractFoamTemplateFrontmatterMetadata(resolvedContent);
 
-    // Combine template metadata with frontmatter metadata (frontmatter takes precedence)
     const metadata = new Map([
       ...(template.metadata ?? new Map()),
       ...frontmatterMetadata,
@@ -178,9 +147,6 @@ export class NoteCreationEngine {
       return { filepath: options.defaultFilepath, content: cleanContent };
     }
 
-    // The target is decided by `filepath` alone, the title prompt by the
-    // content alone: without a `filepath` the note opens unsaved,
-    // and a title, when the template uses one, only suggests its name.
     if (!templateFilepath && options.canOpenUnsaved) {
       return resolver.isTitleAvailable()
         ? {
@@ -201,12 +167,6 @@ export class NoteCreationEngine {
     };
   }
 
-  /**
-   * Turns a template filepath into a target URI: sanitized, absolute paths
-   * resolved via the workspace, relative ones
-   * left relative for the caller to resolve, with backslashes normalized to
-   * forward slashes (mirrors fromFsPath).
-   */
   private toTargetUri(rawFilepath: string): URI {
     const filepath = sanitizeFilepath(rawFilepath);
     const isAbsolutePath =
@@ -216,18 +176,12 @@ export class NoteCreationEngine {
       : new URI({ scheme: 'file', path: filepath.replace(/\\/g, '/') });
   }
 
-  /**
-   * Generates a default filepath when none is specified in the template
-   */
   private async generateDefaultFilepath(resolver: Resolver): Promise<string> {
     const name =
       (await resolver.resolveFromName('FOAM_TITLE_SAFE')) || 'untitled';
     return `${name}.md`;
   }
 
-  /**
-   * Validates the result returned by a JavaScript template
-   */
   private validateJSTemplateResult(
     result: any
   ): asserts result is JSTemplateResult {
@@ -253,7 +207,6 @@ export class NoteCreationEngine {
       );
     }
 
-    // Optional: Validate filepath doesn't contain dangerous characters
     const invalidChars = /[<>:"|?*\x00-\x1F]/; // eslint-disable-line no-control-regex -- control characters are what it rejects
     if (
       result.filepath instanceof URI &&
@@ -265,9 +218,6 @@ export class NoteCreationEngine {
     }
   }
 
-  /**
-   * Logs trigger-specific information for debugging
-   */
   private logTriggerInfo(trigger: NoteCreationTrigger): void {
     if (isCommandTrigger(trigger)) {
       Logger.info(`Note creation triggered by command: ${trigger.command}`);
@@ -275,7 +225,6 @@ export class NoteCreationEngine {
         Logger.info(`Command params:`, trigger.params);
       }
 
-      // Handle specific commands
       switch (trigger.command) {
         case 'foam-vscode.open-daily-note': {
           const date = trigger.params?.date;

@@ -2,15 +2,9 @@ import { URI } from '../model/uri';
 import { Logger } from '../utils/log';
 import { Event } from '../common/event';
 
-/**
- * Represents a source of files and content
- */
 export interface IDataStore {
   /**
-   * List the URIs known to this store.
-   *
-   * With no argument, returns the full set of URIs the store can see (the
-   * usual workspace enumeration).
+   * With no argument, returns the full set of URIs the store can see.
    *
    * When a workspace-relative glob `pattern` is passed, the store **must**
    * return only URIs matching that glob.
@@ -18,33 +12,26 @@ export interface IDataStore {
   list: (pattern?: string) => Promise<URI[]>;
 
   /**
-   * Read the content of the file from the store
-   *
    * Returns `null` in case of errors while reading
    */
   read: (uri: URI) => Promise<string | null>;
 
   /**
-   * Write content to the file. Creates parent directories as needed.
-   * Overwrites existing files.
+   * Creates parent directories as needed. Overwrites existing files.
    */
   write: (uri: URI, content: string) => Promise<void>;
 
   /**
-   * Delete the file at the given URI. No-op if it doesn't exist.
+   * No-op if the file doesn't exist.
    */
   delete: (uri: URI) => Promise<void>;
 
   /**
-   * Move (rename) a file from one URI to another. Creates destination
-   * parent directories as needed. Atomic where the underlying filesystem
-   * supports it.
+   * Creates destination parent directories as needed. Atomic where the
+   * underlying filesystem supports it.
    */
   move: (from: URI, to: URI) => Promise<void>;
 
-  /**
-   * Returns true if the file exists at the given URI.
-   */
   exists: (uri: URI) => Promise<boolean>;
 }
 
@@ -57,37 +44,17 @@ export interface IWatcher {
 }
 
 export interface IMatcher {
-  /**
-   * Filters the given list of URIs, keepin only the ones that
-   * are matched by this Matcher
-   *
-   * @param files the URIs to check
-   */
   match(files: URI[]): URI[];
 
-  /**
-   * Returns whether this URI is matched by this Matcher
-   *
-   * @param uri the URI to check
-   */
   isMatch(uri: URI): boolean;
 
   /**
-   * Refreshes the list of files that this matcher matches
-   * To be used when new files are added to the workspace,
-   * it can be a more or less expensive operation depending on the
-   * implementation of the matcher
+   * To be called when new files are added to the workspace.
    */
   refresh(): Promise<void>;
 
-  /**
-   * The include globs
-   */
   include: string[];
 
-  /**
-   * The exclude lobs
-   */
   exclude: string[];
 }
 
@@ -145,12 +112,6 @@ export class GenericDataStore implements IDataStore {
   }
 }
 
-/**
- * A matcher that instead of using globs uses a list of files to
- * check the matches.
- * The {@link refresh} function has been added to the interface to accommodate
- * this matcher, far from ideal but to be refactored later
- */
 export class FileListBasedMatcher implements IMatcher {
   private files: string[] = [];
   include: string[];
@@ -189,9 +150,6 @@ export class FileListBasedMatcher implements IMatcher {
   }
 }
 
-/**
- * A matcher that includes all URIs passed to it
- */
 export class AlwaysIncludeMatcher implements IMatcher {
   include: string[] = ['**/*'];
   exclude: string[] = [];

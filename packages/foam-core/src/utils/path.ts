@@ -2,18 +2,11 @@ import { URI } from '../model/uri';
 import { CharCode } from '../common/charCode';
 import { isNone } from './core';
 
-/**
- * POSIX path operations re-implemented locally so `@foam/core` runs in both
- * Node and browser contexts (vite, RN, etc.). The functions below mirror
- * Node's `path.posix.*` semantics — see `path.test.ts` for a parity suite
- * comparing them against `node:path/posix`.
- */
 const posix = {
   isAbsolute(p: string): boolean {
     return p.length > 0 && p.charCodeAt(0) === CharCode.Slash;
   },
 
-  /** Equivalent to `path.posix.normalize`. */
   normalize(p: string): string {
     if (p.length === 0) return '.';
     const isAbs = posix.isAbsolute(p);
@@ -38,7 +31,6 @@ const posix = {
     return result === '' ? '.' : result;
   },
 
-  /** Equivalent to `path.posix.dirname`. */
   dirname(p: string): string {
     if (p.length === 0) return '.';
     const isAbs = p.charCodeAt(0) === CharCode.Slash;
@@ -59,7 +51,6 @@ const posix = {
     return p.slice(0, end);
   },
 
-  /** Equivalent to `path.posix.basename` (no `ext` arg — not used here). */
   basename(p: string): string {
     let start = 0;
     let end = -1;
@@ -79,7 +70,6 @@ const posix = {
     return p.slice(start, end);
   },
 
-  /** Equivalent to `path.posix.extname`. */
   extname(p: string): string {
     let startDot = -1;
     let startPart = 0;
@@ -117,7 +107,6 @@ const posix = {
     return p.slice(startDot, end);
   },
 
-  /** Equivalent to `path.posix.join`. Normalises the result. */
   join(...paths: string[]): string {
     if (paths.length === 0) return '.';
     let joined: string | undefined;
@@ -131,14 +120,13 @@ const posix = {
     return posix.normalize(joined);
   },
 
-  /** Equivalent to `path.posix.relative`. Both inputs treated as absolute. */
   relative(from: string, to: string): string {
     if (from === to) return '';
     from = posix.resolve(from);
     to = posix.resolve(to);
     if (from === to) return '';
 
-    const fromStart = 1; // skip leading '/'
+    const fromStart = 1;
     const fromEnd = from.length;
     const fromLen = fromEnd - fromStart;
     const toStart = 1;
@@ -177,8 +165,6 @@ const posix = {
     return out + to.slice(toStart + lastCommonSep);
   },
 
-  /** Helper used by `relative`. POSIX-only, treats single-arg as the path
-   *  relative to '/'. */
   resolve(p: string): string {
     if (posix.isAbsolute(p)) return posix.normalize(p);
     return posix.normalize('/' + p);
@@ -191,9 +177,8 @@ const posix = {
  *   - UNC path for a shared file, e.g. \\server\share\path\file.ext
  *   - POSIX path, e.g. /dir/file.ext
  *
- * @param path A supported filesystem path.
- * @returns [path, authority] where path is a POSIX representation for the
- *     given input and authority is undefined except for UNC paths.
+ * @returns [path, authority], where authority is undefined except for UNC
+ *     paths.
  */
 export function fromFsPath(path: string): [string, string | undefined] {
   let authority: string | undefined;
@@ -202,23 +187,18 @@ export function fromFsPath(path: string): [string, string | undefined] {
   } else if (hasDrive(path)) {
     path = '/' + path[0].toUpperCase() + path.substring(1);
   } else if (path[0] === '/' && hasDrive(path, 1)) {
-    // POSIX representation of a Windows path: just normalize drive letter case
     path = '/' + path[1].toUpperCase() + path.substring(2);
   }
 
-  // Always normalize backslashes to forward slashes (filesystem → POSIX)
   path = path.replace(/\\/g, '/');
 
   return [path, authority];
 }
 
 /**
- * Converts a POSIX path to a filesystem path.
- *
- * @param path A POSIX path.
- * @param authority An optional authority used to build UNC paths. This only
- *     makes sense for the Windows platform.
- * @returns A platform-specific representation of the given POSIX path.
+ * Converts a POSIX path to a filesystem path: a drive path such as /C:/d/f
+ * becomes C:\d\f, prefixed by `\\authority` when one is given; any other path
+ * is returned as it is.
  */
 export function toFsPath(path: string, authority?: string): string {
   if (path[0] === '/' && hasDrive(path, 1)) {
@@ -230,70 +210,34 @@ export function toFsPath(path: string, authority?: string): string {
   return path;
 }
 
-/**
- * Extracts the containing directory of a POSIX path, e.g.
- *    - /d1/d2/f.ext -> /d1/d2
- *    - /d1/d2 -> /d1
- *
- * @param path A POSIX path.
- * @returns true if the path is absolute, false otherwise.
- */
 export function isAbsolute(path: string): boolean {
   return posix.isAbsolute(path);
 }
 
-/**
- * Extracts the containing directory of a POSIX path, e.g.
- *    - /d1/d2/f.ext -> /d1/d2
- *    - /d1/d2 -> /d1
- *
- * @param path A POSIX path.
- * @returns The containing directory of the given path.
- */
 export function getDirectory(path: string): string {
   return posix.dirname(path);
 }
 
-/**
- * Extracts the basename of a POSIX path, e.g. /d/f.ext -> f.ext.
- *
- * @param path A POSIX path.
- * @returns The basename of the given path.
- */
 export function getBasename(path: string): string {
   return posix.basename(path);
 }
 
-/**
- * Extracts the name of a POSIX path, e.g. /d/f.ext -> f.
- *
- * @param path A POSIX path.
- * @returns The name of the given path.
- */
+/** The basename of a POSIX path without its extension, e.g. /d/f.ext -> f. */
 export function getName(path: string): string {
   return changeExtension(getBasename(path), '*', '');
 }
 
 /**
- * Extracts the extension of a POSIX path, e.g.
- *    - /d/f.ext -> .ext
- *    - /d/f.g.ext -> .ext
- *    - /d/f -> ''
- *
- * @param path A POSIX path.
- * @returns The extension of the given path.
+ * The last extension of a POSIX path, dot included, or '' when it has none,
+ * e.g. /d/f.g.ext -> .ext.
  */
 export function getExtension(path: string): string {
   return posix.extname(path);
 }
 
 /**
- * Changes a POSIX path matching some extension to have another extension.
- *
- * @param path A POSIX path.
- * @param from The required current extension, or '*' to match any extension.
- * @param to The target extension.
- * @returns A POSIX path with its extension possibly changed.
+ * Replaces the extension of `path` with `to` when it is `from`; `from` '*'
+ * matches any extension, including none. Extensions include the dot.
  */
 export function changeExtension(
   path: string,
@@ -308,27 +252,12 @@ export function changeExtension(
   return path;
 }
 
-/**
- * Joins a number of POSIX paths into a single POSIX path, e.g.
- *    - /d1, d2, f.ext -> /d1/d2/f.ext
- *    - /d1/d2, .., f.ext -> /d1/f.ext
- *
- * @param paths A variable number of POSIX paths.
- * @returns A POSIX path built from the given POSIX paths.
- */
+/** Joins POSIX paths and normalizes the result, resolving `.` and `..`. */
 export function joinPath(...paths: string[]): string {
   return posix.join(...paths);
 }
 
-/**
- * Makes a POSIX path relative to another POSIX path, e.g.
- *    - /d1/d2 relative to /d1 -> d2
- *    - /d1/d2 relative to /d1/d3 -> ../d2
- *
- * @param path The POSIX path to be made relative.
- * @param basePath The POSIX base path.
- * @returns A POSIX path relative to the base path.
- */
+/** `path` relative to `basePath`, e.g. /d1/d2 relative to /d1/d3 -> ../d2. */
 export function relativeTo(path: string, basePath: string): string {
   return posix.relative(basePath, path);
 }
@@ -343,8 +272,8 @@ export function isWithinPath(path: URI, parent: URI): boolean {
 /**
  * Returns true when the POSIX path `path` is equal to or nested under `parent`.
  *
- * Drive paths compare case-insensitively (Windows filesystems ignore case, and
- * the drive letter's case isn't trusted); POSIX paths compare exactly.
+ * Drive paths compare case-insensitively, as Windows filesystems do; POSIX
+ * paths compare exactly.
  */
 export function isPathWithin(path: string, parent: string): boolean {
   const isDrivePath = path.length >= 3 && path[2] === ':';
@@ -392,9 +321,7 @@ function parseUNCShare(uncPath: string): [string, string] {
  * - if the given path is relative it will return absolute paths for the ones matching the
  *     first part of the path
  * - if no matching base folder is found, it will return an absolute path per base folder
- * @param path the path to evaluate
- * @param baseFolders the base folders to use
- * @returns an array of absolute path, guaranteed to have at least 1 element
+ * @returns at least one absolute path
  */
 export function asAbsolutePaths(path: string, baseFolders: string[]): string[] {
   if (isNone(baseFolders) || baseFolders.length === 0) {

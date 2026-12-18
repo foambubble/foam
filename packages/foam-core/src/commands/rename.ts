@@ -10,8 +10,6 @@ import { URI } from '../model/uri';
 import { IDataStore } from '../services/datastore';
 import { FoamError } from '../common/errors';
 
-// ─── Return types ─────────────────────────────────────────────────────────────
-
 export interface RenameNoteResult {
   old_uri: URI;
   new_uri: URI;
@@ -38,8 +36,6 @@ export interface RenameBlockResult {
   updated_links: number;
 }
 
-// ─── Internal helper ──────────────────────────────────────────────────────────
-
 async function applyEditsToFiles(
   edits: WorkspaceTextEdit[],
   dataStore: IDataStore
@@ -47,10 +43,6 @@ async function applyEditsToFiles(
   for (const { uri, edits: fileEdits } of WorkspaceTextEdit.groupByUri(edits)) {
     const content = await dataStore.read(uri);
     if (content === null) {
-      // The edit target disappeared between graph computation and apply,
-      // or the datastore couldn't read it. Either way, applying edits to
-      // empty content would silently truncate / recreate the file — fail
-      // loudly so the caller can surface the I/O problem.
       throw new FoamError(
         'io_error',
         `Cannot apply edits: failed to read ${uri.toFsPath()}`,
@@ -62,8 +54,6 @@ async function applyEditsToFiles(
   }
 }
 
-// ─── rename note ──────────────────────────────────────────────────────────────
-
 /**
  * Renames a note (changing its filename stem, optionally moving it to a
  * different directory) and rewrites all wikilinks pointing to it across the
@@ -73,8 +63,8 @@ async function applyEditsToFiles(
  * existing file is preserved. `targetDir` is an optional URI of the new
  * parent directory; if omitted, the note keeps its current directory.
  *
- * The {@link FoamWorkspace} parameter is used both for link integrity
- * computations and to update its internal index after the move.
+ * `workspace` is updated after the move. A refused move leaves every note
+ * as it was.
  */
 export async function renameNote(
   workspace: FoamWorkspace,
@@ -105,10 +95,8 @@ export async function renameNote(
   }
 
   const edits = computeWikilinkRenameEdits(workspace, graph, oldUri, newUri);
-  // Before any link is rewritten, so a refused move leaves every note as it was
   await dataStore.move(oldUri, newUri);
   await applyEditsToFiles(
-    // The note's links to itself are now in the file at `newUri`
     edits.map(e => (e.uri.isEqual(oldUri) ? { ...e, uri: newUri } : e)),
     dataStore
   );
@@ -127,15 +115,12 @@ export async function renameNote(
   };
 }
 
-// ─── rename tag ───────────────────────────────────────────────────────────────
-
 /**
  * Renames a tag (and its hierarchical children) across all notes in the
  * workspace.
  *
  * Errors with code `invalid_input` if the rename would merge into an
- * existing tag and `force` is false. The error's `data.isMerge` flag lets
- * the caller render an appropriate hint (e.g. "use --force").
+ * existing tag and `force` is false, with `data.isMerge` set.
  */
 export async function renameTag(
   tags: FoamTags,
@@ -176,8 +161,6 @@ export async function renameTag(
   };
 }
 
-// ─── rename section ───────────────────────────────────────────────────────────
-
 /**
  * Renames a heading section in a note and rewrites all `[[note#Section]]`
  * inbound wikilinks across the workspace.
@@ -198,7 +181,6 @@ export async function renameSection(
     );
   }
 
-  // HeadingEdit only emits edits for inbound link rewrites, not the heading text.
   const headingEdit: WorkspaceTextEdit = {
     uri: resource.uri,
     edit: { range: section.labelRange, newText: newLabel },
@@ -208,8 +190,6 @@ export async function renameSection(
     graph,
     workspace,
     resource.uri,
-    // The heading's own text: `oldLabel` may name it by slug, which would
-    // then fail to match the links that spell it out
     section.label,
     newLabel
   );
@@ -222,8 +202,6 @@ export async function renameSection(
     updated_links: result.totalOccurrences,
   };
 }
-
-// ─── rename block ─────────────────────────────────────────────────────────────
 
 /**
  * Renames a block anchor (`^id`) in a note and rewrites all `[[note#^id]]`

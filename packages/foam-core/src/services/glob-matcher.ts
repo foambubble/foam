@@ -13,12 +13,9 @@ export interface GlobMatcherRoot {
 }
 
 /**
- * Match options chosen to mirror how `workspace.findFiles` behaves today:
+ * Mirrors VS Code's `workspace.findFiles`:
  *
- * - `dot`: findFiles returns files inside dot-directories — which is precisely
- *   why Foam has to exclude `.foam` explicitly. Without this, `**\/*` would
- *   match nothing under any dot-directory and quietly drop e.g. `.github/`
- *   notes from the index.
+ * - `dot`: findFiles returns files inside dot-directories.
  * - `nocase`: findFiles follows the filesystem, so on Windows and default macOS
  *   an exclude of `**\/Archive/**` also excludes a folder named `archive`.
  */
@@ -35,7 +32,6 @@ const excludeMatcher = (exclude: string[]) =>
 
 const asPrefix = (path: string) => (path.endsWith('/') ? path : path + '/');
 
-/** With nested roots, the innermost one owns the path. */
 function findOwner<R extends { prefix: string }>(
   roots: R[],
   path: string
@@ -53,12 +49,9 @@ function findOwner<R extends { prefix: string }>(
 }
 
 /**
- * An {@link IMatcher} that answers from the include/exclude globs directly.
- *
- * Unlike a matcher backed by a file listing, it holds no state that can go
- * stale, so {@link refresh} is a no-op and a path can be tested before it has
- * ever been listed — which is what makes it safe to check a file that was just
- * created or moved.
+ * An {@link IMatcher} that answers from the include/exclude globs directly:
+ * a path can be tested before it has ever been listed, and {@link refresh}
+ * is a no-op.
  */
 export class GlobMatcher implements IMatcher {
   public readonly include: string[];
@@ -102,13 +95,9 @@ export class GlobMatcher implements IMatcher {
  * An {@link IMatcher} for placeholders, which are link targets rather than
  * files.
  *
- * Only exclude globs apply: the include globs already selected the notes the
- * links come from, and say nothing about where a missing note would live. A
- * placeholder from a path link lies under a workspace root and is tested
- * relative to it, like a file. One from a wikilink keeps the link text as its
- * path (`missing-note`, `journal/2024-01-01`) and lies under no root, so that
- * path is tested as is — a leading slash meaning the workspace root — against
- * every root's excludes.
+ * Only exclude globs apply. A placeholder under a workspace root is tested
+ * relative to it, like a file. One under no root is tested by its path — a
+ * leading slash meaning the workspace root — against every root's excludes.
  */
 export class PlaceholderMatcher implements IMatcher {
   public readonly include = ['**/*'];

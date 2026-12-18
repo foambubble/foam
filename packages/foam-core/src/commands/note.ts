@@ -9,8 +9,6 @@ import { FoamError } from '../common/errors';
 import { relativeTo } from '../utils/path';
 import { getRootUriFor } from './workspace';
 
-// ─── Return types ─────────────────────────────────────────────────────────────
-
 export interface NoteDetail {
   id: string;
   uri: URI;
@@ -44,8 +42,6 @@ export interface NoteDeleteResult {
   trashed: boolean;
 }
 
-// ─── Read: show ───────────────────────────────────────────────────────────────
-
 export function noteShowData(
   workspace: FoamWorkspace,
   graph: FoamGraph,
@@ -77,8 +73,6 @@ export function noteShowData(
   return { ...base, links: { outgoing, incoming } };
 }
 
-// ─── Read: id ─────────────────────────────────────────────────────────────────
-
 export function noteIdData(
   workspace: FoamWorkspace,
   resource: Resource
@@ -89,8 +83,6 @@ export function noteIdData(
   };
 }
 
-// ─── Internal helper ──────────────────────────────────────────────────────────
-
 async function applyEditsToFiles(
   edits: WorkspaceTextEdit[],
   dataStore: IDataStore
@@ -98,10 +90,6 @@ async function applyEditsToFiles(
   for (const { uri, edits: fileEdits } of WorkspaceTextEdit.groupByUri(edits)) {
     const content = await dataStore.read(uri);
     if (content === null) {
-      // The edit target disappeared between graph computation and apply,
-      // or the datastore couldn't read it. Either way, applying edits to
-      // empty content would silently truncate / recreate the file — fail
-      // loudly so the caller can surface the I/O problem.
       throw new FoamError(
         'io_error',
         `Cannot apply edits: failed to read ${uri.toFsPath()}`,
@@ -113,14 +101,13 @@ async function applyEditsToFiles(
   }
 }
 
-// ─── Write: move ──────────────────────────────────────────────────────────────
-
 /**
  * Moves/renames a note and rewrites all wikilinks pointing to it across the
  * workspace.
  *
  * Errors with `resource_exists` if the destination already exists, or
- * `invalid_input` if source equals destination.
+ * `invalid_input` if source equals destination. `workspace` is updated after
+ * the move. A refused move leaves every note as it was.
  */
 export async function noteMove(
   workspace: FoamWorkspace,
@@ -147,17 +134,14 @@ export async function noteMove(
   }
 
   const edits = computeWikilinkRenameEdits(workspace, graph, oldUri, newUri);
-  // Before any link is rewritten, so a refused move leaves every note as it was
   await dataStore.move(oldUri, newUri);
   await applyEditsToFiles(
-    // The note's links to itself are now in the file at `newUri`
     edits.map(e => (e.uri.isEqual(oldUri) ? { ...e, uri: newUri } : e)),
     dataStore
   );
 
   const oldId = workspace.getIdentifier(oldUri);
 
-  // Rebuild workspace state for the moved file so identifiers update
   workspace.delete(oldUri);
   workspace.set({ ...resource, uri: newUri });
   const newId = workspace.getIdentifier(newUri);
@@ -170,8 +154,6 @@ export async function noteMove(
     updated_links: edits.length,
   };
 }
-
-// ─── Write: delete ────────────────────────────────────────────────────────────
 
 /**
  * Deletes a note. By default, moves it to `.foam/trash/` (under the
@@ -193,8 +175,6 @@ export async function noteDelete(
 
   const rootUri = getRootUriFor(workspace, uri);
   const relPath = relativeTo(uri.path, rootUri.path);
-  // Derive the trash URI from the workspace root so it inherits the right
-  // scheme/authority (file:// in Node, vscode-vfs:// in the web extension).
   const trashUri = rootUri.joinPath('.foam', 'trash', relPath);
   await dataStore.move(uri, trashUri);
   return { uri: trashUri, source_uri: uri, trashed: true };

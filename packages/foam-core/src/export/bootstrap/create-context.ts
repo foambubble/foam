@@ -34,7 +34,6 @@ const collectLinkedAssets = (
   contentRoot: URI | null,
   includeAsset: ExportAssetMatcher
 ): Resource[] => {
-  // Assets enter the export graph only if an exported note links to them.
   const assets = new Map<string, Resource>();
   const linkedFromByAsset = new Map<string, Resource[]>();
 
@@ -92,8 +91,6 @@ export const createExportContext = (
     contentRoot,
   };
 
-  // The caller hands us an ordered list of notes. The pipeline preserves that
-  // order. `contentRoot` (if set) further scopes whatever the selector produced
   const selector = config.select ?? selectAll();
   const notes = selector(config.workspace, graph).filter(resource => {
     if (resource.type !== 'note') return false;
@@ -103,9 +100,6 @@ export const createExportContext = (
     return true;
   });
 
-  // Derived predicate used by downstream code (backlinks, etc.) to decide
-  // whether a Resource is in the export. It's now strictly "is this note
-  // in the selected set", not a user-supplied matcher.
   const selectedByPath = new Set(notes.map(n => n.uri.path));
   const include = (resource: Resource): boolean =>
     selectedByPath.has(resource.uri.path);
@@ -119,12 +113,6 @@ export const createExportContext = (
   );
   const resources = [...notes, ...linkedAssets];
 
-  // Two-phase context construction: build a shell with empty maps, hand
-  // it to the locator (phase 1) which populates `locations`, then to the
-  // asset strategy (phase 2) which populates `assetResolutions`. Hooks
-  // see the in-progress context — see the phase-invariant docs on
-  // `PublishLocator.locate` and `AssetStrategy.resolve` in target.ts for
-  // what each phase may safely read.
   const context: ExportContext = {
     ...runtimeContext,
     site: config.site,
@@ -136,8 +124,6 @@ export const createExportContext = (
     assetResolutions: new Map<string, AssetResolution>(),
   };
 
-  // Phase 1: locator. `context.locations` is being built up here, so a
-  // locator that reads it during its own pass sees partial state — don't.
   for (const note of notes) {
     const location = target.locator.locate(note.uri, context);
     if (location) {
@@ -145,8 +131,6 @@ export const createExportContext = (
     }
   }
 
-  // Phase 2: asset strategy. `context.locations` is now fully populated;
-  // `context.assetResolutions` is being built up here — same caveat as above.
   for (const asset of linkedAssets) {
     context.assetResolutions.set(
       asset.uri.path,

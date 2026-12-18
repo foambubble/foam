@@ -17,17 +17,9 @@ const includeAssetsInContentRoot = (): ExportAssetMatcher => {
 };
 
 /**
- * Convenience factories for common export asset filters.
- *
- * These helpers produce `includeAsset` functions. They do not change the
- * export API surface, which stays centered on `includeAsset`.
- *
- * @example
- * await buildSite({
- *   workspace,
- *   contentRoot: 'docs/user',
- *   includeAsset: exportAssets.content(),
- * });
+ * Factories for `ExportConfig.includeAsset`: `workspace()` includes every
+ * linked asset, `content()` those within `contentRoot`, or every one when it
+ * is unset.
  */
 export const exportAssets = {
   workspace: includeAssetsInWorkspace,

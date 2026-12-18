@@ -16,10 +16,9 @@ queryJexl.addTransform('lower', (v: unknown) => String(v).toLowerCase());
 queryJexl.addTransform('upper', (v: unknown) => String(v).toUpperCase());
 
 /**
- * Builds a RegExp from a user-supplied pattern. Returns either the compiled
- * regex or a user-facing warning string explaining why it was rejected
- * (catastrophic backtracking, invalid syntax). The caller is responsible for
- * logging and/or surfacing the warning.
+ * Compiles a user-supplied `pattern`, or returns a user-facing warning,
+ * prefixed by `source`, when it is invalid or could backtrack
+ * catastrophically. Logs nothing.
  */
 export function tryBuildUserRegex(
   pattern: string,
@@ -57,12 +56,6 @@ const SECTION_FIELD_RE = /^section\[([^\]]+)\]$/;
 
 export type SelectInput =
   string | { field: string; label?: string; link?: boolean };
-/**
- * Normalised projection entry. Every field is resolved — renderers read
- * `link` directly without re-deriving the default. The "title links by
- * default, everything else is plain text" rule lives in `normalizeSelectEntry`,
- * not in the rendering layer.
- */
 export type SelectEntry = { field: string; label: string; link: boolean };
 
 export interface QueryDescriptor {
@@ -84,7 +77,6 @@ export function beautifyFieldLabel(field: string): string {
   return field;
 }
 
-/** Default link behaviour: only `title` is clickable unless overridden. */
 function defaultLinkFor(field: string): boolean {
   return field === 'title';
 }
@@ -105,9 +97,8 @@ export function normalizeSelectEntry(input: SelectInput): SelectEntry {
 }
 
 /**
- * A row in a query result. The URI is structurally guaranteed — it's the
- * resource's identity, present on every projected row regardless of the
- * `select` clause. All other fields are user-selected.
+ * A query result row: `uri` is always there, whatever `select` says; the
+ * other keys are the selected fields.
  */
 export type ResourceView = { uri: URI } & Record<string, unknown>;
 
@@ -119,16 +110,11 @@ export const DEFAULT_LIST_SELECT: SelectEntry[] = [
   { field: 'title', label: 'title', link: true },
 ];
 
-// --- Filter ---
-
 type Predicate = (r: Resource) => boolean;
 
 /**
- * Result of parsing a filter. `warnings` collects user-facing strings
- * describing each parse-time problem (rejected regex, unknown field,
- * unresolved link target, Jexl compile error, ...). An empty array means
- * the filter parsed cleanly. Warnings are plain text — callers wrap them
- * for their output medium (HTML for the markdown preview, log line, etc.).
+ * `warnings` holds a plain-text, user-facing message for each problem found
+ * while parsing; it is empty when the filter parsed cleanly.
  */
 export interface FilterResult {
   predicate: Predicate;
@@ -140,11 +126,6 @@ export interface QueryExecutionResult {
   warnings: string[];
 }
 
-/**
- * Builds a resource context for use in JS expressions.
- * Augments the raw Resource with graph-derived fields so users can write
- * `resource.backlinks.length > 3` in expressions.
- */
 function makeExpressionContext(
   r: Resource,
   graph: FoamGraph,
@@ -159,11 +140,6 @@ function makeExpressionContext(
   };
 }
 
-/**
- * Logs a parse-time warning and returns it for surfacing to the caller.
- * The log channel keeps the full story for debugging; the returned string
- * lets callers render the same message in their output medium.
- */
 const FILTER_FIELDS: ReadonlySet<string> = new Set<
   keyof Exclude<QueryFilter, string>
 >([
@@ -198,7 +174,6 @@ export function parseFilter(
   const predicates: Predicate[] = [];
   const warnings: string[] = [];
 
-  // A field Foam can't apply would otherwise widen the filter, so it matches nothing.
   for (const key of Object.keys(filter)) {
     if (!FILTER_FIELDS.has(key)) {
       warnings.push(
@@ -293,8 +268,6 @@ export function parseFilter(
             })
           );
         } catch (e) {
-          // Runtime errors fire per-resource and would be noisy if surfaced
-          // to the rendered preview; log-only is intentional.
           Logger.warn(`[Query] jexl runtime error: ${e}`);
           return false;
         }
@@ -334,7 +307,6 @@ function parseShorthand(
     return { predicate: () => true, warnings: [] };
   }
 
-  // "#tag"
   if (filter.startsWith('#')) {
     const label = filter.slice(1);
     return {
@@ -343,7 +315,6 @@ function parseShorthand(
     };
   }
 
-  // "[[note-id]]" — same identifier as used in wikilinks
   if (filter.startsWith('[[') && filter.endsWith(']]')) {
     const identifier = filter.slice(2, -2);
     const target = workspace.find(identifier);
@@ -362,7 +333,6 @@ function parseShorthand(
     };
   }
 
-  // "/regex/"
   if (filter.startsWith('/') && filter.endsWith('/') && filter.length > 2) {
     const built = tryBuildUserRegex(filter.slice(1, -1), 'shorthand /regex/');
     if ('regex' in built) {
@@ -384,22 +354,16 @@ function parseShorthand(
   };
 }
 
-// --- Projection ---
-
 /**
- * Synchronous reader returning the raw markdown source of a resource.
- * Injected by the host (VS Code, CLI, MCP) so the query layer stays
- * independent of `IDataStore`'s async API. When omitted, source-derived
- * fields (`body`, `content`, `section[...]`) resolve to `undefined`.
+ * Returns the raw markdown source of a resource. Without a reader, the fields
+ * {@link requiresSource} names resolve to `undefined`.
  */
 export type SourceReader = (uri: URI) => string | null | undefined;
 
 /**
- * Returns true for fields whose value is derived from the resource's raw
- * source text (`body`, `content`, `section[Label]`, and — eventually —
- * `block[id]`). These fields require a `SourceReader` to resolve and are
- * rendered as markdown rather than escaped as scalars. Centralised here so
- * we add a new content-bearing field by editing one place.
+ * Whether `field` is derived from the resource's source text (`body`,
+ * `content`, `section[Label]`), so it needs a {@link SourceReader} and
+ * renders as markdown rather than as escaped text.
  */
 export function requiresSource(field: string): boolean {
   return (
@@ -412,14 +376,8 @@ function getSectionContent(
   source: string,
   label: string
 ): string | undefined {
-  // The heading's own text, exactly. A link names a heading by its text or by
-  // its slug, through `Resource.findSection`, so `![[note#my-section]]` embeds
-  // what `section[my-section]` does not select. Widening this to match would
-  // change which notes a saved query returns, which is its own decision.
   const section = r.sections.find(s => s.label === label);
   if (!section) return undefined;
-  // Section range is half-open at end.line; skip the heading, which spans two
-  // lines for setext headings.
   const lines = source.split(/\r?\n/);
   return lines
     .slice(section.headingRange.end.line + 1, section.range.end.line)
@@ -431,7 +389,6 @@ function buildFullView(
   graph: FoamGraph,
   workspace: FoamWorkspace
 ): Record<string, unknown> {
-  // `path`/`folder` are documented as workspace-relative — see foam-queries.md.
   const relPath = workspace.relativePath(r.uri);
   return {
     title: r.title,
@@ -500,17 +457,12 @@ function projectResource(
     }
     return cached;
   };
-  // `uri` is stamped on every row regardless of `select` — see the
-  // `ResourceView` type. Renderers rely on it to generate links and resolve
-  // source-derived cells without forcing the user to add `path` to `select`.
   const projected: ResourceView = { uri: r.uri };
   for (const f of fields) {
     projected[f] = resolveField(r, full, f, getSource);
   }
   return projected;
 }
-
-// --- Sorting ---
 
 function compareValues(a: unknown, b: unknown): number {
   if (a === undefined && b === undefined) return 0;
@@ -532,8 +484,6 @@ function parseSortDescriptor(sort: string): {
   };
 }
 
-// All fields produced by buildFullView — used by QueryResult to fetch everything
-// before JS predicates are applied.
 export const ALL_QUERY_FIELDS = [
   'title',
   'path',
@@ -550,12 +500,6 @@ export const ALL_QUERY_FIELDS = [
   'outlink-count',
 ];
 
-// --- QueryResult (fluent JS query builder) ------------------------------
-
-/**
- * Fluent builder for programmatic queries.
- * Call `foam.pages(filter)` in foam-query-js blocks to obtain one.
- */
 export class QueryResult {
   private _descriptor: QueryDescriptor;
   private _jsPredicates: Array<(r: ResourceView) => boolean> = [];
@@ -628,13 +572,6 @@ export class QueryResult {
     return c;
   }
 
-  /**
-   * Executes the query and returns projected ResourceViews. `.where(...)`
-   * predicates may reference source-derived fields, so they force the slow
-   * path: fetch the full view, filter, then sort/limit. Without `.where`,
-   * sort/offset/limit are pushed into `executeQuery` so source is read only
-   * for the surviving slice.
-   */
   toArray(): ResourceView[] {
     const userSelect = (this._descriptor.select ?? DEFAULT_SELECT).map(
       normalizeSelectEntry
@@ -700,8 +637,6 @@ export class QueryResult {
   }
 }
 
-// --- executeQuery ---
-
 export function executeQuery(
   query: QueryDescriptor,
   workspace: FoamWorkspace,
@@ -713,9 +648,6 @@ export function executeQuery(
     .map(normalizeSelectEntry)
     .map(e => e.field);
 
-  // Sort + offset + limit before reading source — otherwise a query with
-  // `select: [body]` over a broad filter would synchronously read every
-  // matched note. Sort keys can't be source-derived so this is safe.
   const cheapFields = fields.filter(f => !requiresSource(f));
   const matched = workspace.list().filter(predicate);
 
@@ -744,7 +676,6 @@ export function executeQuery(
     return { results: slice, warnings };
   }
 
-  // Map keeps the row→Resource lookup at O(1) per surviving row.
   const byPath = new Map<string, Resource>();
   for (const r of matched) byPath.set(r.uri.path, r);
 

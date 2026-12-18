@@ -2,18 +2,6 @@ import { SnippetParser, Text, Variable } from '../common/snippetParser';
 import { calendarDate } from '../utils/date';
 import { DEFAULT_FOAM_DATE_FORMAT } from './variable-resolver';
 
-/**
- * Recognizing a daily note means inverting the pattern that writes one: the
- * same definition that decides where a daily note goes decides which existing
- * paths are daily notes. A pattern is parsed into parts, and the parts are
- * turned into a regex whose capture groups give the date back.
- *
- * A pattern is only invertible if it spells out year, month and day in
- * numbers. A month name is locale-dependent, and a day name or week number
- * does not name a day on its own, so those make the whole pattern
- * unsupported rather than approximate.
- */
-
 /** A date token we can both format with and read back. */
 export type DateToken = 'YYYY' | 'YY' | 'MM' | 'M' | 'DD' | 'D';
 
@@ -40,12 +28,6 @@ const TOKEN_REGEX: Record<DateToken, string> = {
   D: '\\d{1,2}',
 };
 
-/**
- * Variables a daily note filepath can be built from, and the date format each
- * one stands for. `FOAM_TITLE` counts as a date part because both daily-note
- * flows set it to the formatted date before resolving, and so do
- * `FOAM_TITLE_SAFE` and `FOAM_SLUG`, which leave that date as it is.
- */
 const VARIABLE_FORMAT = new Map<string, string>([
   ['FOAM_TITLE', 'YYYY-MM-DD'],
   ['FOAM_TITLE_SAFE', 'YYYY-MM-DD'],
@@ -108,10 +90,9 @@ export function partsFromDayjsFormat(
 }
 
 /**
- * Parses a template's `foam_template.filepath` into pattern parts. Parsing
- * goes through {@link SnippetParser} rather than a regex over `${...}` so
+ * Parses a template's `foam_template.filepath` into pattern parts, reading
  * `$FOAM_DATE_YEAR`, `${FOAM_DATE_YEAR}` and `${FOAM_DATE_FORMAT:YYYY-MM-DD}`
- * are read the way resolution reads them.
+ * the way resolution reads them.
  */
 export function partsFromTemplateFilepath(
   filepath: string
@@ -147,8 +128,9 @@ function expandVariable(variable: Variable): PatternPart[] | undefined {
 
 /**
  * Turns pattern parts into a function that reads a date back out of a
- * workspace-relative path, or `undefined` when the pattern cannot name a day
- * — the case where the feature is unavailable for the workspace.
+ * workspace-relative path, or `undefined` when the pattern cannot name a day.
+ * An absolute pattern matches the whole path; a relative one matches its end,
+ * on a `/` boundary.
  */
 export function dailyNotePathMatcher(
   parts: PatternPart[]
@@ -169,10 +151,6 @@ export function dailyNotePathMatcher(
     return undefined;
   }
 
-  // An absolute pattern is resolved against the workspace root, so it matches
-  // the whole relative path. A relative one is resolved against the root or
-  // the current editor's directory depending on `files.newNotePath`, so its
-  // prefix is not knowable and it only anchors at the end, on a `/` boundary.
   const isAbsolute =
     parts[0].kind === 'literal' && parts[0].text.startsWith('/');
   const regex = new RegExp(isAbsolute ? `^${source}$` : `(?:^|/)${source}$`);
@@ -185,10 +163,9 @@ export function dailyNotePathMatcher(
     const values = new Map<DateUnit, number>();
     for (const [index, group] of groups.entries()) {
       const raw = Number(match[index + 1]);
-      // `YY` reads as the 2000s, the century dayjs assumes when formatting it
       const value = group.token === 'YY' ? 2000 + raw : raw;
       if (values.has(group.unit) && values.get(group.unit) !== value) {
-        return undefined; // the same unit captured twice with different values
+        return undefined;
       }
       values.set(group.unit, value);
     }
@@ -198,7 +175,6 @@ export function dailyNotePathMatcher(
     if (year === undefined || month === undefined || day === undefined) {
       return undefined;
     }
-    // A pattern matches dates the calendar does not have, e.g. 2026-02-31
     return calendarDate(year, month, day);
   };
 }

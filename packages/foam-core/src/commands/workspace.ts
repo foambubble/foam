@@ -5,12 +5,8 @@ import { FoamError } from '../common/errors';
 import { isAbsolute, isWithinPath, relativeTo } from '../utils/path';
 
 /**
- * A reference to a note. Either the URI is known (the caller resolved a
- * path themselves) or a short Foam identifier is given and the workspace
- * resolves it through its identifier index.
- *
- * Callers (CLI / MCP / VS Code) translate their own inputs (CLI flags,
- * MCP tool args, editor selection) into this shape.
+ * A reference to a note: its URI, or a short Foam identifier the workspace
+ * resolves through its identifier index.
  */
 export type NoteRef = { uri: URI } | { identifier: string };
 
@@ -18,10 +14,6 @@ export type NoteRef = { uri: URI } | { identifier: string };
  * Returns the workspace root URI that contains the given URI, or
  * `workspace.roots[0]` as a fallback when nothing matches (e.g. when the
  * URI is a placeholder or lives outside the workspace).
- *
- * Useful when a command needs to compute a resource-relative path: in a
- * multi-root workspace, the correct base depends on which root the
- * resource lives in.
  */
 export function getRootUriFor(workspace: FoamWorkspace, uri: URI): URI {
   const containing = workspace.roots.find(root => isWithinPath(uri, root));
@@ -32,10 +24,7 @@ export function getRootUriFor(workspace: FoamWorkspace, uri: URI): URI {
  * Returns the workspace-relative POSIX path for a URI.
  *
  * The base is the workspace root that contains the URI (or `roots[0]`
- * as a fallback). This makes the function safe to use in multi-root
- * workspaces without the caller having to figure out which root to use.
- *
- * Works on POSIX URI paths regardless of platform.
+ * as a fallback).
  *
  * A placeholder whose path is not absolute holds a wikilink's target, not a
  * path, and is returned as it is.

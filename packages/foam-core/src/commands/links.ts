@@ -17,9 +17,6 @@ export interface LinksResult {
   incoming: LinkEntry[];
 }
 
-/**
- * Returns outgoing and incoming links for a resource.
- */
 export function linksData(
   workspace: FoamWorkspace,
   graph: FoamGraph,
@@ -87,7 +84,7 @@ export interface TraversalResult {
  * Traversal is at note granularity: fragments (`#section`, `#^block`) are
  * not part of node identity. Two links to `[[other#a]]` and `[[other#b]]`
  * visit `other` once, and the URIs in the returned `nodes` / `edges` are
- * fragment-free so consumers can dedupe / look up by URI consistently.
+ * fragment-free.
  */
 export function traverseGraph(
   workspace: FoamWorkspace,

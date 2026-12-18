@@ -5,7 +5,6 @@ import type { Resource, ResourceLink } from './note';
 import { Position } from './position';
 import { Range } from './range';
 
-/** Where a task stands, as its checkbox says. */
 export enum TaskStatus {
   Open = 'open',
   Done = 'done',
@@ -28,7 +27,6 @@ export interface Task {
   text: string;
 }
 
-/** The mark between the brackets of a checkbox for each status. */
 const MARKS: Record<TaskStatus, string> = {
   [TaskStatus.Open]: ' ',
   [TaskStatus.Done]: 'x',
@@ -98,9 +96,8 @@ export abstract class Task {
    * a `[[to]]` link is appended after its text, as `YYYY-MM-DD`. When it
    * already links `to`, or `to` is null, its links to `from` go instead: one
    * that ends its line with the spaces before it, and with its line when
-   * nothing else is left on it, any other with the space after it, so that
-   * taking off a day just added gives back the task as it was. None when the
-   * task stays as it is, or when removing would leave it no text and so no
+   * nothing else is left on it, any other with the space after it. None when
+   * the task stays as it is, or when removing would leave it no text and so no
    * task. `resource` is the note the task is in.
    */
   static createScheduleEdits(
@@ -141,11 +138,6 @@ export abstract class Task {
   }
 }
 
-/**
- * The edit that removes `links` from `task`'s text, each by the rule of
- * {@link Task.createScheduleEdits}; none without links, or when the task
- * would be left with no text.
- */
 function removeLinks(task: Task, links: ResourceLink[]): TextEdit[] {
   if (links.length === 0) {
     return [];
@@ -159,11 +151,9 @@ function removeLinks(task: Task, links: ResourceLink[]): TextEdit[] {
       offsetIn(task, link.range.end)
     );
   }
-  // A checkbox with nothing after it is no longer a task
   if (!/[^ \t\n]/.test(after)) {
     return [];
   }
-  // Only what differs is replaced.
   let start = 0;
   while (start < after.length && before[start] === after[start]) {
     start++;
@@ -186,12 +176,10 @@ function removeLinks(task: Task, links: ResourceLink[]): TextEdit[] {
   ];
 }
 
-/** Where `task`'s text starts: after its checkbox and the space or tab. */
 function textStart(task: Task): Position {
   return Position.create(task.range.start.line, task.range.start.character + 4);
 }
 
-/** The offset in `task`'s text of `position`, a position within it. */
 function offsetIn(task: Task, position: Position): number {
   const lines = task.text.split('\n');
   const first = textStart(task);
@@ -206,7 +194,6 @@ function offsetIn(task: Task, position: Position): number {
   );
 }
 
-/** The position in the note of `offset` in `task`'s text. */
 function positionIn(task: Task, offset: number): Position {
   const lines = task.text.split('\n');
   const first = textStart(task);
@@ -221,7 +208,6 @@ function positionIn(task: Task, offset: number): Position {
   );
 }
 
-/** Where the spaces and tabs that `text` ends with start. */
 function trailingStart(text: string): number {
   let start = text.length;
   while (start > 0 && (text[start - 1] === ' ' || text[start - 1] === '\t')) {
@@ -230,11 +216,6 @@ function trailingStart(text: string): number {
   return start;
 }
 
-/**
- * `text` without what is between `start` and `end`. What ends its line goes
- * with the spaces and tabs before it, and with its line when nothing else is
- * left on it; anything else goes with the space after it.
- */
 function withoutRange(text: string, start: number, end: number): string {
   const after = text.slice(end);
   const lineBreak = after.indexOf('\n');

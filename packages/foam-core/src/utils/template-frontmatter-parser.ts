@@ -7,14 +7,10 @@ export function extractFoamTemplateFrontmatterMetadata(
   contents: string
 ): [Map<string, string>, string] {
   let metadata = new Map<string, string>();
-  // Frontmatter opens with `---` alone, so it is never in another language
   const frontMatterRange = getFrontMatterRange(contents);
   if (frontMatterRange === null) {
     return [metadata, contents];
   }
-  // From its opening line, gray-matter closes the block where the parser
-  // does. The empty options object busts its cache:
-  // https://github.com/jonschlinkert/gray-matter/issues/124
   const parsed = matter(
     TextEdit.apply(contents, {
       range: Range.create(
@@ -25,6 +21,8 @@ export function extractFoamTemplateFrontmatterMetadata(
       ),
       newText: '',
     }),
+    // An options object bypasses gray-matter's cache:
+    // https://github.com/jonschlinkert/gray-matter/issues/124
     {}
   );
 
@@ -45,17 +43,13 @@ export function extractFoamTemplateFrontmatterMetadata(
   let newContents = contents;
   if (containsFoam) {
     if (onlyFoam) {
-      // We'll remove the entire frontmatter block
       newContents = parsed.content;
 
-      // If there is another frontmatter block, we need to remove
-      // the leading space left behind.
       const anotherFrontmatter = getFrontMatterRange(newContents) !== null;
       if (anotherFrontmatter) {
         newContents = newContents.trimStart();
       }
     } else {
-      // We'll remove only the Foam bits
       newContents = removeFoamMetadata(contents);
     }
   }

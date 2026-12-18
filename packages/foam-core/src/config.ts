@@ -1,8 +1,6 @@
 /**
- * The `foam.openDailyNote.*` settings that used to place and title daily
- * notes; a setting the user did not set is `undefined`. Foam no longer
- * follows them: it reads them only to say they are ignored and to offer a
- * daily-note template that does what they did.
+ * The `foam.openDailyNote.*` settings, which Foam ignores; a setting the user
+ * did not set is `undefined`.
  */
 export interface LegacyDailyNoteSettings {
   directory?: string;
@@ -25,46 +23,29 @@ export type WikilinkDefinitionSetting =
   'withExtensions' | 'withoutExtensions' | 'none' | 'off';
 
 export interface IFoamConfig {
-  // Files
   getFilesInclude(): string[];
   getFilesExclude(): string[];
   getDefaultNoteExtension(): string;
   getNotesExtensions(): string[];
   getAttachmentExtensions(): string[];
   getNewNotePath(): 'root' | 'currentDir';
-
-  // Templates
   getTemplatesFolder(): string;
-
-  // Daily notes
   getLegacyDailyNoteSettings(): LegacyDailyNoteSettings;
   getOpenDailyNoteOnStartup(): boolean;
-
-  // Date
   getDateLocale(): string;
   getDateSnippetsAfterCompletion(): 'noop' | 'createNote' | 'navigateToNote';
-
-  // Links
   getLinksDirectoryMode(): 'resolve' | 'disabled';
   getLinksSyncEnable(): boolean;
   getLinksHoverEnable(): boolean;
   getEditLinkReferenceDefinitions(): WikilinkDefinitionSetting;
-
-  // Completion
   getCompletionLabel(): 'path' | 'title' | 'identifier';
   getCompletionUseAlias(): 'never' | 'whenPathDiffersFromTitle';
   getCompletionLinkFormat(): 'wikilink' | 'link';
-
-  // Preview
   getPreviewEmbedNoteType():
     'full-inline' | 'full-card' | 'content-inline' | 'content-card';
-
-  // Graph
   getGraphOnStartup(): boolean;
   getGraphNavigateToPreview(): boolean;
   getGraphStyle(): object;
-
-  // Languages
   getSupportedLanguages(): string[];
 }
 
@@ -72,9 +53,7 @@ export interface IFoamConfig {
  * A partial config source — represents one layer of a cascade.
  *
  * Each getter may return a value (the source has an opinion for that key) or
- * be omitted entirely (no opinion; defer to lower-priority sources). The final
- * source in any cascade should be a fully-resolved {@link IFoamConfig} (e.g.
- * {@link DefaultFoamConfig}) so the cascade always resolves to a concrete value.
+ * be omitted entirely (no opinion; defer to lower-priority sources).
  */
 export type IFoamConfigSource = {
   [K in keyof IFoamConfig]?: IFoamConfig[K];
@@ -82,9 +61,7 @@ export type IFoamConfigSource = {
 
 /**
  * Composes layered config sources. Higher-priority sources come first; the
- * cascade returns the first defined value for each getter. The final source
- * must be a fully-resolved {@link IFoamConfig} (no `undefined` returns) so
- * every getter is guaranteed to resolve.
+ * cascade returns the first defined value for each getter, else `fallback`'s.
  */
 export function cascadeFoamConfig(
   sources: readonly IFoamConfigSource[],
@@ -209,18 +186,9 @@ export class DefaultFoamConfig implements IFoamConfig {
 }
 
 /**
- * Static accessor for the active {@link IFoamConfig}.
- *
- * The config is global state seeded with {@link DefaultFoamConfig} at module
- * load. Hosts (CLI's `loadWorkspaceFromDirectory`, the VS Code extension's
- * `activate`) call {@link setDefaultConfig} to install workspace-aware
- * settings before any command runs.
- *
- * If a caller forgets to initialize, `Config` returns the defaults silently
- * — that's the deliberate fallback so that small isolated calls (tests,
- * library consumers) work without ceremony. The cost is that user-configured
- * settings won't take effect; hosts must call `setDefaultConfig` exactly
- * once at bootstrap.
+ * Static accessor for the active {@link IFoamConfig}: global state that
+ * returns {@link DefaultFoamConfig}'s values until
+ * {@link Config.setDefaultConfig} installs another config.
  */
 export class Config {
   private static defaultConfig: IFoamConfig = new DefaultFoamConfig();

@@ -1,14 +1,3 @@
-/**
- * Telemetry abstraction shared across all Foam components (VS Code extension, CLI, MCP).
- *
- * Core defines the *interface* and helpers. Each component provides its own
- * implementation (App Insights via @vscode/extension-telemetry for the extension,
- * the `applicationinsights` Node SDK for CLI and MCP).
- *
- * Core code itself must never depend on a concrete reporter — pass `NoopTelemetryReporter`
- * when no reporting is wanted.
- */
-
 export interface ITelemetryReporter {
   trackEvent(name: string, properties?: Record<string, string>): void;
   trackError(
@@ -18,8 +7,7 @@ export interface ITelemetryReporter {
   ): void;
   /**
    * Returns a sibling reporter that emits events tagged with a different
-   * component. Implementations share underlying state (queue, identity)
-   * where it makes sense — only the `foam.component` tag differs.
+   * component — only the `foam.component` tag differs.
    */
   forComponent(
     component: string,
@@ -28,43 +16,28 @@ export interface ITelemetryReporter {
   /**
    * Returns a sibling reporter that suppresses identity-revealing common
    * properties (the installation ID, the OS platform, the Node version).
-   * Used by `cli.first-run`, which carries opt-out rate but must remain
-   * unattributable to a specific installation.
    */
   anonymous(): ITelemetryReporter;
   /**
    * Releases any resources held by this reporter and ensures pending work
    * (queued events, in-flight POSTs, etc.) is completed. Must be safe to
    * call multiple times and on a never-used reporter.
-   *
-   * Async because real reporters need to await network I/O before exit.
-   * Not assignable to {@link IDisposable} — that contract is synchronous.
    */
   dispose(): Promise<void>;
 }
 
 export const NoopTelemetryReporter: ITelemetryReporter = {
-  trackEvent() {
-    /* noop */
-  },
-  trackError() {
-    /* noop */
-  },
+  trackEvent() {},
+  trackError() {},
   forComponent() {
     return NoopTelemetryReporter;
   },
   anonymous() {
     return NoopTelemetryReporter;
   },
-  async dispose() {
-    /* noop */
-  },
+  async dispose() {},
 };
 
-/**
- * Test helper: records every call so tests can assert on the resulting
- * event stream. Not intended for production use.
- */
 export class InMemoryTelemetryReporter implements ITelemetryReporter {
   readonly events: Array<{
     name: string;
@@ -98,17 +71,13 @@ export class InMemoryTelemetryReporter implements ITelemetryReporter {
     return new InMemoryTelemetryReporter();
   }
 
-  async dispose(): Promise<void> {
-    /* noop — there's nothing to release; events stay in memory for assertions */
-  }
+  async dispose(): Promise<void> {}
 
   reset(): void {
     this.events.length = 0;
     this.errors.length = 0;
   }
 }
-
-// Bucketing utilities — kept in core so every component buckets the same way.
 
 export type WorkspaceSizeBucket =
   | '0'
@@ -148,23 +117,13 @@ export function bucketDuration(ms: number): DurationBucket {
   return '30s+';
 }
 
-// =============================================================================
-// First-run consent and connection string
-// =============================================================================
-
 /**
- * The Azure Application Insights connection string used by every Foam component.
- *
  * Not a secret: ingestion-only credentials — anyone can write events, no one
  * can read them via this string
  */
 export const TELEMETRY_CONNECTION_STRING =
   'InstrumentationKey=58799bee-3769-4118-87f7-00947bd5db7b;IngestionEndpoint=https://northeurope-2.in.applicationinsights.azure.com/;LiveEndpoint=https://northeurope.livediagnostics.monitor.azure.com/;ApplicationId=dc5e45aa-1fb1-4ff5-9924-0ca0ef60f43f';
 
-/**
- * Text shown by the CLI on first run when an interactive prompt is possible.
- * Printed to stderr before reading the user's choice from stdin.
- */
 export const TELEMETRY_FIRST_RUN_NOTICE = `Foam collects anonymous usage data to help improve the tool — which
 commands the user runs, how long they take, and the bucketed size of
 the workspace (e.g. "201-500 notes", never the actual count). Foam
@@ -175,33 +134,22 @@ for full details.
 Telemetry is on by default. It can be disabled now (n), left
 on (Y), or changed later by updating the config or with FOAM_TELEMETRY=0.`;
 
-/**
- * One-line disclosure printed to stderr on every non-interactive run when
- * consent has not yet been resolved. Non-interactive callers (CI, MCP, piped
- * scripts) can't answer a prompt, so we keep the disclosure short — enough
- * to flag that telemetry is on without burying logs.
- */
 export const TELEMETRY_NON_INTERACTIVE_NOTICE = 'Foam telemetry is on.';
 
 /**
  * Outcome of the first-run consent flow, emitted as the `consent` property
  * on `cli.first-run`.
  *
- * `granted` / `declined` come from an interactive prompt and are also
- * persisted to user config so the next run is a `subsequent-run`.
+ * `granted` / `declined` come from an interactive prompt.
  *
- * `default_on` describes the non-interactive default — we couldn't ask,
- * so telemetry runs for the session but no choice is persisted.
+ * `default_on` describes the non-interactive default: telemetry runs for the
+ * session but no choice is persisted.
  */
 export type ConsentValue = 'granted' | 'declined' | 'default_on';
 
-/**
- * Inputs to the pure {@link decideConsent} function. A discriminated union
- * so each variant carries exactly the inputs that case needs.
- */
 export type ConsentInput =
   | {
-      /** A previous run already recorded a choice; we are not on a first run. */
+      /** A previous run already recorded a choice. */
       kind: 'subsequent-run';
       storedConsent: boolean;
       envOverride: boolean | undefined;
@@ -221,16 +169,13 @@ export type ConsentInput =
       /**
        * First run, but the env var was set so the prompt was skipped — the
        * user answered via env. Treated as ephemeral: callers should not
-       * persist this and should suppress `cli.first-run` (no durable user
-       * signal to record).
+       * persist this and should suppress `cli.first-run`.
        */
       kind: 'first-run-env-override';
       envOverride: boolean;
     };
 
 /**
- * The result of resolving consent for a given run.
- *
  * - `enabled`: whether telemetry is on for the rest of this process.
  * - `consent`: the `ConsentValue` to emit with `cli.first-run`. Defined only
  *   on the two first-run variants; on subsequent runs no first-run event
@@ -242,13 +187,10 @@ export interface ConsentDecision {
 }
 
 /**
- * Resolves whether telemetry is enabled for this run, and (on first runs)
- * what `consent` value to record on the `cli.first-run` event.
- *
  * Precedence: env var override > stored value (subsequent run) or prompt
  * result / default (first run).
  *
- * Pure — no I/O, no env reads. The caller composes the inputs.
+ * Pure — no I/O, no env reads.
  */
 export function decideConsent(input: ConsentInput): ConsentDecision {
   switch (input.kind) {
@@ -265,31 +207,15 @@ export function decideConsent(input: ConsentInput): ConsentDecision {
       };
     }
     case 'first-run-no-prompt': {
-      // No prompt was possible — default to on. Record `default_on` so we
-      // can distinguish "explicitly accepted" from "couldn't ask".
       const enabled = input.envOverride ?? true;
       return { enabled, consent: 'default_on' };
     }
     case 'first-run-env-override': {
-      // Env var alone decided this run. No durable user signal — `consent`
-      // is undefined so callers know to suppress `cli.first-run` and skip
-      // persistence. The next un-overridden run will prompt for real.
       return { enabled: input.envOverride, consent: undefined };
     }
   }
 }
 
-// =============================================================================
-// App Insights envelope construction
-// =============================================================================
-
-/**
- * Parsed form of an App Insights connection string (`key1=value1;key2=value2;...`).
- *
- * Connection strings always carry `InstrumentationKey` and `IngestionEndpoint`;
- * `LiveEndpoint` and `ApplicationId` are commonly present but not strictly
- * required.
- */
 export interface AppInsightsConnection {
   instrumentationKey: string;
   ingestionEndpoint: string;
@@ -298,8 +224,8 @@ export interface AppInsightsConnection {
 }
 
 /**
- * Parses an App Insights connection string. Throws on missing required fields
- * (`InstrumentationKey`, `IngestionEndpoint`).
+ * Throws on missing required fields (`InstrumentationKey`,
+ * `IngestionEndpoint`).
  */
 export function parseAppInsightsConnectionString(
   connectionString: string
@@ -341,29 +267,25 @@ export function parseAppInsightsConnectionString(
 }
 
 /**
- * Inputs for building an App Insights `Event` envelope. The caller is
- * responsible for filtering out forbidden properties (user paths, file
- * names, etc.) before calling — this function does not sanitize.
+ * The caller is responsible for filtering out forbidden properties (user
+ * paths, file names, etc.) — {@link buildAppInsightsEnvelope} does not
+ * sanitize.
  */
 export interface AppInsightsEventInput {
   instrumentationKey: string;
   eventName: string;
   properties?: Record<string, string>;
-  /** ISO-8601 timestamp; defaults to "now" via the caller. */
+  /** ISO-8601 timestamp */
   timestamp: string;
-  /** Optional SDK identifier — appears in `tags["ai.internal.sdkVersion"]`. */
+  /** Appears in `tags["ai.internal.sdkVersion"]` */
   sdkVersion?: string;
-  /** Optional anonymous user id — appears in `tags["ai.user.id"]`. */
+  /** Anonymous user id — appears in `tags["ai.user.id"]` */
   userId?: string;
 }
 
 /**
  * Builds a single App Insights "Event" telemetry envelope ready to POST to
- * the ingestion endpoint as a JSON line. The Track API accepts either a
- * single envelope or a newline-separated batch.
- *
- * Pure — returns a plain object. Network and serialization happen in the
- * reporter.
+ * the ingestion endpoint as a JSON line. Pure — returns a plain object.
  */
 export function buildAppInsightsEnvelope(
   input: AppInsightsEventInput

@@ -20,18 +20,12 @@ export abstract class ResourceLink {
     return link.definition !== undefined;
   }
 
-  /**
-   * Check if this is a reference-style link with unresolved definition
-   */
   static isUnresolvedReference(
     link: ResourceLink
   ): link is ResourceLink & { definition: string } {
     return typeof link.definition === 'string';
   }
 
-  /**
-   * Check if this is a reference-style link with resolved definition
-   */
   static isResolvedReference(
     link: ResourceLink
   ): link is ResourceLink & { definition: NoteLinkDefinition } {
@@ -60,7 +54,7 @@ export abstract class NoteLinkDefinition {
       : definition.url;
     let text = `[${definition.label}]: ${url}`;
     if (definition.title) {
-      // A `"` would close the title. Our parser doesn't read `\"` inside one,
+      // A `"` would close the title. remark-parse 8 doesn't read `\"` inside one,
       // so it is written as an entity. A backslash before punctuation or at
       // the end would be read as an escape, so it is escaped itself.
       const title = definition.title.replace(
@@ -109,8 +103,6 @@ export type SectionMatch = 'exact' | 'slug';
 export abstract class Section {
   /**
    * How `reference` names a heading labelled `label`, or null if it does not.
-   * The slug form is what the rest of the markdown world links by, so both
-   * are accepted; `exact` is reported so a rewrite can answer in kind.
    */
   static match(label: string, reference: string): SectionMatch | null {
     if (!reference) {
@@ -235,7 +227,6 @@ export abstract class Resource {
   /**
    * The section `reference` names, by heading text or by slug. A slug that
    * names more than one heading is too ambiguous to act on and finds none.
-   * Slugs are only computed once the heading text has failed to match.
    */
   public static findSection(
     resource: Resource,
@@ -266,11 +257,6 @@ export abstract class Resource {
   /**
    * Returns the deepest section whose range contains the given position, or
    * undefined if the position does not fall within any section.
-   *
-   * Note: parent sections (e.g. h1) have ranges that extend to the end of the
-   * document and therefore overlap with their child sections (h2, h3, …).
-   * Iterating in reverse start-position order (sections are sorted by start)
-   * ensures the innermost/deepest section is returned.
    */
   public static getSectionAtPosition(
     resource: Resource,

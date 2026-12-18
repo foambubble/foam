@@ -1,63 +1,32 @@
 import sha1 from 'js-sha1';
 
-/**
- * Checks if a value is not null.
- *
- * @param value - The value to check.
- * @returns True if the value is not null, otherwise false.
- */
 export function isNotNull<T>(value: T | null): value is T {
   return value != null;
 }
 
-/**
- * Checks if a value is not null, undefined, or void.
- *
- * @param value - The value to check.
- * @returns True if the value is not null, undefined, or void, otherwise false.
- */
 export function isSome<T>(
   value: T | null | undefined | void
 ): value is NonNullable<T> {
   return value != null;
 }
 
-/**
- * Checks if a value is null, undefined, or void.
- *
- * @param value - The value to check.
- * @returns True if the value is null, undefined, or void, otherwise false.
- */
 export function isNone<T>(
   value: T | null | undefined | void
 ): value is null | undefined | void {
   return value == null;
 }
 
-/**
- * Checks if a string is numeric.
- *
- * @param value - The string to check.
- * @returns True if the string is numeric, otherwise false.
- */
 export function isNumeric(value: string): boolean {
   return /-?\d+$/.test(value);
 }
 
-/**
- * Generates a SHA-1 hash of the given text.
- *
- * @param text - The text to hash.
- * @returns The SHA-1 hash of the text.
- */
+/** The SHA-1 hash of `text`. */
 export const hash = (text: string) => sha1.sha1(text);
 
 /**
- * Executes an array of functions and returns the first result that satisfies the predicate.
- *
- * @param functions - The array of functions to execute.
- * @param predicate - The predicate to test the results. Defaults to checking if the result is not null.
- * @returns The first result that satisfies the predicate, or undefined if no result satisfies the predicate.
+ * Calls `functions` one at a time, in order, and returns the first result
+ * `predicate` accepts (by default, the first that is neither null nor
+ * undefined); undefined when none is. The functions after it are not called.
  */
 export async function firstFrom<T>(
   functions: Array<() => T | Promise<T>>,
@@ -72,12 +41,6 @@ export async function firstFrom<T>(
   return undefined;
 }
 
-/**
- * Lazily executes an array of functions and yields their results.
- *
- * @param functions - The array of functions to execute.
- * @returns A generator yielding the results of the functions.
- */
 export function* lazyExecutor<T>(functions: Array<() => T>): Generator<T> {
   for (const fn of functions) {
     yield fn();
@@ -85,16 +48,8 @@ export function* lazyExecutor<T>(functions: Array<() => T>): Generator<T> {
 }
 
 /**
- * Runs an async task for each item with a bounded concurrency.
- *
- * Without a cap, `Promise.all(items.map(fn))` schedules every task at once.
- * For I/O-heavy tasks like reading file contents this can hold the bytes of
- * every file resident in memory simultaneously, which on large workspaces
- * exhausts the V8 external-memory budget.
- *
- * @param items - the items to process
- * @param limit - the maximum number of tasks running concurrently
- * @param fn - the async task to run per item
+ * Maps `items` through `fn` with at most `limit` calls in flight, returning
+ * the results in the order of `items`. Throws when `limit` is not positive.
  */
 export async function mapWithConcurrency<T, R>(
   items: readonly T[],

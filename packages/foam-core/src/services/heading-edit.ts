@@ -21,7 +21,7 @@ export interface HeadingEditResult {
 export abstract class HeadingEdit {
   /**
    * The section a rename at `position` in `resource` applies to: the one a
-   * wikilink's `#section` there points to, otherwise the heading there.
+   * link's `#section` there points to, otherwise the heading there.
    * `target` holds the section; `range` is the text in `resource` naming it.
    *
    * A note in `current` is used instead of the workspace's copy of it.
@@ -36,9 +36,6 @@ export abstract class HeadingEdit {
       Range.containsPosition(l.range, position)
     );
     if (link) {
-      // A link inside a heading is the link's text, not the heading's, so the
-      // heading below is never reached from one — which is what keeps a
-      // position from being claimed by two rename providers at once
       const linkSectionRange = MarkdownLink.getSectionRange(link);
       if (
         !linkSectionRange ||
@@ -68,13 +65,7 @@ export abstract class HeadingEdit {
    * Generate edits to update all links referencing block `^oldId` in the
    * resource at `resourceUri`, renaming it to `^newId`.
    *
-   * Does NOT include the edit to update the block anchor text itself — that is
-   * handled by the caller (the VS Code provider layer).
-   *
-   * Handles:
-   * - Wikilinks: `[[note#^oldId]]` → `[[note#^newId]]`
-   * - Direct markdown links: `[text](note.md#^oldId)` → `[text](note.md#^newId)`
-   * - Reference-style markdown links: updates the definition URL fragment
+   * Does NOT include the edit to update the block anchor text itself.
    */
   static createRenameBlockEdits(
     graph: FoamGraph,
@@ -193,16 +184,10 @@ export abstract class HeadingEdit {
    * Generate edits to update all links referencing `oldLabel` section in
    * the resource at `resourceUri`, renaming it to `newLabel`.
    *
-   * Does NOT include the edit to update the heading text itself — that is
-   * handled by the caller (the VS Code provider layer).
+   * Does NOT include the edit to update the heading text itself.
    *
-   * `oldLabel` is the heading's own text, not a slug naming it, since each
-   * link is rewritten in the form it names the heading by:
-   * - Wikilinks: `[[note#OldLabel]]` → `[[note#NewLabel]]`
-   * - Self-referencing wikilinks: `[[#OldLabel]]` → `[[#NewLabel]]`
-   * - Direct markdown links: `[text](note.md#OldLabel)` → `[text](note.md#NewLabel)`
-   * - Any of them written as a slug: `#old-label` → `#new-label`
-   * - Reference-style markdown links: updates the definition URL line, not the inline text
+   * `oldLabel` is the heading's own text, not a slug naming it. Each link is
+   * rewritten in the form it names the heading by: its text or its slug.
    *
    * The links of a note in `current` are used instead of the graph's for it,
    * including links the graph doesn't have yet.
@@ -220,20 +205,11 @@ export abstract class HeadingEdit {
       ? current.find(r => r.uri.path === resourceUri.path)
       : workspace.find(resourceUri);
 
-    /**
-     * What a reference to the old heading becomes, or null if it names
-     * another. `inUrl` says the reference sits in a url, where the slug is
-     * the form that resolves outside Foam; it settles a heading that is
-     * already its own slug, which `Section.match` can only call exact.
-     */
     const renamed = (reference: string, inUrl: boolean): string | null => {
       const kind = Section.match(oldLabel, reference);
       if (!kind) {
         return null;
       }
-      // Matching the old heading's text or slug is not enough: a reference
-      // that resolves to another heading, or to none because two share a
-      // slug, points somewhere this rename does not touch.
       if (
         target &&
         Resource.findSection(target, reference)?.label !== oldLabel
@@ -265,9 +241,6 @@ export abstract class HeadingEdit {
         continue;
       }
 
-      // For resolved reference-style markdown links (e.g. `[text][ref]` with
-      // `[ref]: note.md#OldLabel`), update the definition line URL rather than
-      // the inline text, which doesn't contain the URL.
       if (link.type === 'link' && ResourceLink.isResolvedReference(link)) {
         const newSection = renamed(section, true);
         if (newSection === null) {
@@ -295,13 +268,6 @@ export abstract class HeadingEdit {
         link.type === 'wikilink' &&
         ResourceLink.isResolvedReference(link)
       ) {
-        // For resolved wikilinks, the section may appear in the rawText
-        // identifier, in the definition URL, or both.
-        //
-        // - If only in definition: update definition URL only (rawText has no
-        //   section to update, e.g. `[[note]]` + `[note]: note.md#OldLabel`)
-        // - If in both: update rawText and update definition URL + label
-        //   (e.g. `[[note#OldLabel]]` + `[note#OldLabel]: note.md#OldLabel`)
         const def = link.definition as NoteLinkDefinition;
         const newRawTextSection = renamed(section, false);
         const defHashIdx = def.url.lastIndexOf('#');
@@ -323,8 +289,6 @@ export abstract class HeadingEdit {
 
         if (newDefSection !== null && def.range) {
           const newUrl = def.url.slice(0, defHashIdx + 1) + newDefSection;
-          // If the definition label also encodes the section
-          // (e.g. "note-a#OldLabel"), update the label portion too.
           const labelHashIdx = def.label.lastIndexOf('#');
           const labelSection =
             labelHashIdx >= 0 ? def.label.slice(labelHashIdx + 1) : '';
@@ -347,7 +311,6 @@ export abstract class HeadingEdit {
           });
         }
       } else {
-        // Wikilinks without resolved definitions and regular inline markdown links.
         const newSection = renamed(section, link.type === 'link');
         if (newSection === null) {
           continue;

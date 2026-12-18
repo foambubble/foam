@@ -41,21 +41,15 @@ export interface ParserCacheEntry {
 }
 
 /**
- * This caches the parsed markdown for a given URI.
- *
- * The URI identifies the resource that needs to be parsed,
- * the checksum identifies the text that needs to be parsed and the parser
- * options it is parsed with.
- *
- * If the URI and the Checksum have not changed, the cached resource is returned.
+ * The checksum identifies the text that needs to be parsed and the parser
+ * options it is parsed with. If the URI and the checksum have not changed,
+ * the cached resource is returned.
  */
 export type ParserCache = ICache<URI, ParserCacheEntry>;
 
 /**
- * Called after every `parse`, with the cost of that parse.
- *
- * Used by `LoadProfiler` to attribute workspace load time. Reported from the
- * outermost parser only, so a cache miss produces exactly one sample.
+ * Called after every `parse`, with the cost of that parse. A cache miss
+ * produces exactly one sample.
  */
 export type ParseObserver = (sample: ParseSample) => void;
 
@@ -64,19 +58,12 @@ export interface ParseSample {
   /** Length of the markdown source, in characters */
   chars: number;
   ms: number;
-  /** Whether the parser cache served this parse */
   cacheHit: boolean;
 }
 
-/**
- * A wikilink, whose content closes at the first `[[` or `]]` after it, so that
- * it cannot run over another wikilink's opening.
- */
 const WIKILINK_REGEX = /^\[\[(?:(?!\[\[|\]\])[^\n])+\]\]/;
 
 /**
- * Closes a wikilink at the `[[` nearest its `]]`.
- *
  * `remark-wiki-link` pairs a `]]` with the first `[[` it is offered, so an
  * unclosed `[[` reads as a link over the wikilinks that follow it on the line.
  * Rejecting such a candidate leaves the inner `[[` to be offered in turn, and
@@ -114,7 +101,7 @@ export function getLinkDefinitions(
     if (node.type === 'definition') {
       const label: string = (node as any).label ?? '';
       if (label.startsWith('^')) {
-        return; // skip footnote definitions
+        return;
       }
       definitions.push({
         label: (node as any).label,
@@ -141,7 +128,6 @@ export function createMarkdownParser(
 ): ResourceParser {
   const math = options.math ?? true;
   const processor = createProcessor(math);
-  // A cached resource is only valid for the options it was parsed with
   const checksumSuffix = math ? '' : ':no-math';
   const plugins = [
     titlePlugin,
@@ -220,11 +206,8 @@ export function createMarkdownParser(
         if (node.type === 'definition') {
           const label: string = (node as any).label ?? '';
           if (label.startsWith('^')) {
-            // Footnote definitions ([^label]: text) are parsed as definition nodes
-            // by remark-parse; skip them to avoid treating footnotes as link definitions.
-            // Footnote positions are captured via regex scan after tree traversal
-            // because remark-parse v8 doesn't reliably emit footnote definition nodes
-            // for multi word content.
+            // Footnote definitions ([^label]: text) are parsed as definition
+            // nodes by remark-parse
             return;
           }
           localDefinitions.push({
@@ -251,19 +234,15 @@ export function createMarkdownParser(
         }
       }
 
-      // Post-processing: Resolve reference identifiers to definitions for all links
       note.links.forEach(link => {
         if (ResourceLink.isUnresolvedReference(link)) {
-          // This link has a reference identifier (from linkReference or wikilink)
           const referenceId = link.definition;
           const definition = localDefinitions.find(
             def => def.label === referenceId
           );
 
-          // Set definition to definition object if found, otherwise keep as string
           (link as any).definition = definition || referenceId;
 
-          // If the resolved definition points to an external URL, promote to 'external' type
           if (definition && link.type === 'link') {
             const resolvedUri = URI.parse(definition.url, 'tmp');
             if (resolvedUri.scheme !== 'file' && resolvedUri.scheme !== 'tmp') {
@@ -273,9 +252,6 @@ export function createMarkdownParser(
         }
       });
 
-      // For type: 'link', keep only if:
-      // - It's a direct link [text](url) - no definition field
-      // - It's a resolved reference - definition is an object
       note.links = note.links.filter(
         link =>
           link.type === 'wikilink' ||
@@ -283,11 +259,8 @@ export function createMarkdownParser(
           !ResourceLink.isUnresolvedReference(link)
       );
 
-      // remark-parse v8 has no footnote plugin, so we scan the raw source for
-      // both definitions ([^id]: ...) and references ([^id]).
-      // AST-based reference detection via linkReference nodes is unreliable
-      // because consecutive refs like [^1][^2] are parsed as a single
-      // reference-style link, silently dropping the first reference.
+      // remark-parse v8 does not parse footnotes, and reads consecutive refs
+      // like [^1][^2] as a single reference-style link
       const footnoteMap = new Map<string, Footnote>();
       const markdownLines = markdown.split('\n');
       for (let i = 0; i < markdownLines.length; i++) {
@@ -305,7 +278,7 @@ export function createMarkdownParser(
               references: [],
             });
           }
-          continue; // skip reference scan on definition lines
+          continue;
         }
         FOOTNOTE_REF_RE.lastIndex = 0;
         let m: RegExpExecArray | null;
@@ -361,8 +334,6 @@ export function createMarkdownParser(
   if (!onParse) {
     return foamParser;
   }
-  // `foamParser` stays uninstrumented so the cached parser above reports
-  // exactly one sample per parse rather than one per layer
   return {
     parse: (uri: URI, markdown: string): Resource => {
       const start = performance.now();
@@ -378,12 +349,6 @@ export function createMarkdownParser(
   };
 }
 
-/**
- * Traverses all the children of the given node, extracts
- * the text from them, and returns it concatenated.
- *
- * @param root the node from which to start collecting text
- */
 const getTextFromChildren = (root: Node): string => {
   let text = '';
   visit(root, node => {
@@ -412,7 +377,6 @@ function getPropertiesInfoFromYAML(yamlText: string): {
     }
     let text = lines[lineIdx];
     let j = lineIdx + 1;
-    // Collect continuation lines: everything that isn't the start of a new key
     while (j < lines.length && getYAMLKey(lines[j]) === undefined) {
       text += '\n' + lines[j];
       j++;
@@ -423,13 +387,8 @@ function getPropertiesInfoFromYAML(yamlText: string): {
   return result;
 }
 
-/** Characters that can be part of a tag label (see HASHTAG_REGEX) */
 const TAG_LABEL_CHAR = /[\p{L}\p{Extended_Pictographic}\p{N}/_-]/u;
 
-/**
- * Finds the column of `tag` in `line`, matching only occurrences that are not
- * part of a longer tag-like word (so tag `foo` does not match inside `foobar`)
- */
 const findTagColumnInLine = (line: string, tag: string): number => {
   for (
     let idx = line.indexOf(tag);
@@ -452,8 +411,6 @@ const tagsPlugin: ParserPlugin = {
       const tagPropertyInfo = getPropertiesInfoFromYAML((node as any).value)[
         'tags'
       ];
-      // e.g. a quoted "tags": key is captured with its quotes and misses
-      // the plain lookup — skip the ranges rather than dropping all tags
       if (!isSome(tagPropertyInfo)) {
         return;
       }
@@ -485,8 +442,7 @@ const tagsPlugin: ParserPlugin = {
       const text = (node as any).value as string;
       const tags = extractHashtags(text);
       for (const tag of tags) {
-        // The node's value can span multiple lines (soft breaks), so the
-        // tag's position is derived by counting newlines up to its offset
+        // A text node's value can span several lines (soft breaks)
         const nodeStart = astPointToFoamPosition(node.position!.start);
         const preceding = text.slice(0, tag.offset);
         const lastBreak = preceding.lastIndexOf('\n');
@@ -516,7 +472,6 @@ const tasksPlugin: ParserPlugin = {
   visit: (node, note, noteSource) => {
     const item = node as any;
     const content = item.children?.[0];
-    // A checkbox counts only with text after it on its own line
     if (
       node.type !== 'listItem' ||
       typeof item.checked !== 'boolean' ||
@@ -524,13 +479,10 @@ const tasksPlugin: ParserPlugin = {
     ) {
       return;
     }
-    // From the item's start to its text: the bullet, then the checkbox and
-    // the space or tab after it
     const opening = noteSource.slice(
       node.position!.start.offset,
       content.position.start.offset
     );
-    // The paragraph's source holds no `\r` after its last line
     const text = noteSource
       .slice(content.position.start.offset, content.position.end.offset)
       .split('\r\n')
@@ -565,14 +517,12 @@ const sectionsPlugin: ParserPlugin = {
     if (node.type === 'heading') {
       const level = (node as any).depth;
       const rawLabel = getTextFromChildren(node);
-      // Strip trailing block anchor (e.g. "My Heading ^blockid" → "My Heading")
       const label = rawLabel.replace(/\s\^[a-zA-Z0-9-]+$/, '');
       if (!label || !level) {
         return;
       }
       const headingRange = astPositionToFoamRange(node.position!);
       const start = headingRange.start;
-      // The heading's inline content, less the anchor stripped from its end
       const children = (node as any).children;
       const labelStart = astPointToFoamPosition(children[0].position.start);
       const labelEnd = astPointToFoamPosition(
@@ -585,7 +535,6 @@ const sectionsPlugin: ParserPlugin = {
         labelEnd.character - (rawLabel.length - label.length)
       );
 
-      // Close all the sections that are not parents of the current section
       let section = sectionStack.at(-1);
       while (section && section.level >= level) {
         sectionStack.pop();
@@ -599,7 +548,6 @@ const sectionsPlugin: ParserPlugin = {
         section = sectionStack.at(-1);
       }
 
-      // Add the new section to the stack
       sectionStack.push({ label, level, headingRange, labelRange });
     }
   },
@@ -608,7 +556,6 @@ const sectionsPlugin: ParserPlugin = {
       astPointToFoamPosition(tree.position!.end).line + 1,
       0
     );
-    // Close all the remaining sections
     for (const section of sectionStack.splice(0).reverse()) {
       note.sections.push({
         label: section.label,
@@ -624,18 +571,9 @@ const sectionsPlugin: ParserPlugin = {
   },
 };
 
-// Captures the whitespace character before the anchor so we can distinguish
-// same-line ( ) from own-line (\n) markers.
 const BLOCK_ANCHOR_REGEX = /(\s)\^([a-zA-Z0-9-]+)$/;
-// Matches a paragraph that contains *only* a block anchor (full-line syntax).
 const STANDALONE_BLOCK_ANCHOR_RE = /^\^([a-zA-Z0-9-]+)$/;
 
-/**
- * Returns the direct text content of a node, without descending into
- * child list items or other nested block elements. For list items,
- * only the text of the first paragraph child is considered so that
- * anchors on sub-items are not attributed to the parent.
- */
 const getDirectText = (node: Node): string => {
   if (node.type === 'listItem') {
     const firstPara = (node as any).children?.find(
@@ -653,8 +591,6 @@ const BLOCK_NODE_TYPES: Record<string, BlockType> = {
   heading: 'heading',
 };
 
-// Block types where the ^id appears on its own line *after* the block (as a
-// sibling paragraph in the remark AST).
 const FULL_LINE_SIBLING_TYPES: Record<string, BlockType> = {
   code: 'code',
   table: 'table',
@@ -675,9 +611,8 @@ const blocksPlugin: ParserPlugin = {
     }
     const [, whitespace, id] = match;
 
-    // Full-line block ID on a list item: the ^id is on its own line and remark
-    // absorbs it via lazy continuation into the last listItem's paragraph.
-    // Skip both the listItem and the paragraph — onDidVisitTree registers the list.
+    // An own-line ^id after a list item joins its paragraph by lazy
+    // continuation
     if (
       whitespace === '\n' &&
       (blockType === 'list-item' || blockType === 'paragraph')
@@ -685,20 +620,15 @@ const blocksPlugin: ParserPlugin = {
       return;
     }
 
-    const startLine = node.position!.start.line - 1; // convert AST 1-based to 0-based
-    // A listItem and its first-paragraph child both start on the same line and
-    // carry the same anchor. Skip the paragraph once the listItem is registered.
-    // Using start line (not end line) handles nested subitems that extend the
-    // parent listItem's end line beyond the anchor line.
+    const startLine = node.position!.start.line - 1;
     if (
       note.blocks.some(b => b.id === id && b.range.start.line === startLine)
     ) {
       return;
     }
 
-    // Full-line block ID on a blockquote: remark absorbs the ^id via lazy
-    // continuation, so the blockquote's end line includes the ^id line. Adjust
-    // the range to exclude that line so embeds don't include the raw marker.
+    // An own-line ^id joins the blockquote by lazy continuation, so the
+    // blockquote's end line is the ^id line
     const pos =
       whitespace === '\n' && blockType === 'blockquote'
         ? {
@@ -710,8 +640,6 @@ const blocksPlugin: ParserPlugin = {
           }
         : node.position!;
 
-    // The marker end position: for list-items the ^id is on the first
-    // paragraph's line, not necessarily the listItem's last line.
     const markerEndPos =
       blockType === 'list-item'
         ? ((node as any).children?.find((c: any) => c.type === 'paragraph')
@@ -720,10 +648,8 @@ const blocksPlugin: ParserPlugin = {
 
     const markerRange =
       whitespace === '\n' && blockType === 'blockquote'
-        ? // Own-line marker: the ^id is on the last line, possibly prefixed by "> ".
-          // Find the actual column by scanning the source line.
-          (() => {
-            const markerLine = node.position!.end.line - 1; // 0-indexed
+        ? (() => {
+            const markerLine = node.position!.end.line - 1;
             const sourceLine = noteSource.split('\n')[markerLine] ?? '';
             const markerCol = sourceLine.indexOf(`^${id}`);
             const col = markerCol >= 0 ? markerCol : 0;
@@ -734,10 +660,9 @@ const blocksPlugin: ParserPlugin = {
               col + id.length + 1
             );
           })()
-        : // Inline marker: '^id' at the end of the element's last line (space excluded).
-          Range.create(
+        : Range.create(
             markerEndPos.line - 1,
-            markerEndPos.column - 1 - (id.length + 1), // '^' + id
+            markerEndPos.column - 1 - (id.length + 1),
             markerEndPos.line - 1,
             markerEndPos.column - 1
           );
@@ -751,9 +676,6 @@ const blocksPlugin: ParserPlugin = {
   },
 
   onDidVisitTree: (tree, note) => {
-    // Handle full-line block IDs for block types where the ^id appears as a
-    // standalone sibling paragraph immediately after the target block (code,
-    // table) or is absorbed into the last list item (list).
     visit(tree, (parentNode: any) => {
       if (!Array.isArray(parentNode.children)) {
         return;
@@ -763,9 +685,6 @@ const blocksPlugin: ParserPlugin = {
       for (let i = 0; i < children.length; i++) {
         const current = children[i];
 
-        // Case A: code/table — remark places the ^id as the next sibling paragraph.
-        // Allow up to one blank line between the block and the ^id paragraph so
-        // markdown formatters that insert blank lines don't break the syntax.
         if (FULL_LINE_SIBLING_TYPES[current.type]) {
           const next = children[i + 1];
           if (
@@ -781,7 +700,6 @@ const blocksPlugin: ParserPlugin = {
                   id,
                   type: FULL_LINE_SIBLING_TYPES[current.type],
                   range: astPositionToFoamRange(current.position),
-                  // Marker is the ^id paragraph on its own line.
                   markerRange: Range.create(
                     next.position.start.line - 1,
                     0,
@@ -794,18 +712,17 @@ const blocksPlugin: ParserPlugin = {
           }
         }
 
-        // Case B: list — remark absorbs the ^id into the last listItem's text
-        // as a new line. Register the ID for the *full list* instead.
         if (current.type === 'list') {
           const items: any[] = current.children ?? [];
           const lastItem = items[items.length - 1];
           if (!lastItem) continue;
           const text = getDirectText(lastItem);
+          // An own-line ^id after a list joins its last item by lazy
+          // continuation
           const match = /\n\^([a-zA-Z0-9-]+)$/.exec(text);
           if (!match) continue;
           const id = match[1];
           if (note.blocks.some(b => b.id === id)) continue;
-          // Range covers the whole list minus the ^id line.
           const adjustedPos = {
             ...current.position,
             end: {
@@ -817,7 +734,6 @@ const blocksPlugin: ParserPlugin = {
             id,
             type: 'list',
             range: astPositionToFoamRange(adjustedPos),
-            // Marker is ^id on the original last line of the list.
             markerRange: Range.create(
               current.position.end.line - 1,
               0,
@@ -844,7 +760,6 @@ const titlePlugin: ParserPlugin = {
     }
   },
   onDidFindProperties: (props, note) => {
-    // Give precedence to the title from the frontmatter if it exists
     note.title = props.title?.toString() ?? note.title;
   },
   onDidVisitTree: (tree, note) => {
@@ -933,8 +848,7 @@ const wikilinkPlugin: ParserPlugin = {
       const identifier: string = (node as any).identifier ?? '';
       if (identifier.startsWith('^')) {
         // Footnote references ([^label]) are parsed as linkReference nodes
-        // by remark-parse; skip them to avoid treating footnotes as links.
-        // Footnote positions are captured via regex scan after tree traversal.
+        // by remark-parse
         return;
       }
       const literalContent = noteSource.substring(
@@ -947,20 +861,14 @@ const wikilinkPlugin: ParserPlugin = {
         rawText: literalContent,
         range: astPositionToFoamRange(node.position!),
         isEmbed: false,
-        // Store reference identifier temporarily - will be resolved in onDidVisitTree
         definition: identifier,
       });
     }
   },
-  onDidVisitTree: (tree, note) => {
-    // This onDidVisitTree is now handled globally after all plugins have run
-    // and localDefinitions have been collected.
-  },
+  onDidVisitTree: (tree, note) => {},
 };
 
-// Matches a footnote definition line: [^id]: content
 const FOOTNOTE_DEF_RE = /^[ ]{0,3}\[\^([^\]]+)\]:/;
-// Matches a footnote reference: [^id]
 const FOOTNOTE_REF_RE = /\[\^([^\]]+)\]/g;
 
 const handleError = (
@@ -978,20 +886,10 @@ const handleError = (
   );
 };
 
-/**
- * Converts the 1-index Point object into the VS Code 0-index Position object
- * @param point ast Point (1-indexed)
- * @returns Foam Position  (0-indexed)
- */
 const astPointToFoamPosition = (point: Point): Position => {
   return Position.create(point.line - 1, point.column - 1);
 };
 
-/**
- * Converts the 1-index Position object into the VS Code 0-index Range object
- * @param position an ast Position object (1-indexed)
- * @returns Foam Range  (0-indexed)
- */
 const astPositionToFoamRange = (pos: AstPosition): Range =>
   Range.create(
     pos.start.line - 1,
@@ -1001,6 +899,10 @@ const astPositionToFoamRange = (pos: AstPosition): Range =>
   );
 
 const blockParser = unified().use(markdownParse, { gfm: true });
+/**
+ * The block starting at `line`: a list item with its sub-lists, or a heading
+ * with its sub-sections; otherwise the line alone.
+ */
 export const getBlockFor = (
   markdown: string,
   line: number | Position
@@ -1011,7 +913,6 @@ export const getBlockFor = (
   let startLine = -1;
   let endLine = -1;
 
-  // For list items, we also include the sub-lists
   visit(tree, ['listItem'], (node: any) => {
     if (node.position.start.line === searchLine + 1) {
       startLine = node.position.start.line - 1;
@@ -1020,7 +921,6 @@ export const getBlockFor = (
     }
   });
 
-  // For headings, we also include the sub-sections
   let headingLevel = -1;
   visit(tree, ['heading'], (node: any) => {
     if (startLine > -1 && node.depth <= headingLevel) {
@@ -1030,7 +930,7 @@ export const getBlockFor = (
     if (node.position.start.line === searchLine + 1) {
       headingLevel = node.depth;
       startLine = node.position.start.line - 1;
-      endLine = lines.length - 1; // in case it's the last section
+      endLine = lines.length - 1;
     }
   });
 

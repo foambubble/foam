@@ -63,10 +63,6 @@ const KNOWN_FIELDS = new Set<string>([
 
 const VALID_FORMATS = new Set(['list', 'table', 'count']);
 
-/**
- * Validates a known field value. Returns an HTML warning string if invalid,
- * null if valid. Only called for non-null, non-empty-string values.
- */
 function validateFieldValue(key: string, value: unknown): string | null {
   switch (key) {
     case 'filter':
@@ -121,11 +117,6 @@ function renderWarnings(warnings: string[]): string {
 
 const CURRENT_SENTINEL = '$current';
 
-/**
- * Walks a QueryFilter recursively and replaces any `links_to` or `links_from`
- * value of `"$current"` with the provided URI. Returns a warning string if
- * `$current` is used but no current resource is available.
- */
 function resolveCurrentSentinel(
   filter: QueryFilter,
   currentResource: URI | null | undefined,
@@ -201,8 +192,6 @@ export function renderDqlQuery(
   try {
     parsed = (parseYaml(content) as Record<string, unknown>) ?? {};
   } catch (e) {
-    // Try progressively shorter content (drop lines from the end) until we get
-    // a valid parse, then warn about the first dropped line.
     const lines = content.split('\n');
     let recovered = false;
     for (let i = lines.length - 1; i >= 1; i--) {
@@ -213,9 +202,7 @@ export function renderDqlQuery(
         warnings.push(`Line ${i + 1} has a syntax error and was ignored`);
         recovered = true;
         break;
-      } catch {
-        // keep trying shorter
-      }
+      } catch {}
     }
     if (!recovered) {
       return bailout(
@@ -262,7 +249,6 @@ export function renderDqlQuery(
     return bailout(DQL_PLACEHOLDER + renderWarnings(warnings));
   }
 
-  // Strip and warn on unknown `select` entries.
   if (Array.isArray(parsed.select)) {
     const validFields = ALL_QUERY_FIELDS.join(', ');
     const valid: SelectEntry[] = [];
@@ -305,7 +291,7 @@ export function renderDqlQuery(
       }
     }
     if (valid.length === 0) {
-      delete parsed.select; // fall back to default
+      delete parsed.select;
     } else {
       (parsed as Record<string, unknown>).select = valid;
     }
@@ -330,9 +316,6 @@ export function renderDqlQuery(
     graph,
     { readSource }
   );
-  // Filter warnings are plain text (they contain raw user input like
-  // `filter.path`); escape before pushing into the HTML-fragment channel
-  // shared with DQL-level validators above.
   warnings.push(...filterWarnings.map(escapeHtml));
   const inner = renderResults(
     results,
@@ -341,8 +324,6 @@ export function renderDqlQuery(
     renderMarkdown,
     context
   );
-  // Warnings stay merged into the HTML — see `FoamQueryRenderEvent` doc.
-  // The `shape` describes the underlying result, not the prepended warnings.
   return {
     html: renderWarnings(warnings) + inner.html,
     shape: inner.shape,

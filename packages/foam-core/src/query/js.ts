@@ -51,8 +51,6 @@ export function renderJsQuery(
     renderMarkdown,
     context,
   } = opts;
-  // JS scripts can call `render()` zero or more times with arbitrary values,
-  // so the output is always an opaque concatenation as far as the consumer
   const opaque = (html: string): QueryRender => ({ html, shape: 'unknown' });
   if (code.trim() === '') {
     return opaque(JS_PLACEHOLDER);
@@ -92,8 +90,6 @@ export function renderJsQuery(
     }
   };
 
-  // Globals and helpers exposed to the query script. This is the query API
-  // surface, NOT a security sandbox — see the runInContext note below.
   // Only non-native values are injected: the ECMAScript built-ins (Object,
   // Array, Date, JSON, ...) already exist in every vm realm, and injecting host
   // copies would break in-context `instanceof`.
@@ -119,9 +115,6 @@ export function renderJsQuery(
 
   try {
     const context = vm.createContext(sandbox);
-    // Reconstruct foam.current inside the VM context so it is a proper URI
-    // instance from the context's perspective (instanceof checks do not
-    // work correctly across contexts, so we recreate it).
     if (currentResource) {
       new vm.Script(
         `foam.current = new URI({ scheme: ${JSON.stringify(

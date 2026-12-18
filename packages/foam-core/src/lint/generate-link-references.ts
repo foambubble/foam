@@ -33,10 +33,6 @@ export const generateLinkReferences = (
         existingDef => existingDef.label === newDef.label
       )
   );
-  // External definitions, and those a Markdown reference link reads, are the
-  // author's: Foam neither corrects nor removes them. Wikilinks are excluded
-  // from the second check: theirs are the definitions Foam owns, and the ones
-  // `none` removes.
   const isAuthorDefinition = (def: NoteLinkDefinition) =>
     def.url.includes('://') ||
     note.links.some(
@@ -45,9 +41,6 @@ export const generateLinkReferences = (
         ResourceLink.isResolvedReference(link) &&
         link.definition.label === def.label
     );
-  // A definition Foam owns is held to the setting even when it is already in
-  // the file, otherwise a workspace can never converge on one spelling.
-  // Only the URL is compared, so a hand-edited title survives.
   const toCorrectWikilinkDefinitions = existingWikilinkDefinitions.flatMap(
     existingDef => {
       const updatedDef = updatedWikilinkDefinitions.find(
@@ -67,8 +60,6 @@ export const generateLinkReferences = (
       ) && !isAuthorDefinition(existingDef)
   );
 
-  // Correcting replaces the definition where it stands, so the lines around
-  // it — including definitions that already match — are left alone.
   const correctionEdits: TextEdit[] = toCorrectWikilinkDefinitions.map(def => ({
     range: def.range,
     newText: NoteLinkDefinition.format(def),
@@ -114,14 +105,11 @@ export const generateLinkReferences = (
         def.range?.start.line === insertLineIndex
     );
     const prefix = isKeptFoamDefinitionAtInsert ? eol : eol + eol;
-    // The generated edit owns its surrounding EOLs; callers apply it verbatim.
     const text = prefix + definitions.join(eol) + eol;
 
-    // This edit replaces everything after the insertion line, where only
-    // blank lines and stale definitions are left. Deleting those definitions
-    // as well would overlap it, and editors such as VS Code refuse
-    // overlapping edits. A correction never does: it rewrites a kept
-    // definition, which sits at or above the insertion line.
+    // The last edit replaces everything after the insertion line. Deleting
+    // stale definitions there as well would overlap it, and editors such as
+    // VS Code refuse overlapping edits.
     return [
       ...correctionEdits,
       ...removalEdits.filter(edit => edit.range.start.line < insertLineIndex),

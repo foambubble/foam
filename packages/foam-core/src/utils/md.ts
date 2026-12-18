@@ -27,9 +27,6 @@ export function getExcerpt(
  * after nothing but blank lines, a line of `---` alone opens it, and the next
  * line starting with `---` closes it, right after those dashes. Null when
  * `markdown` has none.
- *
- * Not gray-matter: it needs Node's Buffer at call time, which non-Node
- * runtimes (React Native / Hermes) lack.
  */
 export function getFrontMatterRange(markdown: string): Range | null {
   const lines = markdown.split('\n').map(line => line.replace(/\r$/, ''));
@@ -38,16 +35,10 @@ export function getFrontMatterRange(markdown: string): Range | null {
     return null;
   }
   const { open, close } = frontMatter;
-  // A byte order mark sits before the first line's text
   const bom = open === 0 && lines[0].charCodeAt(0) === 0xfeff ? 1 : 0;
   return Range.create(open, bom, close, 3);
 }
 
-/**
- * The lines that open and close the frontmatter of `lines`, given without
- * their `\r`, by the rule of {@link getFrontMatterRange}; `close` is -1 when
- * no line closes it. Null when no line opens one.
- */
 function frontMatterLines(
   lines: string[]
 ): { open: number; close: number } | null {
@@ -69,15 +60,17 @@ function frontMatterLines(
   return { open, close: close === lines.length ? -1 : close };
 }
 
+/**
+ * `markdown` after its frontmatter, without leading blank lines or trailing
+ * whitespace.
+ */
 export function stripFrontMatter(markdown: string): string {
   return withoutFrontMatter(markdown, getFrontMatterRange(markdown));
 }
 
 /**
- * Strips the frontmatter and the title heading: the first H1, the heading the
- * parser takes the title from. `sections` must come from parsing `markdown`.
- * The title's lines are blanked rather than removed, keeping every line where
- * the frontmatter was found.
+ * Strips the frontmatter and the title heading, the first H1, whose lines are
+ * left blank. `sections` must come from parsing `markdown`.
  */
 export function stripFrontMatterAndTitle(
   markdown: string,
@@ -93,7 +86,6 @@ export function stripFrontMatterAndTitle(
   return withoutFrontMatter(lines.join('\n'), getFrontMatterRange(markdown));
 }
 
-/** `markdown` after `frontMatter`, without leading blank lines or trailing whitespace. */
 function withoutFrontMatter(
   markdown: string,
   frontMatter: Range | null
@@ -126,7 +118,7 @@ export function stripImages(markdown: string): string {
  * Whether line `lineNumber` (from 0) of `content` is inside its frontmatter,
  * between the lines that open and close it by the rule of
  * {@link getFrontMatterRange}. A block opened and not closed counts to the
- * end of `content`, which may stop where a note is being written.
+ * end of `content`.
  */
 export function isInFrontMatter(content: string, lineNumber: number): boolean {
   const frontMatter = frontMatterLines(

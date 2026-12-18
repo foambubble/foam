@@ -21,14 +21,12 @@ export interface NoteCreateResult {
    *
    * - `default`: `new-note.md` or `new-note.js` from `.foam/templates/` was used.
    * - `daily-note`: `daily-note.md` or `daily-note.js` from `.foam/templates/`
-   *   was used (only emitted by `daily --create`, not `note create`).
-   * - `custom`: reserved for future flows where the caller picks a named
-   *   template; the current `note create` API does not take a template name.
+   *   was used.
    */
   templateType?: 'default' | 'daily-note' | 'custom';
   /**
    * The format of the applied template. Omitted whenever `templateType`
-   * is omitted (the two travel together).
+   * is omitted.
    */
   templateFormat?: 'md' | 'js';
 }
@@ -36,7 +34,8 @@ export interface NoteCreateResult {
 /**
  * Creates a new note. If a `new-note.md` / `new-note.js` template exists in
  * the workspace's `.foam/templates/` directory, it is used to render the
- * file; otherwise a minimal `# title` body is written.
+ * file; otherwise a minimal `# title` body is written, with
+ * `opts.properties` as its frontmatter.
  *
  * The note is created under `opts.dir` if given (relative or absolute);
  * otherwise it goes under the first workspace root. In a multi-root
@@ -44,12 +43,10 @@ export interface NoteCreateResult {
  * root. A template that sets its own `filepath` takes precedence.
  *
  * `isTrusted` controls whether JavaScript templates (`new-note.js`) may
- * execute. Callers driven by untrusted input (MCP agents, CLI by default)
- * must pass `false`; the VS Code path passes `workspace.isTrusted`.
+ * execute; pass `false` for untrusted input.
  *
  * Errors with `invalid_input` if the target — from `dir` or from the
- * template — lands outside the workspace root, so CLI/MCP callers can't use
- * note creation as an arbitrary-write primitive. Errors with
+ * template — lands outside the workspace root. Errors with
  * `resource_exists` if the destination file already exists.
  */
 export async function noteCreate(
@@ -100,8 +97,6 @@ export async function noteCreate(
     },
     fileExists: uri => dataStore.exists(uri),
     onFileExists: async () => undefined,
-    // `properties` become frontmatter of the fallback body only: a template
-    // owns its content, frontmatter included.
     writeNote: (uri, content) =>
       dataStore.write(
         uri,
@@ -131,8 +126,6 @@ export async function noteCreate(
     );
   }
   if (outcome.status === 'cancelled' || outcome.status === 'opened-unsaved') {
-    // Unreachable: relative targets resolve against the root, never cancel,
-    // and these hooks provide no `openUnsaved`, so notes are always files.
     throw new FoamError('io_error', 'Note creation was cancelled');
   }
 

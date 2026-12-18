@@ -66,10 +66,6 @@ function inlineMath(eat: any, value: string, silent?: boolean) {
 inlineMath.locator = (value: string, fromIndex: number) =>
   value.indexOf('$', fromIndex);
 
-/**
- * The first unescaped `delimiter` after the opening one: the only one that
- * can close it
- */
 function findClosingDelimiter(value: string, delimiter: string): number {
   let index = value.indexOf(delimiter, delimiter.length);
   while (index !== -1) {
@@ -85,10 +81,6 @@ function findClosingDelimiter(value: string, delimiter: string): number {
   return -1;
 }
 
-/**
- * From a line starting with `$$` to the end of the next line holding `$$`,
- * whatever the lines in between look like; or `$$…$$` alone on its line
- */
 function blockMath(eat: any, value: string, silent?: boolean) {
   const fence = BLOCK_FENCE.exec(value);
   if (!fence) {
@@ -100,7 +92,6 @@ function blockMath(eat: any, value: string, silent?: boolean) {
   let end: number;
   let formula: string;
   if (firstLine.includes('$$')) {
-    // A single `$$`, ending the line
     const single = firstLine.indexOf('$$') === firstLine.lastIndexOf('$$');
     if (!single || !firstLine.endsWith('$$')) {
       return;

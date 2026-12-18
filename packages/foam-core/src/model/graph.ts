@@ -15,25 +15,13 @@ const pathToPlaceholderId = (value: string) => value;
 const uriToPlaceholderId = (uri: URI) => pathToPlaceholderId(uri.path);
 
 export class FoamGraph implements IDisposable {
-  /**
-   * Placeholders by key / slug / value
-   */
   public readonly placeholders: Map<string, URI> = new Map();
-  /**
-   * Maps the connections starting from a URI
-   */
   public readonly links: Map<string, Connection[]> = new Map();
-  /**
-   * Maps the connections arriving to a URI
-   */
   public readonly backlinks: Map<string, Connection[]> = new Map();
 
   private onDidUpdateEmitter = new Emitter<void>();
   onDidUpdate = this.onDidUpdateEmitter.event;
 
-  /**
-   * List of disposables to destroy with the workspace
-   */
   private disposables: IDisposable[] = [];
 
   constructor(private readonly workspace: FoamWorkspace) {}
@@ -54,7 +42,6 @@ export class FoamGraph implements IDisposable {
   }
 
   public getConnections(uri: URI): Connection[] {
-    // A link from a note to itself is in both its links and its backlinks
     return [
       ...(this.links.get(uri.path) || []),
       ...(this.backlinks.get(uri.path) || []).filter(
@@ -75,10 +62,7 @@ export class FoamGraph implements IDisposable {
    * Computes all the links in the workspace, connecting notes and
    * creating placeholders.
    *
-   * @param workspace the target workspace
    * @param keepMonitoring whether to recompute the links when the workspace changes
-   * @param debounceFor how long to wait between change detection and graph update
-   * @returns the FoamGraph
    */
   public static fromWorkspace(
     workspace: FoamWorkspace,
@@ -94,9 +78,8 @@ export class FoamGraph implements IDisposable {
 
   /**
    * Like {@link fromWorkspace}, but connects the resources `batchSize` at a
-   * time and awaits `pause` between batches, so a single-threaded host stays
-   * responsive while a large workspace is connected. The workspace must not
-   * change until the returned promise settles.
+   * time and awaits `pause` between batches. The workspace must not change
+   * until the returned promise settles.
    */
   public static async fromWorkspaceInBatches(
     workspace: FoamWorkspace,
@@ -121,13 +104,6 @@ export class FoamGraph implements IDisposable {
     return graph;
   }
 
-  /**
-   * Follows the workspace with incremental handlers, not a full rebuild — see
-   * onResource* below. Each touches only the affected connections, then fires
-   * onDidUpdate. They are NOT debounced: debouncing coalesces events, but
-   * incremental updates need every event (each carries a distinct diff to
-   * apply).
-   */
   private monitor() {
     this.disposables.push(
       this.workspace.onDidAdd(resource => this.onResourceAdded(resource)),
@@ -139,9 +115,7 @@ export class FoamGraph implements IDisposable {
   }
 
   /**
-   * Full rebuild of the graph from the workspace. Used for the initial build and
-   * available as a fallback; steady-state changes go through the incremental
-   * onResource* handlers.
+   * Rebuilds the whole graph from the workspace.
    */
   public update() {
     const start = Date.now();
@@ -158,26 +132,12 @@ export class FoamGraph implements IDisposable {
     this.onDidUpdateEmitter.fire();
   }
 
-  /**
-   * A note's content changed. Its OUTGOING links may have changed, but incoming
-   * backlinks are unaffected (the note existed before and after, so how other
-   * notes resolve to it does not change). Reconnect just this note's links.
-   */
   private onResourceUpdated(old: Resource, updated: Resource) {
     this.disconnectResource(old.uri);
     this.connectResource(updated);
     this.onDidUpdateEmitter.fire();
   }
 
-  /**
-   * A new note appeared. Connect its outgoing links, then handle the fan-out:
-   * notes that were linking to a PLACEHOLDER which this note now fills must be
-   * recomputed (their link resolves to the real note instead), and notes whose
-   * link resolved to another REAL note the new one now out-competes must be
-   * recomputed too. We can't cheaply invert resolution, so we re-resolve the
-   * sources of each existing placeholder and of each competing target, and
-   * reconnect those whose target changed.
-   */
   private onResourceAdded(resource: Resource) {
     this.reconnectAffectedPlaceholderSources();
     this.reconnectCompetingTargetSources(resource);
@@ -185,11 +145,6 @@ export class FoamGraph implements IDisposable {
     this.onDidUpdateEmitter.fire();
   }
 
-  /**
-   * A note was removed. Drop its outgoing links, then handle the fan-out: notes
-   * that linked TO this note now resolve to a placeholder, so recompute them.
-   * Those sources are exactly the (now stale) backlinks to the deleted note.
-   */
   private onResourceDeleted(resource: Resource) {
     const affectedSources = this.sourcesLinkingTo(resource.uri);
     this.disconnectResource(resource.uri);
@@ -197,7 +152,6 @@ export class FoamGraph implements IDisposable {
     this.onDidUpdateEmitter.fire();
   }
 
-  /** Distinct source URIs whose links currently point at `target.path`. */
   private sourcesLinkingTo(target: URI): URI[] {
     const seen = new Map<string, URI>();
     for (const c of this.backlinks.get(target.path) ?? []) {
@@ -206,13 +160,6 @@ export class FoamGraph implements IDisposable {
     return Array.from(seen.values());
   }
 
-  /**
-   * Reconnects the outgoing links of every source that currently links to a
-   * placeholder. Used on note-add: filling a placeholder changes how its
-   * referrers resolve. Bounded by the number of placeholder backlinks, not the
-   * workspace size. Reconnecting is idempotent, so re-resolving unaffected
-   * sources is harmless.
-   */
   private reconnectAffectedPlaceholderSources() {
     const affected = new Map<string, URI>();
     for (const placeholder of this.placeholders.values()) {
@@ -223,17 +170,6 @@ export class FoamGraph implements IDisposable {
     this.reconnectSources(Array.from(affected.values()));
   }
 
-  /**
-   * Adding a resource can also change how links to EXISTING notes resolve:
-   * identifier ambiguity is broken deterministically (path order,
-   * directory-index priority), so the new resource may win a resolution that
-   * another note used to own (e.g. `[[page]]` re-pointing to a
-   * shorter-path `page.md`, or a new `index.md` taking over a directory
-   * link from `README.md`). Re-resolve the sources of every target the new
-   * resource competes with. Bounded by the backlinks of same-identifier
-   * resources (plus, for directory-index files only, a scan of backlink
-   * targets), not by workspace size; reconnecting is idempotent.
-   */
   private reconnectCompetingTargetSources(resource: Resource) {
     const affected = new Map<string, URI>();
     const collect = (target: URI) => {
@@ -242,7 +178,6 @@ export class FoamGraph implements IDisposable {
       }
     };
 
-    // Targets sharing the new resource's basename identifier
     for (const competitor of this.workspace.listByIdentifier(
       resource.uri.getBasename()
     )) {
@@ -251,8 +186,6 @@ export class FoamGraph implements IDisposable {
       }
     }
 
-    // A new directory-index file competes for `[[dir-name]]`-style links
-    // with index files of any name inside directories with the same name
     if (this.workspace.isDirectoryIndexFile(resource.uri)) {
       const dirName = resource.uri.getDirectory().getBasename().toLowerCase();
       for (const connections of this.backlinks.values()) {
@@ -275,7 +208,6 @@ export class FoamGraph implements IDisposable {
     this.reconnectSources(Array.from(affected.values()));
   }
 
-  /** Disconnects and re-resolves the outgoing links of each given source. */
   private reconnectSources(sources: URI[]) {
     for (const source of sources) {
       const resource = this.workspace.find(source);
@@ -321,11 +253,6 @@ export class FoamGraph implements IDisposable {
     }
   }
 
-  /**
-   * Removes all connections originating from `source`: deletes its `links`
-   * entry, filters it out of each affected target's `backlinks`, and drops any
-   * placeholder left with no remaining backlinks.
-   */
   private disconnectResource(source: URI) {
     const outgoing = this.links.get(source.path) ?? [];
     for (const connection of outgoing) {
@@ -339,7 +266,6 @@ export class FoamGraph implements IDisposable {
           this.backlinks.set(targetPath, remaining);
         } else {
           this.backlinks.delete(targetPath);
-          // A placeholder with no backlinks is no longer referenced.
           if (connection.target.isPlaceholder()) {
             this.placeholders.delete(uriToPlaceholderId(connection.target));
           }

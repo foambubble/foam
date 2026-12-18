@@ -26,35 +26,19 @@ export class FoamWorkspace implements IDisposable {
 
   private providers: ResourceProvider[] = [];
 
-  /**
-   * Resources by case-normalized path.
-   * Each entry is a bucket: resources whose paths differ only by case are
-   * distinct files on case-sensitive filesystems and must coexist, so they
-   * share a trie key but keep their own slot in the bucket.
-   */
   private _resources: TrieMap<string, Resource[]> = new TrieMap();
 
-  /**
-   * Maps a normalized directory path to the URI of its directory index file owner.
-   * Only index and README files (with any configured note extension) are registered here.
-   * Priority: index > README. Maintained independently of the main trie.
-   */
   private _directoryIndex: Map<string, URI> = new Map();
 
   /** Basenames (without extension, lowercase) that qualify as directory index files, in priority order */
   public static readonly DIRECTORY_INDEX_NAMES = ['index', 'readme'];
 
   /**
-   * The root URIs of this workspace, in priority order.
-   * Used for resolving workspace-relative paths.
-   * First root is always used when a path must be resolved to exactly one root.
+   * In priority order: the first root is the one used when a path must
+   * resolve to exactly one root.
    */
   readonly roots: URI[];
 
-  /**
-   * @param roots The root URIs of the workspace (e.g. VS Code workspace folders)
-   * @param defaultExtension The default extension for notes in this workspace (e.g. `.md`)
-   */
   constructor(
     roots: URI[] = [],
     public defaultExtension: string = '.md'
@@ -76,24 +60,16 @@ export class FoamWorkspace implements IDisposable {
    * 1. Filesystem-absolute path already under a workspace root → returned as-is
    * 2. Workspace-relative absolute path (starts with '/' but not under any root) →
    *    resolved as roots[0].joinPath(path)
-   * 3. Relative path → resolved relative to `relativeTo` if provided, otherwise roots[0]
+   * 3. Relative path → resolved against the directory of the `relativeTo`
+   *    file if provided, otherwise against roots[0]
    *
-   * Throws when `roots` is empty and no `relativeTo` is provided — there's
-   * no base URI to derive scheme/authority from. Callers must construct a
-   * workspace with at least one root or supply a `relativeTo` URI.
+   * Throws when `roots` is empty and no `relativeTo` is provided.
    */
   resolveUri(filepath: string, relativeTo?: URI): URI {
-    // Normalize the input to a POSIX path. After this:
-    // - Windows drive paths look like `/C:/foo`
-    // - UNC paths have their share split into `authority`
-    // - all separators are forward slashes
     const [normalized] = fromFsPath(filepath);
 
     if (isAbsolute(normalized)) {
       if (this.roots.length === 0) {
-        // No workspace root to derive from. Fall back to `relativeTo` when
-        // available so the result inherits its scheme/authority. With
-        // neither, we have no source URI — caller must provide one.
         if (relativeTo) {
           return relativeTo.forPath(normalized);
         }
@@ -102,14 +78,12 @@ export class FoamWorkspace implements IDisposable {
         );
       }
       if (this.findContainingRoot(normalized)) {
-        return this.roots[0].forPath(normalized); // case 1: already absolute under root
+        return this.roots[0].forPath(normalized);
       }
-      return this.roots[0].joinPath(normalized); // case 2: workspace-relative absolute
+      return this.roots[0].joinPath(normalized);
     }
 
-    // case 3: relative path
     if (relativeTo) {
-      // relativeTo is a file URI — resolve against its parent directory
       return relativeTo.getDirectory().joinPath(normalized);
     }
     if (this.roots.length === 0) {
@@ -117,7 +91,6 @@ export class FoamWorkspace implements IDisposable {
         'Cannot resolve relative path without a relativeTo URI or workspace roots'
       );
     }
-    // roots[0] is a directory — join directly
     return this.roots[0].joinPath(normalized);
   }
 
@@ -125,11 +98,7 @@ export class FoamWorkspace implements IDisposable {
    * Resolves where a new note goes. Like {@link resolveUri}, except that a
    * workspace-relative absolute path whose first segment is a root's folder
    * name resolves into that root: `/notes/inbox/x.md` lands in the `notes`
-   * root rather than in `roots[0]/notes/`. This holds with a single root too,
-   * so a template kept in a notes folder works the same whether that folder
-   * is opened on its own or as part of a multi-root workspace. Links keep
-   * using `resolveUri`, where a leading slash means "under any root, roots[0]
-   * first".
+   * root rather than in `roots[0]/notes/`. This holds with a single root too.
    */
   resolveNoteUri(filepath: string): URI {
     const [normalized] = fromFsPath(filepath);
@@ -142,12 +111,6 @@ export class FoamWorkspace implements IDisposable {
     return this.resolveUri(filepath);
   }
 
-  /**
-   * Returns the workspace root that contains `path` (a POSIX path string), or
-   * `undefined` if it lies under no root. Drive paths compare case-insensitively
-   * (Windows filesystems ignore case, and drive-letter case isn't trusted);
-   * POSIX paths compare exactly.
-   */
   private findContainingRoot(path: string): URI | undefined {
     return this.roots.find(root => isPathWithin(path, root.path));
   }
@@ -155,9 +118,7 @@ export class FoamWorkspace implements IDisposable {
   /**
    * Turns an absolute resource URI into a workspace-relative path with a leading
    * slash (e.g. `/projects/note.md`, or `/` for a note at the root). Falls back
-   * to the URI's absolute path when it lies under no workspace root. This is the
-   * form documented for query `path`/`folder` fields and matched by `path:`
-   * filters — see docs/user/features/foam-queries.md.
+   * to the URI's absolute path when it lies under no workspace root.
    */
   relativePath(uri: URI): string {
     const root = this.findContainingRoot(uri.path);
@@ -169,8 +130,6 @@ export class FoamWorkspace implements IDisposable {
   set(resource: Resource) {
     const key = this.getTrieIdentifier(resource.uri.path);
     const bucket = this._resources.get(key) ?? [];
-    // Only an exact-case path match is an update: a resource whose path
-    // differs only by case is a different file and must be added alongside
     const index = bucket.findIndex(r => r.uri.path === resource.uri.path);
     const old = index >= 0 ? bucket[index] : null;
     if (index >= 0) {
@@ -192,7 +151,6 @@ export class FoamWorkspace implements IDisposable {
     const bucket = this._resources.get(key) ?? [];
     let index = bucket.findIndex(r => r.uri.path === uri.path);
     if (index < 0 && bucket.length === 1) {
-      // a single case-insensitive match keeps the historical lenient lookup
       index = 0;
     }
     const deleted = index >= 0 ? bucket[index] : null;
@@ -213,16 +171,11 @@ export class FoamWorkspace implements IDisposable {
     this._resources.clear();
     this._directoryIndex.clear();
 
-    // Fire delete events for all resources
     resources.forEach(resource => {
       this.onDidDeleteEmitter.fire(resource);
     });
   }
 
-  /**
-   * Returns the priority index of a URI as a directory index file (lower = higher priority).
-   * Returns -1 if the URI is not a directory index file.
-   */
   private _directoryIndexPriority(uri: URI): number {
     const ext = uri.getExtension();
     if (!ext) return -1;
@@ -230,7 +183,6 @@ export class FoamWorkspace implements IDisposable {
     return FoamWorkspace.DIRECTORY_INDEX_NAMES.indexOf(name);
   }
 
-  /** Whether the URI qualifies as a directory index file (e.g. index.md, README.md) */
   public isDirectoryIndexFile(uri: URI): boolean {
     return this._directoryIndexPriority(uri) !== -1;
   }
@@ -244,7 +196,7 @@ export class FoamWorkspace implements IDisposable {
     const currentOwnerUri = this._directoryIndex.get(dirPath);
     if (currentOwnerUri) {
       const currentPriority = this._directoryIndexPriority(currentOwnerUri);
-      if (priority >= currentPriority) return; // current owner has equal or higher priority
+      if (priority >= currentPriority) return;
     }
     this._directoryIndex.set(dirPath, resource.uri);
   }
@@ -261,7 +213,6 @@ export class FoamWorkspace implements IDisposable {
     )
       return;
 
-    // Resource already removed from _resources — scan remaining for a next-best candidate
     const nextOwner = this.list()
       .filter(r => normalize(r.uri.getDirectory().path) === dirPath)
       .map(r => ({
@@ -279,8 +230,8 @@ export class FoamWorkspace implements IDisposable {
   }
 
   /**
-   * Returns the directory index file for the given directory path, or null if none exists.
-   * The directory path should be an absolute path string (e.g. resource.uri.getDirectory().path).
+   * Returns the directory index file for the given absolute directory path,
+   * or null if none exists.
    */
   public findByDirectory(dirPath: string): Resource | null {
     const ownerUri = this._directoryIndex.get(normalize(dirPath));
@@ -289,9 +240,8 @@ export class FoamWorkspace implements IDisposable {
   }
 
   /**
-   * Returns all directory index resources whose directory path ends with the given identifier.
-   * Used to resolve wikilinks like [[bar]] or [[zoo/bar]] to directory index files.
-   * Results are sorted by path for deterministic ordering.
+   * Returns all directory index resources whose directory path ends with the
+   * given identifier, sorted by path.
    */
   public listByDirectoryIdentifier(identifier: string): Resource[] {
     const normalizedId = normalize(identifier);
@@ -345,7 +295,6 @@ export class FoamWorkspace implements IDisposable {
       this._resources.find(mdNeedle).forEach(elm => resources.push(...elm[1]));
     }
 
-    // if multiple resources found, try to filter exact case matches
     if (resources.length > 1) {
       resources = resources.filter(
         r =>
@@ -359,20 +308,16 @@ export class FoamWorkspace implements IDisposable {
 
   /**
    * Returns the minimal identifier for the given resource
-   *
-   * @param forResource the resource to compute the identifier for
    */
   public getIdentifier(forResource: URI, exclude?: URI[]): string {
     const amongst: URI[] = [];
     const basename = forResource.getBasename();
 
     this.listByIdentifier(basename).forEach(res => {
-      // skip self
       if (res.uri.isEqual(forResource)) {
         return;
       }
 
-      // skip exclude list
       if (exclude && exclude.find(ex => ex.isEqual(res.uri))) {
         return;
       }
@@ -388,12 +333,8 @@ export class FoamWorkspace implements IDisposable {
   /**
    * Returns the minimal identifier for each of the given resources, in order,
    * as {@link getIdentifier} computes it for one.
-   *
-   * @param forResources the resources to compute the identifiers for
    */
   public getIdentifiers(forResources: URI[]): string[] {
-    // Ordered by reversed segments, the paths sharing the longest suffix with
-    // a path are adjacent to it, so only those can lengthen its identifier.
     const adjacentPaths = new Map<string, Map<string, string[]>>();
     for (const uri of forResources) {
       const basename = uri.getBasename();
@@ -420,7 +361,6 @@ export class FoamWorkspace implements IDisposable {
 
     return forResources.map(uri => {
       const amongst = adjacentPaths.get(uri.getBasename())?.get(uri.path);
-      // A URI outside the workspace has no place in the order
       return amongst
         ? this.getIdentifierAmongst(uri, amongst)
         : this.getIdentifier(uri);
@@ -442,8 +382,6 @@ export class FoamWorkspace implements IDisposable {
   /**
    * Returns the shortest unambiguous directory-style identifier for a directory index file
    * (e.g. `bar` or `zoo/bar`), or null if the resource is not the current directory index owner.
-   *
-   * Use this when `foam.links.directory.completionStyle` is `"directory"`.
    */
   public getDirectoryIdentifier(forResource: URI): string | null {
     const dirPath = normalize(forResource.getDirectory().path);
@@ -457,12 +395,6 @@ export class FoamWorkspace implements IDisposable {
     return FoamWorkspace.getShortestIdentifier(dirPath, otherDirPaths);
   }
 
-  /**
-   * Returns a note identifier in reversed order. Used to optimise the storage of notes in
-   * the workspace to optimise retrieval of notes.
-   *
-   * @param reference the URI path to reverse
-   */
   private getTrieIdentifier(reference: URI | string): string {
     const path = typeof reference === 'string' ? reference : reference.path;
 
@@ -475,11 +407,6 @@ export class FoamWorkspace implements IDisposable {
     return reversedPath;
   }
 
-  /**
-   * Returns the resource stored at the given URI/path.
-   * Lookup is case-insensitive; when several resources share a
-   * case-normalized path, only an exact-case match is returned.
-   */
   private getResourceByPath(reference: URI | string): Resource | null {
     const path = typeof reference === 'string' ? reference : reference.path;
     const bucket = this._resources.get(this.getTrieIdentifier(path)) ?? [];
@@ -501,11 +428,8 @@ export class FoamWorkspace implements IDisposable {
       const candidates = [path, path + this.defaultExtension];
       for (const candidate of candidates) {
         if (isAbsolute(candidate)) {
-          // Try roots[0] first (via resolveUri which handles already-under-root paths)
           const resolvedUri = this.resolveUri(candidate, baseUri);
           resource = this.getResourceByPath(resolvedUri);
-          // For workspace-relative absolute paths in multi-root workspaces,
-          // also search remaining roots in case the resource lives in a different root
           if (!resource && this.roots.length > 1) {
             for (let i = 1; i < this.roots.length; i++) {
               const altUri = this.roots[i].joinPath(candidate);
@@ -556,12 +480,8 @@ export class FoamWorkspace implements IDisposable {
   }
 
   /**
-   * Takes a resource URI, and adds it to the workspace as a resource.
-   * If the URI is not supported by any provider or is not found, it will not
-   * add anything to the workspace, and return null.
-   *
-   * @param uri the URI where the resource is located
-   * @returns A promise to the Resource, or null if none was found
+   * Fetches the resource at `uri` and adds it to the workspace. Resolves to
+   * null, adding nothing, when no provider supports `uri` or it isn't found.
    */
   public async fetchAndSet(uri: URI): Promise<Resource | null> {
     const resource = await this.fetch(uri);
@@ -596,9 +516,6 @@ export class FoamWorkspace implements IDisposable {
 
   /**
    * Returns the minimal identifier for the given string amongst others
-   *
-   * @param forPath the value to compute the identifier for
-   * @param amongst the set of strings within which to find the identifier
    */
   static getShortestIdentifier(forPath: string, amongst: string[]): string {
     const needleTokens = forPath.split('/').reverse();

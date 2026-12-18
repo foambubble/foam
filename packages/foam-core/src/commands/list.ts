@@ -4,8 +4,6 @@ import { FoamWorkspace } from '../model/workspace';
 import { Resource } from '../model/note';
 import { URI } from '../model/uri';
 
-// ─── Return types ─────────────────────────────────────────────────────────────
-
 export interface NoteItem {
   id: string;
   uri: URI;
@@ -30,8 +28,6 @@ export interface PlaceholderItem {
   uri: URI;
   referenced_by: NoteSummary[];
 }
-
-// ─── Domain functions ─────────────────────────────────────────────────────────
 
 export function listNotes(
   workspace: FoamWorkspace,

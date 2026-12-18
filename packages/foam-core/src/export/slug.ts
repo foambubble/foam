@@ -1,25 +1,6 @@
 /**
- * URL-segment slugification rules for static-site export targets.
- *
- * These rules are deliberately stricter than `toSlug` (which preserves
- * Unicode word characters and is used for heading IDs and document slugs):
- * they collapse every run of non-alphanumeric ASCII into a single dash,
- * lowercase, and trim leading/trailing dashes. The result is safe to use
- * verbatim as a URL path segment for Astro, Netlify, GitHub Pages, Vercel,
- * and basically every web target — which all normalise URLs this way.
- *
- * Keep these in `@foam/core/export/` rather than `utils/`: they encode an
- * export-specific convention (web targets), not a general slugification.
- */
-
-/**
- * Slugifies a single string into a URL-safe path segment.
- *
- *   `'Title of my New Note'` → `'title-of-my-new-note'`
- *   `'foo --- bar___baz!!!'` → `'foo-bar-baz'`
- *
- * Does not treat `/` specially — for multi-segment paths use
- * {@link slugifyUrlPath}.
+ * Slugifies `segment` into a URL path segment of lowercase ASCII letters,
+ * digits and dashes. A `/` becomes a dash like any other character.
  */
 export const slugifyUrlSegment = (segment: string): string =>
   segment
@@ -29,26 +10,15 @@ export const slugifyUrlSegment = (segment: string): string =>
 
 export interface SlugifyUrlPathOptions {
   /**
-   * Preserves the file extension on the last segment (lowercased, otherwise
-   * untouched). For paths that name a file:
-   *
-   *   `'My Files/User Guide.PDF'` → `'my-files/user-guide.pdf'`
-   *
-   * Without this option, the dot would be collapsed into a dash:
-   *
-   *   `'My Files/User Guide.PDF'` → `'my-files/user-guide-pdf'`
+   * Keeps the last segment's extension, lowercased, instead of turning its
+   * dot into a dash.
    */
   preserveExtension?: boolean;
 }
 
 /**
- * Slugifies each `/`-separated segment of a path, then rejoins them.
- *
- *   `'Docs/Getting Started/Hello World'`
- *     → `'docs/getting-started/hello-world'`
- *
- * Pass `preserveExtension: true` when the last segment is a filename whose
- * extension must survive (see {@link SlugifyUrlPathOptions}).
+ * Slugifies each `/`-separated segment of `path` with
+ * {@link slugifyUrlSegment}, dropping the segments that end up empty.
  */
 export const slugifyUrlPath = (
   path: string,

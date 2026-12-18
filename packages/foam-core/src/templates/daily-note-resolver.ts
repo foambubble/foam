@@ -17,19 +17,12 @@ export interface ResolveDailyNoteOptions {
  * Resolves the daily note content and filepath for a given date, as
  * {@link prepareDailyNote} describes it. Loads the template, which for a
  * JavaScript template means running it in Node's `vm`.
- * No VS Code dependency — suitable for CLI and other non-VS Code contexts.
  *
  * Refuses, with a message saying how to keep them, while `foam.openDailyNote.*`
- * settings Foam no longer reads would have placed or titled the note:
- * resolving it anyway would quietly put it somewhere else.
+ * settings Foam no longer reads would have placed or titled the note.
  *
- * @param date The date for the daily note
  * @param templateUri The daily note template, or `undefined` when there is none
- * @param foam The Foam workspace instance
- * @param readFile Function to read file contents by URI
  * @param legacySettings The `foam.openDailyNote.*` settings the user set
- * @param options Optional locale and trust flag
- * @returns The resolved filepath and content for the daily note
  */
 export async function resolveDailyNote(
   date: Date,

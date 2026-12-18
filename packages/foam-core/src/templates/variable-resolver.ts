@@ -40,16 +40,11 @@ const knownFoamVariables = new Set([
   'FOAM_DATE_SECONDS_UNIX',
 ]);
 
-/**
- * Interface for resolving environment-specific variables.
- * Implement this for each host environment (VS Code, CLI, etc.).
- */
 export interface VariableProvider {
   /** Obtain a note title interactively or from environment context. */
   resolveTitle(): Promise<string>;
   /** Return selected text in the current editor, or '' if not applicable. */
   resolveSelectedText(): string;
-  /** Return the current working directory path. */
   resolveCurrentDir(): string;
 }
 
@@ -57,15 +52,11 @@ export class Resolver implements VariableResolver {
   private promises = new Map<string, Promise<string | undefined>>();
 
   /**
-   * @param givenValues pre-supplied variable values (e.g. FOAM_TITLE for daily notes)
    * @param foamDate date used for FOAM_DATE_* variables
-   * @param foamTitle convenience shorthand for givenValues.set('FOAM_TITLE', ...)
-   * @param locale locale string for date formatting, defaults to 'default'
-   * @param variableProvider environment-specific provider for interactive variables
+   * @param foamTitle shorthand for givenValues.set('FOAM_TITLE', ...)
    * @param previousDailyNote returns the identifier of the most recent daily
-   * note before the given date. Only the daily-note creation flows pass it;
-   * elsewhere `FOAM_PREVIOUS_DAILY_NOTE` stays unresolved, so a template's
-   * `${FOAM_PREVIOUS_DAILY_NOTE:fallback}` default applies.
+   * note before the given date; without it `FOAM_PREVIOUS_DAILY_NOTE` stays
+   * unresolved
    */
   constructor(
     private givenValues: Map<string, string>,
@@ -108,8 +99,6 @@ export class Resolver implements VariableResolver {
         .filter(name => knownFoamVariables.has(name))
     );
 
-    // Append FOAM_SELECTED_TEXT to the template if it was provided as a given
-    // value but not already present in the template.
     if (
       this.givenValues.has('FOAM_SELECTED_TEXT') &&
       !foamVariablesInTemplate.has('FOAM_SELECTED_TEXT')
@@ -148,8 +137,6 @@ export class Resolver implements VariableResolver {
 
   async resolve(variable: Variable): Promise<string | undefined> {
     const name = variable.name;
-    // What FOAM_DATE_FORMAT resolves to depends on its format, so each format
-    // is cached on its own
     const key =
       name === 'FOAM_DATE_FORMAT'
         ? `${name}:${variable.children.map(c => c.toString()).join('')}`

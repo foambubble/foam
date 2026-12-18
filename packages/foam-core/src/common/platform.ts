@@ -1,12 +1,3 @@
-/**
- * Host environment detection.
- *
- * Must be safe to evaluate at module load in every runtime Foam targets:
- * Node (extension host, CLI, MCP), browsers (graph webview), and React
- * Native / Hermes (mobile), where `navigator` exists but `userAgent` is
- * undefined.
- */
-
 const LANGUAGE_DEFAULT = 'en';
 
 interface ProcessLike {
@@ -28,11 +19,9 @@ export interface PlatformInfo {
   isWindows: boolean;
   isMacintosh: boolean;
   isLinux: boolean;
-  /** Running on Node.js (extension host, CLI, MCP server) */
+  /** True on Node.js. */
   isNative: boolean;
-  /** Running in a browser */
   isWeb: boolean;
-  /** Running in React Native (Hermes / JSC) */
   isReactNative: boolean;
   language: string;
   userAgent: string | undefined;
@@ -74,7 +63,6 @@ export function detectPlatform(env: PlatformEnv): PlatformInfo {
     return info;
   }
 
-  // Browser: a navigator with a string userAgent.
   if (typeof navigatorLike?.userAgent === 'string') {
     const userAgent = navigatorLike.userAgent;
     info.isWeb = true;
@@ -89,7 +77,6 @@ export function detectPlatform(env: PlatformEnv): PlatformInfo {
     return info;
   }
 
-  // Unknown environment: every flag stays false, defaults apply.
   return info;
 }
 
@@ -108,9 +95,4 @@ export const isNative = _current.isNative;
 export const isWeb = _current.isWeb;
 export const isReactNative = _current.isReactNative;
 export const userAgent = _current.userAgent;
-
-/**
- * The language of the host environment, all lower case
- * (e.g. en, zh-tw for Traditional Chinese).
- */
 export const language = _current.language;

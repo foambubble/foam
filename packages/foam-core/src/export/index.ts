@@ -16,16 +16,8 @@ export * from './asset-filters';
 export * from './target';
 
 /**
- * Runs the export pipeline against a target.
- *
- *  1. Selects notes + linked assets from the workspace.
- *  2. Asks `target.locator` where each note lives in the output.
- *  3. Asks `target.assetStrategy` how each asset is materialised.
- *  4. Asks `target.linkRewriter` how cross-note links are emitted.
- *  5. Hands the artifact set to `target.emit` for final materialisation.
- *
- * Returns the artifact set (notes, assets, routes, diagnostics) so callers
- * can inspect what was emitted — e.g. to log diagnostics or summarise.
+ * Exports through `target`, returning the artifact set it hands to
+ * `target.emit`.
  */
 export const buildSite = async (
   config: ExportConfig,
@@ -55,12 +47,6 @@ export const buildSite = async (
   return artifactSet;
 };
 
-/**
- * Flattens `context.locations` into the public `routes` shape. One entry
- * per note that the target located, in **selection order** (preserves
- * the order the selector handed back to the pipeline, same order as
- * `artifactSet.notes`).
- */
 const materialiseRoutes = (context: ExportContext): ExportedRoute[] =>
   context.notes
     .map(note => {
@@ -69,14 +55,6 @@ const materialiseRoutes = (context: ExportContext): ExportedRoute[] =>
     })
     .filter((entry): entry is ExportedRoute => entry !== null);
 
-/**
- * Flattens `context.assetResolutions` into the public `assets` shape.
- * Only `file`-kind resolutions surface here — `inline` assets are embedded
- * into note markdown by the target's emit step (no separate output file),
- * and `skip` assets are dropped entirely. Entries are in **asset-discovery
- * order**: the order assets were first encountered by walking the selected
- * notes' links (which themselves are in selection order).
- */
 const materialiseAssets = (context: ExportContext): ExportedAsset[] =>
   context.assets
     .map(asset => {

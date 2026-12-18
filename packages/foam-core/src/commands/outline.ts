@@ -17,9 +17,6 @@ export interface OutlineResult {
   sections: OutlineSection[];
 }
 
-/**
- * Returns the heading structure (sections) of a resource.
- */
 export function outlineData(
   workspace: FoamWorkspace,
   resource: Resource

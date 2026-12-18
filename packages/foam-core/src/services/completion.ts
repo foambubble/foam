@@ -24,7 +24,6 @@ export type CompletionContext =
       frontmatter: boolean;
     };
 
-/** A tag word in a YAML value, after a separator, with any `#` before it */
 const YAML_TAG = /(?:^|[\s,["'])(#?)([^\s,["'#]*)$/;
 
 /**
@@ -48,7 +47,6 @@ export function completionAt(
   if (open >= 0) {
     return linkContext(line.slice(open + 2), lineStart + open);
   }
-  // `x` is a character yet to be typed, so that `#` alone reads as a tag
   const tag = extractHashtags(`${line}x`).find(
     tag => tag.offset + 1 + tag.label.length === line.length + 1
   );
@@ -62,10 +60,6 @@ export function completionAt(
     : null;
 }
 
-/**
- * Where the wikilink being typed on `line` opens, as core's parser reads
- * one: at the first `[[` after the last `]]` that no backslash escapes.
- */
 function openLinkAt(line: string): number {
   const closed = line.lastIndexOf(']]');
   let open = line.indexOf('[[', closed < 0 ? 0 : closed + 2);
@@ -75,9 +69,7 @@ function openLinkAt(line: string): number {
   return open;
 }
 
-/** What is typed of a wikilink opening at `start`, split as core splits one. */
 function linkContext(typed: string, start: number): CompletionContext | null {
-  // Past a `|` is the alias, which is free text
   if (typed.includes('|')) {
     return null;
   }
@@ -108,7 +100,6 @@ function frontMatterTagAt(
     return null;
   }
   const [, hash, query] = match;
-  // With a character yet to be typed, the word must read back whole as a tag
   const read = extractTagsFromProp(`${query}x`);
   if (read.length !== 1 || read[0] !== `${query}x`) {
     return null;

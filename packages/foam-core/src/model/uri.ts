@@ -1,5 +1,3 @@
-// `URI` is mostly compatible with VSCode's `Uri`.
-// Having a Foam-specific URI object allows for easier maintenance of the API.
 // Some code in this file comes from https://github.com/microsoft/vscode/main/src/vs/base/common/uri.ts
 // See LICENSE for details
 
@@ -45,22 +43,21 @@ export class URI {
   readonly query: string;
   readonly fragment: string;
 
+  /** `from.path` must already be a POSIX path: it is not normalized. */
   constructor(from: Partial<URI> = {}) {
     this.scheme = from.scheme ?? _empty;
     this.authority = from.authority ?? _empty;
-    this.path = from.path ?? _empty; // We assume the path is already posix
+    this.path = from.path ?? _empty;
     this.query = from.query ?? _empty;
     this.fragment = from.fragment ?? _empty;
   }
 
   /**
    * Parses a string value into a URI object.
-   * @param value the string value of the URI
    * @param defaultScheme the default scheme to use if none is provided in the value.
    * - if a `string`, it will be used as the default scheme
    * - if a `URI`, its scheme will be used as the default scheme
    * - if `null`, no default scheme should be used (which forces `value` to have a scheme)
-   * @returns the parsed URI object
    * @throws if no scheme is provided in value and no default scheme is given
    */
   static parse(value: string, defaultScheme: URI | string | null): URI {
@@ -91,9 +88,6 @@ export class URI {
    * Where the workspace may not be on the local file system, as in VS Code
    * (virtual workspaces, the web), the scheme is wrong: derive URIs from
    * the host's instead, e.g. `root.joinPath(...)` or `root.forPath(...)`.
-   *
-   * @param value the path to turn into a URI
-   * @returns the file URI
    */
   static file(value: string): URI {
     const [path, authority] = pathUtils.fromFsPath(value);
@@ -166,9 +160,6 @@ export class URI {
    * Note that this does not validate the resulting URI, e.g. you can
    * set the path to a relative path.
    * If you want to ensure that the path is properly formatted, use `forPath` instead.
-   *
-   * @param change an object that describes the desired changes to the URI.
-   * @returns a new URI instance with the updated fields
    */
   with(change: {
     scheme?: string;
@@ -191,9 +182,6 @@ export class URI {
    * The difference between `with({ path })` and `forPath(path)` is that
    * this function will ensure that the path is properly formatted (e.g. starting with a `/`)
    * whereas `with` will take the path "as is".
-   *
-   * @param path the new path
-   * @returns a new URI instance with the updated path
    */
   forPath(path: string): URI {
     const formattedPath = pathUtils.fromFsPath(percentDecode(path))[0];
@@ -232,7 +220,6 @@ export class URI {
     };
   }
 
-  /** Reconstructs a URI instance from its {@link toJSON} plain-data form. */
   static fromJSON(data: URIComponents): URI {
     return new URI(data);
   }
@@ -464,12 +451,6 @@ function encodeURIComponentMinimal(path: string): string {
 /**
  * Turns a relative URI into an absolute URI given a collection of base folders.
  * In case of multiple matches it returns the first one.
- *
- * @see {@link pathUtils.asAbsolutePaths|path.asAbsolutePath}
- *
- * @param uri the uri to evaluate
- * @param baseFolders the base folders to use
- * @returns an absolute uri
  */
 export function asAbsoluteUri(
   uriOrPath: URI | string,
@@ -480,7 +461,6 @@ export function asAbsoluteUri(
   }
   const path = typeof uriOrPath === 'string' ? uriOrPath : uriOrPath.path;
 
-  // Check if this is already a POSIX absolute path or Windows drive path
   if (path.startsWith('/') || /^[a-zA-Z]:/.test(path)) {
     return baseFolders[0].forPath(path);
   }
@@ -489,7 +469,6 @@ export function asAbsoluteUri(
   return inNamedRoot ?? baseFolders[0].joinPath(...pathSegments(path));
 }
 
-/** The segments of `path`, without the empty ones a leading `/` produces. */
 function pathSegments(path: string): string[] {
   const segments = path.split('/');
   while (segments.length > 0 && segments[0].trim() === '') {
@@ -510,7 +489,7 @@ export function findRootByName(name: string, roots: URI[]): URI | undefined {
  * Resolves `path` into the root whose folder name is its first segment:
  * `notes/inbox/x.md`, or `/notes/inbox/x.md`, becomes `<notes root>/inbox/x.md`.
  * Returns `undefined` when no root has that name, or when nothing follows the
- * name — a bare `notes` would otherwise resolve to the root folder itself.
+ * name.
  */
 export function resolveInRootByName(
   path: string,

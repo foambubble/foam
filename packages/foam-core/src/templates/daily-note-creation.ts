@@ -7,7 +7,6 @@ import { NoteCreationTrigger, Template } from './note-creation-types';
 import { findPreviousDailyNote } from './previous-daily-note';
 import { Resolver } from './variable-resolver';
 
-/** The inputs of a note-creation flow that creates a daily note. */
 export interface DailyNoteCreation {
   trigger: NoteCreationTrigger;
   /**
@@ -26,9 +25,7 @@ export interface DailyNoteCreation {
 }
 
 /**
- * How to create the daily note for `date`. Running the template is left to
- * the note-creation flow, so this needs no JavaScript sandbox: a JavaScript
- * template comes in already loaded.
+ * How to create the daily note for `date`, without running the template.
  *
  * @param template the daily-note template, or `undefined` when there is none
  * @param workspace where previous daily notes are looked up, and whose roots

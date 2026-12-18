@@ -18,42 +18,25 @@ export interface BuiltGraphData {
 
 export interface GraphBuilderOptions {
   /**
-   * Maps a resource URI to the node ID used in the graph.
-   *
-   * Serves two purposes:
-   * - **ID mapping**: transforms the URI into whatever string the graph uses as
-   *   an identifier (e.g. the file path for the VS Code webview, or a published
-   *   URL route for the static site).
-   * - **Filtering**: returning `undefined` excludes the resource (and any
-   *   connections to/from it) from the graph. Use this to restrict the graph to
-   *   a subset of resources — e.g. only published notes, only notes marked as
-   *   public, etc.
-   *
-   * Note: `resourceToId` is only called for real resources, not for placeholder
-   * URIs. Placeholder inclusion is controlled separately by `includePlaceholders`.
+   * Maps a resource URI to the node ID used in the graph. Returning
+   * `undefined` excludes the resource (and any connections to/from it) from
+   * the graph.
    */
   resourceToId: (uri: URI) => string | undefined;
   /**
-   * Optional transform for the frontmatter properties stored on each node.
-   * Defaults to passing the resource's properties through unchanged (the
-   * local graph view groups/colors nodes by arbitrary frontmatter keys).
+   * Transforms the frontmatter properties stored on each node. Defaults to
+   * passing the resource's properties through unchanged.
    *
-   * Anything that PUBLISHES the graph data must restrict this to an
-   * allowlist: raw frontmatter can contain private fields that must not
-   * ship in published graph JSON.
+   * Anything that publishes the graph data must restrict this to an
+   * allowlist: raw frontmatter can contain private fields.
    */
   transformProperties?: (
     properties: Record<string, unknown>,
     resource: Resource
   ) => GraphNodeData['properties'];
   /**
-   * Whether to include placeholder nodes — synthetic nodes created for link
-   * targets that don't correspond to any real resource (i.e. broken links).
-   *
-   * Placeholders are implicitly included whenever their source resource is
-   * included: they have no independent existence and only matter because
-   * something links to them. Setting this to `false` suppresses them even
-   * when their source is included. Defaults to `false`.
+   * Whether to include placeholder nodes (link targets that match no
+   * resource) linked from an included resource. Defaults to `false`.
    */
   includePlaceholders?: boolean;
   /**
@@ -142,7 +125,6 @@ export function buildGraphData(
     let targetId = resourceToId(connection.target);
 
     if (isPlaceholder) {
-      // Use resourceToId result if available, otherwise fall back to raw path.
       targetId = targetId ?? connection.target.path;
       if (!(targetId in nodeInfo)) {
         nodeInfo[targetId] = {

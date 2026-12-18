@@ -8,13 +8,9 @@ export interface FrontmatterResult {
   properties: Record<string, any>;
   /** The note body without the frontmatter block */
   body: string;
-  /** True if the source had a frontmatter block */
   hasFrontmatter: boolean;
 }
 
-/**
- * Parses the YAML frontmatter from a markdown string.
- */
 export function parseFrontmatter(content: string): FrontmatterResult {
   const frontMatter = getFrontMatterRange(content);
   if (frontMatter === null) {
@@ -41,8 +37,7 @@ export function parseFrontmatter(content: string): FrontmatterResult {
 
 /**
  * Serializes properties + body back to a markdown string with a YAML
- * frontmatter block. If `properties` is empty and the original content had
- * no frontmatter, returns the body unchanged.
+ * frontmatter block. If `properties` is empty, returns the body unchanged.
  */
 export function stringifyFrontmatter(
   body: string,
@@ -73,11 +68,6 @@ export function mergeFrontmatter(
   return stringifyFrontmatter(body, merged);
 }
 
-/**
- * Returns the existing tags array from frontmatter, or an empty array.
- * Handles both YAML list (`tags: [a, b]`) and comma-separated string
- * (`tags: a, b`) representations.
- */
 function readTags(properties: Record<string, any>): string[] {
   const raw = properties.tags;
   if (raw === undefined || raw === null) return [];

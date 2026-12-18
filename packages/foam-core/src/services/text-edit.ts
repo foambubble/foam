@@ -8,14 +8,13 @@ export interface TextEdit {
 }
 
 export abstract class TextEdit {
-  /**
-   *
-   * @param text text on which the textEdit will be applied
-   * @param textEdit
-   * @returns {string} text with the applied textEdit
-   */
   public static apply(text: string, textEdit: TextEdit): string;
 
+  /**
+   * Every range refers to `text` as given. Identical edits apply once, an
+   * edit inside another's range is dropped, and edits whose ranges partially
+   * overlap throw.
+   */
   public static apply(text: string, textEdits: TextEdit[]): string;
 
   public static apply(
@@ -23,8 +22,6 @@ export abstract class TextEdit {
     textEditOrEdits: TextEdit | TextEdit[]
   ): string {
     if (Array.isArray(textEditOrEdits)) {
-      // Identical edits collapse to one: several reference links resolving to
-      // the same definition legitimately produce copies of the same edit
       const seen = new Set<string>();
       const uniqueEdits = textEditOrEdits.filter(edit => {
         const key = `${Range.toString(edit.range)}|${edit.newText}`;
@@ -34,9 +31,6 @@ export abstract class TextEdit {
         seen.add(key);
         return true;
       });
-      // An edit fully contained in another edit's range is superseded by it:
-      // the outer edit rewrites that whole region (e.g. deleting a stale
-      // definition inside a block another edit replaces wholesale)
       const independentEdits = uniqueEdits.filter(
         (edit, i) =>
           !uniqueEdits.some(
@@ -46,15 +40,10 @@ export abstract class TextEdit {
               Range.containsRange(other.range, edit.range)
           )
       );
-      // Apply edits in reverse order (end-to-beginning) to maintain range validity
-      // This matches VS Code's behavior for TextEdit application
       const sortedEdits = independentEdits.sort((a, b) =>
         Position.compareTo(b.range.start, a.range.start)
       );
-      // Partially overlapping edits would apply on top of each other's output
-      // and silently corrupt the document, so they are rejected outright
       for (let i = 0; i < sortedEdits.length - 1; i++) {
-        // sorted descending by start: edit i starts at or after edit i+1
         if (
           Position.isBefore(
             sortedEdits[i].range.start,
@@ -87,9 +76,6 @@ export abstract class TextEdit {
   }
 }
 
-// Each line keeps its own ending: '\n' breaks a line, and a '\r' right before
-// it belongs to the ending, so a character past the end of a line clamps to
-// before its '\r\n' or '\n'
 const getOffset = (text: string, position: Position): number => {
   let lineStart = 0;
   for (let line = 0; line < position.line; line++) {
@@ -108,16 +94,8 @@ const getOffset = (text: string, position: Position): number => {
   return Math.min(lineStart + position.character, lineEnd);
 };
 
-/**
- * A text edit with workspace context, combining a URI location with the edit operation.
- *
- * This interface uses composition to pair a text edit with its file location,
- * providing a self-contained unit for workspace-wide text modifications.
- */
 export interface WorkspaceTextEdit {
-  /** The URI of the file where this edit should be applied */
   uri: URI;
-  /** The text edit operation to perform */
   edit: TextEdit;
 }
 
@@ -129,8 +107,6 @@ export interface WorkspaceTextEditGroup {
 export abstract class WorkspaceTextEdit {
   /**
    * Drops duplicate edits (same file, same range, same replacement text).
-   * Several links can legitimately produce the same edit — e.g. reference
-   * links sharing one definition — and applying it twice corrupts the file.
    */
   public static dedupe(edits: WorkspaceTextEdit[]): WorkspaceTextEdit[] {
     const seen = new Set<string>();

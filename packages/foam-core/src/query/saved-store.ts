@@ -11,11 +11,7 @@ import {
 /** Workspace-relative directory where saved queries live. */
 export const QUERIES_DIR = '.foam/queries';
 
-/**
- * Workspace-relative glob selecting every saved query file. Exported for
- * consumers (e.g. a VS Code `FileSystemWatcher`) that need the pattern
- * eagerly — everything else should go through {@link QueryStore}.
- */
+/** Workspace-relative glob selecting every saved query file. */
 export const QUERIES_GLOB = `${QUERIES_DIR}/*.{yaml,yml}`;
 
 export interface LoadedQuery {
@@ -25,16 +21,9 @@ export interface LoadedQuery {
 }
 
 /**
- * Reads and writes saved queries against any {@link IDataStore}.
- *
- * The datastore must list YAML files under `.foam/queries/`. The general
- * Foam workspace datastore is typically scoped to notes (`**\/*.md`) and
- * won't see them — consumers should pass a queries-scoped datastore (e.g.
- * one built via {@link createQueryDataStore}) or one whose `list()` covers
- * the directory (e.g. `InMemoryDataStore`).
- *
- * Stateless: each call hits the datastore. Tree views and other consumers
- * that re-read frequently should layer their own cache on top.
+ * Reads and writes saved queries through `dataStore`, which must list the
+ * YAML files under {@link QUERIES_DIR}, as one from
+ * {@link createQueryDataStore} does. Caches nothing.
  */
 export class QueryStore {
   constructor(
@@ -86,7 +75,7 @@ export class QueryStore {
     return uri;
   }
 
-  /** Delete a saved query by id. No-op if the file doesn't exist. */
+  /** No-op when the file doesn't exist. */
   async delete(id: string): Promise<void> {
     const uri = this.getFileUri(id);
     if (await this.dataStore.exists(uri)) {
@@ -94,23 +83,18 @@ export class QueryStore {
     }
   }
 
-  /** Returns true if a query file with this id exists on disk. */
   async exists(id: string): Promise<boolean> {
     return this.dataStore.exists(this.getFileUri(id));
   }
 
-  // No defensive filter: IDataStore.list is contractually required to honor
-  // the pattern, so what comes back is already exactly the query files.
   private async listQueryFiles(): Promise<URI[]> {
     return this.dataStore.list(QUERIES_GLOB);
   }
 }
 
 /**
- * IO primitives that {@link createQueryDataStore} composes into an
- * {@link IDataStore}. `list` receives a workspace-relative glob and must
- * honor it — callers forward it to their native glob primitive
- * (`vscode.workspace.findFiles`, `fast-glob`, etc.).
+ * `list` receives a workspace-relative glob and must return only the files
+ * it matches.
  */
 export interface QueryDataStoreOps {
   list: (pattern: string) => Promise<URI[]>;
@@ -122,8 +106,6 @@ export interface QueryDataStoreOps {
 }
 
 export function createQueryDataStore(ops: QueryDataStoreOps): IDataStore {
-  // Default a bare `list()` to the queries glob so the store does something
-  // sensible without an explicit pattern.
   const listFiles = async (pattern?: string): Promise<URI[]> => {
     return ops.list(pattern ?? QUERIES_GLOB);
   };

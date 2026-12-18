@@ -18,18 +18,13 @@ import { Resolver } from './variable-resolver';
 
 /**
  * Where daily notes go when the daily-note template does not say otherwise.
- * It matches the folder of {@link DEFAULT_DAILY_NOTE_TEMPLATE}, so creating
- * that template does not move where daily notes land.
  */
 export const DEFAULT_DAILY_NOTE_DIRECTORY = 'journal';
 
-/** How daily notes are named when the template does not name them. */
 const DEFAULT_DAILY_NOTE_NAME_FORMAT = 'YYYY-MM-DD';
 
-/** The `filepath` of {@link DEFAULT_DAILY_NOTE_TEMPLATE}. */
 const DEFAULT_DAILY_NOTE_FILEPATH = `/${DEFAULT_DAILY_NOTE_DIRECTORY}/\${FOAM_DATE_YEAR}-\${FOAM_DATE_MONTH}-\${FOAM_DATE_DATE}.md`;
 
-/** The template Foam offers to write when a workspace has none. */
 export const DEFAULT_DAILY_NOTE_TEMPLATE = `---
 foam_template:
   filepath: "${DEFAULT_DAILY_NOTE_FILEPATH}"
@@ -53,8 +48,8 @@ For more complex templates, including Javascript dynamic templates, see https://
 `;
 
 /**
- * Which source places daily notes. A JavaScript template computes its path as
- * it runs, so nothing outside that run can know where its notes are.
+ * Which source places daily notes; `unavailable` for a JavaScript template,
+ * which computes its path as it runs.
  */
 export type DailyNoteRule = 'template' | 'default' | 'unavailable';
 
@@ -77,11 +72,9 @@ export function defaultDailyNotePath(date: Date): string {
 }
 
 /**
- * The pattern daily notes follow, for recognising them among workspace paths:
- * the template's `filepath`, else the default location. `undefined` when the
- * pattern cannot be read back (see `daily-note-path-pattern.ts`), including
- * for a JavaScript template: reading the default instead would point at paths
- * that template never writes to.
+ * The pattern daily notes follow: the template's `filepath`, else the default
+ * location. `undefined` when the pattern cannot be read back (see
+ * `daily-note-path-pattern.ts`), and for a JavaScript template.
  */
 export function dailyNotePattern(
   template: Template | undefined
@@ -95,9 +88,8 @@ export function dailyNotePattern(
 }
 
 /**
- * The file name, without extension, the daily note for `date` gets, which is
- * what a wikilink to it says. A JavaScript template picks its filepath as it
- * runs, so it is assumed to follow the default.
+ * The file name, without extension, the daily note for `date` gets. A
+ * JavaScript template is assumed to follow the default.
  *
  * @param locale for the locale-sensitive `FOAM_DATE_*` variables
  */
@@ -129,7 +121,7 @@ const LEGACY_SETTING_NAMES: Record<keyof LegacyDailyNoteSettings, string> = {
 
 /**
  * The `foam.openDailyNote.*` settings that would have put a daily note
- * somewhere else, or titled it differently, than Foam now does without them.
+ * somewhere else, or titled it differently, than Foam does without them.
  * Empty when ignoring them changes nothing: they spell out what Foam does
  * anyway, or the template's `filepath` (or a JavaScript template's own)
  * places the note and the template gives its content.
@@ -152,7 +144,6 @@ export function ignoredDailyNoteSettings(
     filenameFormat: value =>
       convertDateformatToDayjs(value) !== DEFAULT_DAILY_NOTE_NAME_FORMAT,
     fileExtension: value => value !== 'md',
-    // A template gives the content, title included
     titleFormat: value =>
       !template &&
       convertDateformatToDayjs(value) !== DEFAULT_DAILY_NOTE_NAME_FORMAT,
@@ -235,11 +226,6 @@ export function ignoredDailyNoteSettingsNotice(
   };
 }
 
-/**
- * The folder the settings put daily notes in, by the rule that wrote them. A
- * file in it is resolved rather than the folder, which on its own would name
- * a root instead of a folder inside it.
- */
 function legacyDailyNoteFolder(directory: string, roots: URI[]): URI {
   return asAbsoluteUri(
     joinPath(directory.replace(/\\/g, '/'), 'note'),
@@ -250,8 +236,7 @@ function legacyDailyNoteFolder(directory: string, roots: URI[]): URI {
 /**
  * The daily-note template `filepath` that places daily notes where the
  * settings did, with the old defaults for the settings that are not set.
- * `undefined` when the settings put them outside every workspace root: a
- * template `filepath` always resolves inside the workspace.
+ * `undefined` when the settings put them outside every workspace root.
  */
 export function legacyDailyNoteFilepath(
   settings: LegacyDailyNoteSettings,
@@ -265,9 +250,6 @@ export function legacyDailyNoteFilepath(
   if (!root) {
     return undefined;
   }
-  // A template filepath starting with `/` resolves into the root its first
-  // segment names, else into the first root, so the root is named unless
-  // that already lands in it
   const relative = relativeTo(folder.path, root.path);
   const namesRoot =
     root !== roots[0] ||
@@ -319,11 +301,6 @@ function templateWith(
   return `---\n${frontmatter}\n---\n# ${dateVariable(titleFormat)}\n`;
 }
 
-/**
- * `$FOAM_DATE_FORMAT` for a dateformat-style format, as the settings used it.
- * Only Foam variables are resolved, the text around them is kept as it is, so
- * only the format inside the variable needs escaping.
- */
 function dateVariable(dateformat: string): string {
   const format = convertDateformatToDayjs(dateformat).replace(
     /[$}\\]/g,

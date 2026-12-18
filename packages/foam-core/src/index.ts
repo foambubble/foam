@@ -1,4 +1,3 @@
-// Core models
 export { URI, asAbsoluteUri } from './model/uri';
 export type { URIComponents } from './model/uri';
 export { Range } from './model/range';
@@ -21,7 +20,6 @@ export type { ResourceProvider } from './model/provider';
 export type { BootstrapOptions, Foam, Services } from './model/foam';
 export { bootstrap } from './model/foam';
 
-// Services
 export type { IDataStore, IWatcher, IMatcher } from './services/datastore';
 export {
   GenericDataStore,
@@ -70,11 +68,6 @@ export {
   listDirectoryRenamePairs,
 } from './services/link-integrity';
 
-// Templates / note creation
-// NOTE: functionality that executes user-supplied JavaScript via Node's `vm`
-// (TemplateLoader, resolveDailyNote, noteCreate, renderJsQuery) lives in the
-// `@foam/core/scripting` subpath so this barrel stays bundler-safe for
-// non-Node runtimes (browsers, React Native).
 export { NoteCreationEngine } from './templates/note-creation-engine';
 export {
   createNote,
@@ -141,7 +134,6 @@ export type {
 export { prepareDailyNote } from './templates/daily-note-creation';
 export type { DailyNoteCreation } from './templates/daily-note-creation';
 
-// Query
 export type {
   QueryFilter,
   QueryDescriptor,
@@ -197,7 +189,6 @@ export type {
 export type { RenderContext } from './query/render-context';
 export { createRenderContext } from './query/render-context';
 
-// Config
 export type {
   IFoamConfig,
   IFoamConfigSource,
@@ -211,7 +202,6 @@ export {
   foamConfigFromVsCodeSettings,
 } from './vscode-settings';
 
-// Utilities
 export { Logger, BaseLogger, ConsoleLogger, NoOpLogger } from './utils/log';
 export type { ILogger, LogLevel, LogLevelThreshold } from './utils/log';
 export { toSlug } from './utils/slug';
@@ -290,7 +280,6 @@ export {
   buildAppInsightsEnvelope,
 } from './services/telemetry';
 
-// Graph builder
 export { buildGraphData } from './services/graph-data-builder';
 export type {
   GraphNodeData,
@@ -298,7 +287,6 @@ export type {
   GraphBuilderOptions,
 } from './services/graph-data-builder';
 
-// Export pipeline (workspace → static-site artifact set)
 export { buildSite } from './export';
 export { exportAssets } from './export/asset-filters';
 export { selectAll, selectWhere, selectByUris } from './export/selectors';
@@ -341,7 +329,6 @@ export type {
   LinkRewriteResult,
 } from './export/target';
 
-// Lint
 export {
   lintNote,
   lintWorkspace,
@@ -354,7 +341,6 @@ export type { LintRule, LintIssue, LintRelatedInfo } from './lint/lint';
 export { generateHeading } from './lint/generate-headings';
 export { generateLinkReferences } from './lint/generate-link-references';
 
-// Common
 export type { IDisposable } from './common/lifecycle';
 export { Emitter } from './common/event';
 export type { Event } from './common/event';
@@ -364,7 +350,6 @@ export { Variable } from './common/snippetParser';
 export { FoamError } from './common/errors';
 export type { FoamErrorCode } from './common/errors';
 
-// Commands (high-level workspace operations, used by CLI / MCP / VS Code)
 export {
   uriToWorkspacePath,
   getRootUriFor,

@@ -24,11 +24,6 @@ export interface Services {
   matcher: IMatcher;
 }
 
-/**
- * How long to wait for file-create events to settle before refreshing the
- * matcher so that a burst of creates does not trigger one full workspace
- * scan per create
- */
 const CREATE_DEBOUNCE_MS = 100;
 
 export interface Foam extends IDisposable {
@@ -39,9 +34,7 @@ export interface Foam extends IDisposable {
 }
 
 export interface BootstrapOptions {
-  /** The workspace folders */
   roots: URI[];
-  /** Lists, reads and writes the workspace's files */
   dataStore: IDataStore;
   /**
    * Which of the files the data store lists belong to the workspace.
@@ -116,11 +109,6 @@ export const bootstrap = async ({
   const subscriptions: IDisposable[] = [];
 
   if (watcher) {
-    // A read requested before its file, or a folder above it, is deleted must
-    // not put the resource back: by the time it runs, the path may hold a
-    // newer file, whose creation and deletion the watcher may never report.
-    // Requests and deletions take turns from one counter; deletions are
-    // recorded only while a read is pending.
     let turn = 0;
     let pendingReads = 0;
     const deletedAt = new Map<string, number>();
@@ -165,9 +153,6 @@ export const bootstrap = async ({
       }
     };
 
-    // Serialize change handling per URI: two rapid changes to the same file
-    // would otherwise race on their reads, and the workspace would keep
-    // whichever read completed LAST, not the latest content
     const pendingChanges = new Map<string, Promise<unknown>>();
     subscriptions.push(
       watcher.onDidChange(uri => {
@@ -187,8 +172,6 @@ export const bootstrap = async ({
       })
     );
 
-    // Coalesce a burst of creates into a single refresh, then
-    // process every accumulated URI.
     const onDidCreateBatch = Event.debounce<
       URI,
       { uri: URI; requestedAt: number }[]
@@ -215,13 +198,10 @@ export const bootstrap = async ({
         // A watcher may report a folder deleted, moved or renamed as one
         // event, without its files
         const folderPrefix = uri.path.endsWith('/') ? uri.path : uri.path + '/';
-        // A read of a file not indexed yet has no resource for the workspace
-        // to delete, so nothing else records it
         recordDeletion(uri.path);
         if (workspace.delete(uri)) {
           return;
         }
-        // Not a resource, so possibly a folder
         for (const resource of workspace.list()) {
           if (resource.uri.path.startsWith(folderPrefix)) {
             workspace.delete(resource.uri);

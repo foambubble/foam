@@ -1,17 +1,15 @@
 import { URI } from '../model/uri';
 
 /**
- * Cycle-detection stack shared by the embed and foam-query plugins. Callers
- * `enter` before invoking a markdown renderer for a resource and `exit`
- * after; if the resource is already on the stack, `enter` returns false and
- * the caller emits a cycle warning instead of recursing.
+ * The stack of resources being rendered, for cycle detection: `enter` a
+ * resource before rendering it and `exit` it after.
  */
 export interface RenderContext {
   /** Returns false (without pushing) if `uri` is already on the stack. */
   enter(uri: URI): boolean;
   exit(uri: URI): void;
   has(uri: URI): boolean;
-  /** Snapshot of the stack, deepest first. */
+  /** Snapshot of the stack, outermost first. */
   current(): URI[];
 }
 

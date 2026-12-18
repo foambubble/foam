@@ -32,10 +32,10 @@ export interface SearchOptions {
    * How to match `query` against titles and aliases.
    *
    * - `'substring'` (default): the query must appear as a contiguous substring,
-   *   case-insensitive. Suitable for `foam search` and similar UX.
+   *   case-insensitive.
    * - `'subsequence'`: the query characters must appear in the candidate in
-   *   order but not necessarily contiguous, case-insensitive. Matches VS
-   *   Code's `Ctrl+T` symbol-search behavior — `"alt"` matches `"alternative"`.
+   *   order but not necessarily contiguous, case-insensitive — `"alt"` matches
+   *   `"alternative"`.
    */
   matchMode?: 'substring' | 'subsequence';
 }
@@ -45,7 +45,7 @@ export interface SearchOptions {
  * property. Returns one match per note (matched on the title line).
  *
  * This is an in-memory query over the workspace index — it does not read
- * note bodies. For full-text content search, use the file content directly.
+ * note bodies.
  */
 export function searchWorkspace(
   workspace: FoamWorkspace,

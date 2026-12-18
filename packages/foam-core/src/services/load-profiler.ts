@@ -1,17 +1,6 @@
 import { IDataStore } from './datastore';
 import type { ParseSample } from './markdown-parser';
 
-/**
- * Records where time goes while the workspace is being loaded.
- *
- * The plain `Workspace loaded in Xms` timing is wall clock around an await
- * chain, so on its own it cannot tell "Foam burned N minutes of CPU" apart from
- * "Foam waited N minutes for a busy extension host". This profiler splits that
- * wall clock into the work Foam actually does — reading files and parsing
- * markdown — and reports the remainder as unaccounted time.
- */
-
-/** How many of the slowest notes to keep for the report. */
 const SLOWEST_COUNT = 10;
 
 export interface LoadProfileStats {
@@ -34,11 +23,8 @@ export class LoadProfiler {
   private readCount = 0;
   private readMaxMs = 0;
   private readTotalBytes = 0;
-  /** Reads started and not yet settled, kept up to date outside recording too */
   private readsInFlight = 0;
-  /** Start of the read time not yet in {@link readMs}, while a read is in flight */
   private readingSince = 0;
-  /** Time with a read in flight and no parse running */
   private readMs = 0;
 
   private parseCount = 0;
@@ -47,7 +33,6 @@ export class LoadProfiler {
   private cacheHits = 0;
   private cacheMisses = 0;
 
-  /** Ascending by ms, capped at {@link SLOWEST_COUNT} — no unbounded sample array */
   private slowest: ParseSample[] = [];
 
   /**
@@ -58,15 +43,12 @@ export class LoadProfiler {
   constructor(private readonly now: () => number = () => performance.now()) {}
 
   /**
-   * Begins recording. Samples taken outside a start/stop window are ignored, so
-   * the instrumentation the parser and data store keep for the rest of the
-   * session costs one boolean check per call rather than accumulating forever.
+   * Samples taken outside a start/stop window are ignored.
    */
   start(): void {
     this.startedAt = this.now();
     this.stoppedAt = undefined;
     this.recording = true;
-    // a read already in flight counts from here
     this.readingSince = this.startedAt;
   }
 
@@ -89,7 +71,6 @@ export class LoadProfiler {
     return (this.stoppedAt ?? this.now()) - this.startedAt;
   }
 
-  /** @returns when the read started, to pass to {@link readSettled} */
   private readStarted(): number {
     const t = this.now();
     if (this.readsInFlight++ === 0) {
@@ -116,8 +97,6 @@ export class LoadProfiler {
     if (!this.recording) {
       return;
     }
-    // a parse is synchronous, so a read in flight now was in flight all through
-    // it: read time stops where the parse began and resumes from here
     if (this.readsInFlight > 0) {
       const t = this.now();
       this.readMs += t - sample.ms - this.readingSince;
@@ -128,7 +107,6 @@ export class LoadProfiler {
     this.parseTotalChars += sample.chars;
     sample.cacheHit ? (this.cacheHits += 1) : (this.cacheMisses += 1);
 
-    // keep only the slowest few, cheapest insertion for an almost-always-reject
     if (
       this.slowest.length === SLOWEST_COUNT &&
       sample.ms <= this.slowest[0].ms
@@ -175,7 +153,6 @@ export class LoadProfiler {
           content = await dataStore.read(uri);
           return content;
         } finally {
-          // a read that rejects must settle too, or it stays in flight for good
           this.readSettled(start, content?.length ?? 0);
         }
       },
@@ -186,30 +163,19 @@ export class LoadProfiler {
     };
   }
 
-  /**
-   * Observer to pass to `createMarkdownParser`.
-   */
   readonly onParse = (sample: ParseSample): void => this.recordParse(sample);
 
   /**
-   * A copy-pasteable block for issue reports.
+   * Each instant between {@link start} and {@link stop} goes to exactly one
+   * of three lines, which add up to the wall clock:
    *
-   * Reads overlap one another and the parses, so their latencies are not
-   * summed. Instead each instant between {@link start} and {@link stop} goes to
-   * exactly one of three lines, which add up to the wall clock:
-   *
-   * - `markdown parse`: a parse is running. Parses are synchronous, so they
-   *   never overlap one another and nothing else on the thread runs meanwhile.
+   * - `markdown parse`: a parse is running.
    * - `file read`: no parse is running and at least one read is in flight. A
    *   read is in flight until its result is back on the thread, so this
    *   includes waiting for a thread kept busy by something else.
-   * - `unaccounted`: neither — Foam's other load work, such as listing files and
-   *   building the graph, or the thread busy elsewhere with no read pending.
+   * - `unaccounted`: neither.
    *
    * The `slowest` read is the latency of a single read.
-   *
-   * @param extra additional lines to append, e.g. host-specific measurements
-   * that `@foam/core` cannot take itself (heap usage, event loop lag)
    */
   formatReport(extra: Record<string, string> = {}): string {
     const stats = this.getStats();
@@ -261,8 +227,6 @@ export class LoadProfiler {
       }
     }
 
-    // parse cost grows super-linearly with note size (remark-parse v8), so a
-    // single huge note can dominate the whole load — call it out explicitly
     const worst = stats.slowest[0];
     if (worst && stats.parse.totalMs > 0) {
       const share = Math.round((worst.ms / stats.parse.totalMs) * 100);

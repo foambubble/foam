@@ -55,7 +55,7 @@ In `foam-vscode`:
 
 The unit and e2e runners ignore extra arguments — you cannot run a single test, only the whole suite. `test:ui` takes file paths.
 
-Lint is oxlint (`yarn lint`; the pre-push hook runs it too). Formatting is Prettier with the config in the root `package.json`.
+Lint is oxlint and formatting is Prettier (`yarn format`, with the config in the root `package.json`). `yarn lint` checks both, and the pre-push hook runs it.
 
 ## Testing
 
@@ -88,6 +88,7 @@ Some of these are checks, and a failing check says what to do instead. When the 
 | `foam-core` imports no Node built-ins; `foam-vscode` uses `workspace.fs`, and its domain folders don't import `vscode` | `no-restricted-imports`       |
 | Every lint rule is an error or off, and no disable directive is unused                                                 | the `lint` scripts' flags     |
 | Strict TypeScript in `foam-core` (its tests too), `foam-cli` and `foam-mcp`                                            | `tsc`                         |
+| TypeScript is formatted by Prettier (`yarn format`)                                                                    | `yarn format:check`           |
 | "Workspace", never "vault" (Obsidian's term)                                                                           | CI: _Spell Check with Typos_  |
 
 **`packages/foam-core` is the platform-agnostic core.** No `vscode` import. No Node `path` — it runs in browser and React Native too, so use the POSIX-safe helpers in `src/utils/path.ts` (`relativeTo`, `joinPath`, `getBasename`, `getExtension`, `getDirectory`). vm-dependent scripting exports (`TemplateLoader`, `resolveDailyNote`, `noteCreate`, `renderJsQuery`) live behind the `@foam/core/scripting` subpath to keep the main barrel bundler-safe.

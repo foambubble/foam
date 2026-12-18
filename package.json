@@ -22,7 +22,7 @@
     "test:unit": "lerna run test:unit",
     "test:e2e": "lerna run test:e2e",
     "bench": "yarn workspaces run bench",
-    "lint": "lerna run lint && yarn test:lint-rules",
+    "lint": "lerna run lint && yarn test:lint-rules && yarn format:check",
     "test:lint-rules": "node --test scripts/oxlint/foam-plugin.test.mjs",
     "format": "prettier --write \"**/*.ts\"",
     "format:check": "prettier --check \"**/*.ts\"",

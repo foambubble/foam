@@ -6,6 +6,8 @@ Foam uses [Changesets](https://github.com/changesets/changesets) to manage versi
 
 Fragments are written at release time, reconstructed from the history on `main` since the last release: see [Generating fragments from git history](#generating-fragments-from-git-history). A pull request may carry one, but doesn't need to: whatever is missing gets written then.
 
+A fragment names packages by their workspace name (`@foam/cli`, `@foam/core`), not the name they publish under (`foam-cli`, `foam-core`): `changeset version` resolves names against the workspace and fails on the others.
+
 ### ⚠️ Changes to `@foam/core` must also bump its dependents
 
 `foam-vscode` and `@foam/cli` both **bundle** `@foam/core` at build time (esbuild inlines it), and both declare it as a `devDependency` — not a runtime `dependency`. Because of that, Changesets' automatic internal-dependency bumping (`updateInternalDependencies`) does **not** cascade a `@foam/core` bump to them. It won't add the fragments for you.

@@ -71,6 +71,7 @@ Lint is oxlint and formatting is Prettier (`yarn format`, with the config in the
 - Set up and tear down inside the test case rather than `beforeEach`, unless that's genuinely clearer.
 - Name test cases after the behavior being verified — they document expected behavior. Cover happy paths and edge cases.
 - When several tests fail, read them all, then fix only the first. Re-run and repeat.
+- To show a change working in a real VS Code window, and leave evidence a reviewer can look at instead of the code, follow [.claude/skills/verify-foam/SKILL.md](.claude/skills/verify-foam/SKILL.md) (`yarn verify-foam`). It complements tests; it doesn't replace them.
 - Performance-sensitive paths have `*.bench.ts` benchmarks (`yarn bench`). CI compares against a cached baseline and fails on a 2x regression; there is no committed baseline file to update.
 
 ## Conventions with teeth

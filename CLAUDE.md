@@ -19,7 +19,9 @@ Defined in `.claude/skills/`:
 
 - `/write-spec <issue-number|problem statement>` — the spec procedure AGENTS.md points at. Given an issue it commits the spec on `<type>/<slug>`; given an idea it writes to `specs.local/` instead. It never pushes or opens a PR locally.
 
-`.github/workflows/spec.yml` runs the same skill unattended when an issue is labelled `agent:spec` — there, and only there, it pushes the branch, opens a draft PR, and removes the label.
+- `/verify-foam` — drives a VS Code window running this checkout's Foam through `yarn verify-foam`, and leaves a report of screenshots, accessibility snapshots and `foam` CLI output for review. Its feature map has a runnable journey per user-facing feature.
+
+`.github/workflows/spec.yml` runs the write-spec skill unattended when an issue is labelled `agent:spec` — there, and only there, it pushes the branch, opens a draft PR, and removes the label.
 
 ## Permissions
 

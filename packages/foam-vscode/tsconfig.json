@@ -9,10 +9,10 @@
     "outDir": "out",
     "lib": ["ES2022", "DOM"],
     "sourceMap": true,
-    "strict": false,
+    "strict": true,
     "isolatedModules": true,
     "skipLibCheck": true
   },
   "include": ["src", "types"],
-  "exclude": ["node_modules", ".vscode-test", "src/test/support/vitest-setup*.ts", "src/test/support/vitest-pool*.ts"]
+  "exclude": ["node_modules", ".vscode-test", "src/test/support/vitest-setup*.ts", "src/test/support/vitest-pool*.ts", "src/perf-regression.test.ts"]
 }

@@ -38,6 +38,8 @@ jobs:
           key: ${{ runner.os }}-${{ hashFiles('**/yarn.lock') }}-${{ secrets.CACHE_VERSION }}
       - name: Install Dependencies
         run: yarn
+      - name: Build Packages
+        run: yarn build
       - name: Lint every package and check formatting
         run: yarn lint
 

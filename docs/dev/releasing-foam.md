@@ -102,7 +102,7 @@ Nothing in CI enforces any of this; it's a review-time and release-time responsi
    - `yarn version-packages`
 5. Review and commit the result
    - Inspect the generated `CHANGELOG.md` and version bumps
-   - Update `./packages/foam-vscode/WHATS_NEW.md` if the release has something users should act on or learn to use. It is shown on update when its _content hash_ changes, so leaving it untouched shows nothing — appropriate for a release with no new features.
+   - Update `./packages/foam-vscode/WHATS_NEW.md` only for a new feature big enough to show every user. It is shown on update when its _content hash_ changes, so leaving it untouched shows nothing — right for a release with no such feature. A behavior change users have to act on belongs in the changelog, not there.
    - `git add -A && git commit -m "Release"`
    - `yarn tag-release` - Create per-package tags (`vscode@<version>`, `cli@<version>`, `core@<version>`):
      - The script reads each package's current version from `package.json`, skips any tag that already exists, and prints the command to push the new ones.

@@ -1,0 +1,244 @@
+import { execFileSync } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { URI } from '../model/uri';
+import { createGitignoreMatcher } from './gitignore';
+
+const sorted = (paths: string[]) =>
+  [...paths].sort((a, b) => a.localeCompare(b));
+
+interface Case {
+  name: string;
+  gitignore: Record<string, string>;
+  files: string[];
+  ignored: string[];
+}
+
+/** The files among `files` that git ignores in a fresh repository holding `gitignore`. */
+function ignoredByGit({ gitignore, files }: Case): string[] {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'foam-gitignore-'));
+  try {
+    execFileSync('git', ['init', '-q'], { cwd: dir });
+    const contents = {
+      ...Object.fromEntries(files.map(f => [f, ''])),
+      ...gitignore,
+    };
+    for (const [file, content] of Object.entries(contents)) {
+      fs.mkdirSync(path.dirname(path.join(dir, file)), { recursive: true });
+      fs.writeFileSync(path.join(dir, file), content);
+    }
+    const listed = execFileSync(
+      'git',
+      [
+        '-c',
+        `core.excludesFile=${path.join(dir, 'no-global-excludes')}`,
+        'ls-files',
+        '--others',
+        '--ignored',
+        '--exclude-standard',
+        '-z',
+      ],
+      { cwd: dir, encoding: 'utf8' }
+    );
+    return sorted(listed.split('\0').filter(f => files.includes(f)));
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+function ignoredByFoam({ gitignore, files }: Case): string[] {
+  const root = URI.file('/workspace');
+  const isIgnored = createGitignoreMatcher(
+    root,
+    Object.entries(gitignore).map(([file, content]) => ({
+      uri: root.joinPath(file),
+      content,
+    }))
+  );
+  return sorted(files.filter(isIgnored));
+}
+
+const patternCases: Case[] = [
+  {
+    name: 'a pattern with no slash matches at any depth',
+    gitignore: { '.gitignore': 'draft.md\n' },
+    files: ['draft.md', 'notes/draft.md', 'notes/deep/draft.md', 'notes/a.md'],
+    ignored: ['draft.md', 'notes/deep/draft.md', 'notes/draft.md'],
+  },
+  {
+    name: 'a leading slash anchors the pattern to the folder of the .gitignore',
+    gitignore: { '.gitignore': '/draft.md\n' },
+    files: ['draft.md', 'notes/draft.md'],
+    ignored: ['draft.md'],
+  },
+  {
+    name: 'a slash in the middle anchors the pattern too',
+    gitignore: { '.gitignore': 'notes/draft.md\n' },
+    files: ['notes/draft.md', 'other/notes/draft.md'],
+    ignored: ['notes/draft.md'],
+  },
+  {
+    name: 'a pattern naming a folder leaves out everything in it',
+    gitignore: { '.gitignore': 'generated\n' },
+    files: ['generated/a.md', 'generated/deep/b.md', 'notes/generated/c.md'],
+    ignored: ['generated/a.md', 'generated/deep/b.md', 'notes/generated/c.md'],
+  },
+  {
+    name: 'a trailing slash matches folders only',
+    gitignore: { '.gitignore': 'out/\n' },
+    files: ['out/a.md', 'notes/out/b.md', 'other/out'],
+    ignored: ['notes/out/b.md', 'out/a.md'],
+  },
+  {
+    name: '* matches within one path segment',
+    gitignore: { '.gitignore': 'notes/*.md\n*.tmp.md\n' },
+    files: ['notes/a.md', 'notes/sub/b.md', 'c.tmp.md', 'deep/d.tmp.md'],
+    ignored: ['c.tmp.md', 'deep/d.tmp.md', 'notes/a.md'],
+  },
+  {
+    name: '? matches one character',
+    gitignore: { '.gitignore': 'draft?.md\n' },
+    files: ['draft1.md', 'draft10.md', 'draft.md'],
+    ignored: ['draft1.md'],
+  },
+  {
+    name: '[...] matches a character in the set, [!...] one outside it',
+    gitignore: { '.gitignore': 'draft[0-9].md\nnote[!a].md\n' },
+    files: ['draft1.md', 'drafta.md', 'notea.md', 'noteb.md'],
+    ignored: ['draft1.md', 'noteb.md'],
+  },
+  {
+    name: 'a leading **/ matches in every folder',
+    gitignore: { '.gitignore': '**/logs\n' },
+    files: ['logs/a.md', 'deep/er/logs/b.md', 'logbook.md'],
+    ignored: ['deep/er/logs/b.md', 'logs/a.md'],
+  },
+  {
+    name: '/**/ matches zero or more folders',
+    gitignore: { '.gitignore': 'a/**/b.md\n' },
+    files: ['a/b.md', 'a/x/y/b.md', 'x/a/b.md'],
+    ignored: ['a/b.md', 'a/x/y/b.md'],
+  },
+  {
+    name: 'a trailing /** matches everything inside, and ! can re-include from it',
+    gitignore: { '.gitignore': 'docs/**\n!docs/keep.md\n' },
+    files: ['docs/a.md', 'docs/keep.md', 'docs/deep/b.md'],
+    ignored: ['docs/a.md', 'docs/deep/b.md'],
+  },
+  {
+    name: 'comments and blank lines match nothing',
+    gitignore: { '.gitignore': '# draft.md\n\n   \n' },
+    files: ['draft.md', '# draft.md'],
+    ignored: [],
+  },
+  {
+    name: '! re-includes a file an earlier pattern ignored',
+    gitignore: { '.gitignore': '*.md\n!keep.md\n' },
+    files: ['a.md', 'keep.md', 'notes/keep.md', 'notes/b.md'],
+    ignored: ['a.md', 'notes/b.md'],
+  },
+  {
+    name: 'the last matching pattern decides',
+    gitignore: { '.gitignore': '!keep.md\n*.md\n' },
+    files: ['keep.md', 'a.md'],
+    ignored: ['a.md', 'keep.md'],
+  },
+  {
+    name: '! cannot re-include a file inside an ignored folder',
+    gitignore: { '.gitignore': 'archive/\n!archive/keep.md\n' },
+    files: ['archive/keep.md', 'archive/a.md'],
+    ignored: ['archive/a.md', 'archive/keep.md'],
+  },
+  {
+    name: 'a backslash makes a leading # or ! literal',
+    gitignore: { '.gitignore': '\\#hash.md\n\\!bang.md\n' },
+    files: ['#hash.md', '!bang.md', 'hash.md', 'bang.md'],
+    ignored: ['!bang.md', '#hash.md'],
+  },
+  {
+    name: 'trailing spaces are dropped unless escaped with a backslash',
+    gitignore: { '.gitignore': 'spaces.md   \nspace.md\\ \n' },
+    files: ['spaces.md', 'space.md', 'space.md '],
+    ignored: ['space.md ', 'spaces.md'],
+  },
+  {
+    name: 'CRLF line endings',
+    gitignore: { '.gitignore': 'draft.md\r\n/build\r\n' },
+    files: ['draft.md', 'build/a.md'],
+    ignored: ['build/a.md', 'draft.md'],
+  },
+];
+
+const nestedCases: Case[] = [
+  {
+    name: 'patterns in a nested .gitignore apply only inside its folder',
+    gitignore: { 'notes/.gitignore': 'drafts/\n' },
+    files: ['notes/drafts/a.md', 'drafts/b.md'],
+    ignored: ['notes/drafts/a.md'],
+  },
+  {
+    name: 'patterns in a nested .gitignore are relative to its folder',
+    gitignore: { 'notes/.gitignore': '/a.md\nsub/b.md\n' },
+    files: [
+      'notes/a.md',
+      'a.md',
+      'notes/sub/a.md',
+      'notes/sub/b.md',
+      'sub/b.md',
+    ],
+    ignored: ['notes/a.md', 'notes/sub/b.md'],
+  },
+  {
+    name: 'a deeper .gitignore can re-include what a shallower one ignores',
+    gitignore: {
+      '.gitignore': '*.log.md\nprivate/\n',
+      'notes/.gitignore': '!keep.log.md\n!private/\n',
+    },
+    files: [
+      'keep.log.md',
+      'notes/keep.log.md',
+      'notes/other.log.md',
+      'private/a.md',
+      'notes/private/b.md',
+    ],
+    ignored: ['keep.log.md', 'notes/other.log.md', 'private/a.md'],
+  },
+  {
+    name: 'a .gitignore inside an ignored folder is not read',
+    gitignore: { '.gitignore': 'notes/\n', 'notes/.gitignore': '!a.md\n' },
+    files: ['notes/a.md', 'notes/b.md'],
+    ignored: ['notes/a.md', 'notes/b.md'],
+  },
+];
+
+describe('which files a .gitignore leaves out, as git decides it', () => {
+  it.each(patternCases)('$name', c => {
+    expect(ignoredByGit(c)).toEqual(sorted(c.ignored));
+    expect(ignoredByFoam(c)).toEqual(ignoredByGit(c));
+  });
+});
+
+describe('nested .gitignore files, as git applies them', () => {
+  it.each(nestedCases)('$name', c => {
+    expect(ignoredByGit(c)).toEqual(sorted(c.ignored));
+    expect(ignoredByFoam(c)).toEqual(ignoredByGit(c));
+  });
+});
+
+describe('createGitignoreMatcher', () => {
+  it('ignores nothing without .gitignore files', () => {
+    const isIgnored = createGitignoreMatcher(URI.file('/workspace'), []);
+
+    expect(isIgnored('notes/a.md')).toBe(false);
+  });
+
+  it('skips a .gitignore that is not under the root', () => {
+    const root = URI.file('/workspace');
+    const isIgnored = createGitignoreMatcher(root, [
+      { uri: URI.file('/elsewhere/.gitignore'), content: '*.md\n' },
+    ]);
+
+    expect(isIgnored('notes/a.md')).toBe(false);
+  });
+});

@@ -11,6 +11,7 @@ import {
   window,
   workspace,
   WorkspaceEdit,
+  WorkspaceFolder,
   MarkdownString,
 } from 'vscode';
 import { getExcerpt, stripFrontMatter, stripImages } from '@foam/core';
@@ -18,6 +19,7 @@ import { isSome } from '@foam/core';
 import { fromVsCodeUri, toVsCodeUri } from '../utils/vsc-utils';
 import { asAbsoluteUri, FoamWorkspace, URI } from '@foam/core';
 import { getFoamVsCodeConfig } from '../config';
+import { readGitignoreFiles } from './gitignore';
 import {
   GenericDataStore,
   GlobMatcher,
@@ -342,7 +344,8 @@ export function asAbsoluteWorkspaceUri(uriOrPath: URI | string): URI {
 
 export async function createMatcherAndDataStore(
   includes: string[],
-  excludes: string[]
+  excludes: string[],
+  excludeGitIgnore = false
 ): Promise<{
   matcher: IMatcher;
   dataStore: IDataStore;
@@ -384,17 +387,20 @@ export async function createMatcherAndDataStore(
     }
   }
 
+  const excludePatternFor = (folder: WorkspaceFolder) => {
+    const folderExcludes = excludePatterns.get(folder.name)!;
+    return folderExcludes.length > 0
+      ? new RelativePattern(folder.uri, `{${folderExcludes.join(',')}}`)
+      : null;
+  };
+
   const listFiles = async () => {
     // Not `push(...uris)`: V8 overflows the call stack spreading ~125k arguments.
     const allFiles: Uri[] = [];
 
     for (const folder of folders) {
       const folderIncludes = includePatterns.get(folder.name)!;
-      const folderExcludes = excludePatterns.get(folder.name)!;
-      const excludePattern =
-        folderExcludes.length > 0
-          ? new RelativePattern(folder.uri, `{${folderExcludes.join(',')}}`)
-          : null;
+      const excludePattern = excludePatternFor(folder);
 
       if (folderIncludes.length === 0) {
         continue;
@@ -466,11 +472,16 @@ export async function createMatcherAndDataStore(
     fileExists
   );
   const matcher = new GlobMatcher(
-    folders.map(folder => ({
-      uri: fromVsCodeUri(folder.uri),
-      include: includePatterns.get(folder.name)!,
-      exclude: excludePatterns.get(folder.name)!,
-    }))
+    await Promise.all(
+      folders.map(async folder => ({
+        uri: fromVsCodeUri(folder.uri),
+        include: includePatterns.get(folder.name)!,
+        exclude: excludePatterns.get(folder.name)!,
+        gitignore: excludeGitIgnore
+          ? await readGitignoreFiles(folder.uri, excludePatternFor(folder))
+          : [],
+      }))
+    )
   );
 
   return { matcher, dataStore, includePatterns, excludePatterns };

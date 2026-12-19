@@ -7,6 +7,7 @@ import {
 interface FoamConfigData {
   filesInclude: string[];
   filesExclude: string[];
+  excludeGitIgnore: boolean;
   defaultNoteExtension: string;
   notesExtensions: string[];
   attachmentExtensions: string[];
@@ -39,6 +40,9 @@ class StaticFoamConfig implements IFoamConfig {
   }
   getFilesExclude() {
     return this.data.filesExclude;
+  }
+  getExcludeGitIgnore() {
+    return this.data.excludeGitIgnore;
   }
   getDefaultNoteExtension() {
     return this.data.defaultNoteExtension;
@@ -200,6 +204,7 @@ export function foamConfigFromVsCodeSettings(settings: unknown): IFoamConfig {
   return new StaticFoamConfig({
     filesInclude: getStringArray(raw, 'foam.files.include', ['**/*']),
     filesExclude,
+    excludeGitIgnore: getBoolean(raw, 'explorer.excludeGitIgnore', false),
     defaultNoteExtension,
     notesExtensions,
     attachmentExtensions: (

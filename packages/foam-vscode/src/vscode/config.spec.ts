@@ -158,3 +158,15 @@ describe('VsCodeFoamConfig — files exclude', () => {
     );
   });
 });
+
+describe('VsCodeFoamConfig — gitignore', () => {
+  it('does not exclude gitignored files by default', () => {
+    expect(Config.getExcludeGitIgnore()).toBe(false);
+  });
+
+  it('excludes gitignored files when explorer.excludeGitIgnore is on', async () => {
+    await withModifiedConfiguration('explorer.excludeGitIgnore', true, () => {
+      expect(Config.getExcludeGitIgnore()).toBe(true);
+    });
+  });
+});

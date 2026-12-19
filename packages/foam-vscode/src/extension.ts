@@ -29,6 +29,7 @@ import { VsCodeWatcher } from './vscode/services/watcher';
 import { createMarkdownParser } from '@foam/core';
 import VsCodeBasedParserCache from './vscode/services/cache';
 import { createMatcherAndDataStore } from './vscode/services/editor';
+import { promptReloadOnGitignoreChange } from './vscode/services/gitignore';
 import { buildWorkspaceWatchGlob } from './vscode/utils/watch-glob';
 import { OllamaEmbeddingProvider } from './ai/providers/ollama/ollama-provider';
 import { initTelemetry } from './vscode/services/telemetry';
@@ -67,18 +68,25 @@ export async function activate(context: ExtensionContext) {
 
     const includes = Config.getFilesInclude();
     const excludes = Config.getFilesExclude();
+    const excludeGitIgnore = Config.getExcludeGitIgnore();
     const {
       matcher,
       dataStore: rawDataStore,
       includePatterns,
       excludePatterns,
-    } = await createMatcherAndDataStore(includes, excludes);
+    } = await createMatcherAndDataStore(includes, excludes, excludeGitIgnore);
 
     Logger.info('Loading from directories:');
     for (const folder of workspace.workspaceFolders) {
       Logger.info('- ' + folder.uri.fsPath);
       Logger.info('  Include: ' + includePatterns.get(folder.name)!.join(','));
       Logger.info('  Exclude: ' + excludePatterns.get(folder.name)!.join(','));
+    }
+    if (excludeGitIgnore) {
+      Logger.info(
+        'Also excluding what .gitignore files ignore (explorer.excludeGitIgnore)'
+      );
+      context.subscriptions.push(promptReloadOnGitignoreChange());
     }
 
     const notesExtensions = Config.getNotesExtensions();
@@ -226,6 +234,7 @@ export async function activate(context: ExtensionContext) {
             'foam.files.attachmentExtensions',
             'foam.files.noteExtensions',
             'foam.files.defaultNoteExtension',
+            'explorer.excludeGitIgnore',
           ].some(setting => e.affectsConfiguration(setting))
         ) {
           window.showInformationMessage(

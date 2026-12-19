@@ -155,6 +155,20 @@ describe('reading Foam settings from .vscode/settings.json', () => {
     expect(config.getFilesExclude()).not.toContain('**/*.md');
   });
 
+  it('does not exclude gitignored files unless explorer.excludeGitIgnore is on', () => {
+    expect(foamConfigFromVsCodeSettings({}).getExcludeGitIgnore()).toBe(false);
+    expect(
+      foamConfigFromVsCodeSettings({
+        'explorer.excludeGitIgnore': true,
+      }).getExcludeGitIgnore()
+    ).toBe(true);
+    expect(
+      foamConfigFromVsCodeSettings({
+        'explorer.excludeGitIgnore': 'yes',
+      }).getExcludeGitIgnore()
+    ).toBe(false);
+  });
+
   it('ignores values of the wrong type', () => {
     const config = foamConfigFromVsCodeSettings({
       'foam.openDailyNote.directory': 42,

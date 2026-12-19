@@ -15,6 +15,7 @@ import {
   Config,
   DefaultFoamConfig,
   cascadeFoamConfig,
+  GitignoreFile,
 } from '@foam/core';
 import { readFoamConfig } from './config';
 import { GlobMatcher } from './glob-matcher';
@@ -142,6 +143,22 @@ const isPresent = (fsPath: string) =>
     () => false
   );
 
+async function readGitignoreFiles(
+  rootDir: string,
+  excludedPaths: string[]
+): Promise<GitignoreFile[]> {
+  const files: string[] = [];
+  await collectFiles(rootDir, files, excludedPaths);
+  return Promise.all(
+    files
+      .filter(file => path.basename(file) === '.gitignore')
+      .map(async file => ({
+        uri: URI.file(file),
+        content: await fs.readFile(file, 'utf8'),
+      }))
+  );
+}
+
 async function collectFiles(
   dir: string,
   files: string[],
@@ -196,23 +213,24 @@ export async function loadWorkspaceFromDirectory(
   );
   Config.setDefaultConfig(foamConfig);
 
+  const excludedPaths = [
+    ...new Set(
+      (options.excludedPaths ?? []).map(excludedPath =>
+        path.resolve(excludedPath)
+      )
+    ),
+  ];
+
   const matcher = new GlobMatcher(
     Config.getFilesInclude(),
     Config.getFilesExclude(),
-    rootUri
+    rootUri,
+    Config.getExcludeGitIgnore()
+      ? await readGitignoreFiles(rootDir, excludedPaths)
+      : []
   );
 
-  const dataStore = new NodeFileDataStore(
-    rootDir,
-    [
-      ...new Set(
-        (options.excludedPaths ?? []).map(excludedPath =>
-          path.resolve(excludedPath)
-        )
-      ),
-    ],
-    matcher
-  );
+  const dataStore = new NodeFileDataStore(rootDir, excludedPaths, matcher);
 
   const noteExtensions = options.noteExtensions ?? Config.getNotesExtensions();
   const parser = createMarkdownParser();

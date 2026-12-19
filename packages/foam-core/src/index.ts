@@ -28,6 +28,7 @@ export {
   SubstringExcludeMatcher,
 } from './services/datastore';
 export { GlobMatcher, PlaceholderMatcher } from './services/glob-matcher';
+export type { GitignoreFile } from './services/gitignore';
 export type { GlobMatcherRoot } from './services/glob-matcher';
 export {
   createMarkdownParser,

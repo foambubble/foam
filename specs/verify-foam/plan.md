@@ -72,7 +72,9 @@ with the step number, so the folder sorts in run order.
 | `open-file <path>`                           | `openFile`                                                                                                          |
 | `type <text>` / `press <key>`                | `page.keyboard`; key names are Playwright's (`Enter`, `ControlOrMeta+S`)                                            |
 | `click --role R --name N [--webview SEL]`    | `getByRole` in the page, or in `webview(SEL)`                                                                       |
+| `click-text <text>`                          | `clickText`: puts the cursor on text in the editor, for F2 and the like                                             |
 | `hover <text>`                               | `hoverText`                                                                                                         |
+| `wait --role R --name N [--webview SEL]`     | waits for an element, so a capture doesn't catch the window mid-draw                                               |
 | `reload`                                     | `reload`                                                                                                            |
 | `screenshot <name>`                          | `NN-<name>.png`                                                                                                     |
 | `snapshot <name> [--role --name --webview]`  | `ariaSnapshot()` of the window, an element or a webview's body, to `NN-<name>.aria.yml`; also printed              |
@@ -132,8 +134,9 @@ can't see, and a stale bundle is the easiest false pass.
 - Fixture → one, committed next to the skill. `open` also takes any folder.
 - Window size → VS Code's default; see Approach. Screenshots differ between
   machines, which is acceptable for evidence that isn't compared by pixel.
-- No `wait` action unless the proof runs need one: `snapshot` and `click`
-  already wait for their element.
+- `wait` and `click-text` were added during the proof runs. A snapshot
+  taken straight after expanding a view caught the tree with no rows, and
+  the rename journey needed the cursor on a wikilink before F2.
 
 ## Risks
 

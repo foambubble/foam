@@ -106,6 +106,26 @@ const ACTIONS: Record<string, Action> = {
       await root.getByRole(target.role as Role, { name: target.name }).click();
     },
   },
+  wait: {
+    usage:
+      'wait --role R --name N [--webview SEL]    wait until an element is shown, up to 10 s',
+    positionals: 0,
+    target: true,
+    run: async ({ window, target }) => {
+      if (!target.role) throw new UsageError('wait needs --role');
+      const root = await targetRoot(window, target);
+      await root
+        .getByRole(target.role as Role, { name: target.name })
+        .first()
+        .waitFor();
+    },
+  },
+  'click-text': {
+    usage:
+      'click-text <text>           click text in the editor, putting the cursor there',
+    positionals: 1,
+    run: ({ window, positionals }) => window.clickText(positionals[0]),
+  },
   hover: {
     usage: 'hover <text>                move the mouse over text in the editor',
     positionals: 1,

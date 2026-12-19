@@ -167,6 +167,8 @@ export class VSCodeWindow {
       .click();
     await this.page
       .getByRole('tab', { name: new RegExp(`^${escapeRegExp(name)}`) })
+      // the file may be open in more than one editor group
+      .first()
       .waitFor();
   }
 
@@ -207,6 +209,17 @@ export class VSCodeWindow {
 
   /** Moves the mouse over the first `text` drawn in the focused editor. */
   async hoverText(text: string) {
+    const { x, y } = await this.textCenter(text);
+    await this.page.mouse.move(x, y);
+  }
+
+  /** Clicks the first `text` drawn in the focused editor, putting the cursor there. */
+  async clickText(text: string) {
+    const { x, y } = await this.textCenter(text);
+    await this.page.mouse.click(x, y);
+  }
+
+  private async textCenter(text: string): Promise<{ x: number; y: number }> {
     const box = await this.page.evaluate(text => {
       const editor = document.activeElement?.closest('[role="code"]');
       const lines = editor
@@ -236,7 +249,7 @@ export class VSCodeWindow {
       return null;
     }, text);
     if (!box) throw new Error(`"${text}" is not drawn in the focused editor`);
-    await this.page.mouse.move(box.x, box.y);
+    return box;
   }
 
   /** The webview frame whose document contains `selector`. */

@@ -116,11 +116,24 @@ function renderWarnings(warnings: string[]): string {
 }
 
 const CURRENT_SENTINEL = '$current';
+const MATCHES_NOTHING: QueryFilter = { not: {} };
+
+function usesCurrentSentinel(filter: QueryFilter): boolean {
+  if (typeof filter === 'string') {
+    return false;
+  }
+  return (
+    filter.links_to === CURRENT_SENTINEL ||
+    filter.links_from === CURRENT_SENTINEL ||
+    (filter.and ?? []).some(usesCurrentSentinel) ||
+    (filter.or ?? []).some(usesCurrentSentinel) ||
+    (filter.not !== undefined && usesCurrentSentinel(filter.not))
+  );
+}
 
 function resolveCurrentSentinel(
   filter: QueryFilter,
-  currentResource: URI | null | undefined,
-  warnings: string[]
+  currentResource: URI
 ): QueryFilter {
   if (typeof filter === 'string') {
     return filter;
@@ -128,32 +141,21 @@ function resolveCurrentSentinel(
   const resolved = { ...filter };
   for (const key of ['links_to', 'links_from'] as const) {
     if (resolved[key] === CURRENT_SENTINEL) {
-      if (currentResource) {
-        resolved[key] = currentResource;
-      } else {
-        warnings.push(
-          `Filter uses <code>${CURRENT_SENTINEL}</code> but no note is currently active — no results will be shown`
-        );
-        resolved[key] = undefined;
-      }
+      resolved[key] = currentResource;
     }
   }
   if (resolved.and) {
     resolved.and = resolved.and.map(f =>
-      resolveCurrentSentinel(f, currentResource, warnings)
+      resolveCurrentSentinel(f, currentResource)
     );
   }
   if (resolved.or) {
     resolved.or = resolved.or.map(f =>
-      resolveCurrentSentinel(f, currentResource, warnings)
+      resolveCurrentSentinel(f, currentResource)
     );
   }
   if (resolved.not) {
-    resolved.not = resolveCurrentSentinel(
-      resolved.not,
-      currentResource,
-      warnings
-    );
+    resolved.not = resolveCurrentSentinel(resolved.not, currentResource);
   }
   return resolved;
 }
@@ -299,14 +301,17 @@ export function renderDqlQuery(
 
   let descriptor = parsed as unknown as QueryDescriptor;
 
-  if (descriptor.filter) {
+  if (descriptor.filter && usesCurrentSentinel(descriptor.filter)) {
+    if (!currentResource) {
+      warnings.push(
+        `Filter uses <code>${CURRENT_SENTINEL}</code> but no note is currently active — no results will be shown`
+      );
+    }
     descriptor = {
       ...descriptor,
-      filter: resolveCurrentSentinel(
-        descriptor.filter,
-        currentResource,
-        warnings
-      ),
+      filter: currentResource
+        ? resolveCurrentSentinel(descriptor.filter, currentResource)
+        : MATCHES_NOTHING,
     };
   }
 

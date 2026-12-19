@@ -332,3 +332,53 @@ describe('renderDqlQuery — column header labels', () => {
     expect(html).toContain('Unknown select field');
   });
 });
+
+describe('renderDqlQuery — $current', () => {
+  it('matches no note when the filter uses $current and no note is active', () => {
+    const { workspace, graph } = makeWorkspaceAndGraph([
+      createTestNote({ uri: '/alpha.md', title: 'Alpha' }),
+      createTestNote({ uri: '/beta.md', title: 'Beta' }),
+    ]);
+
+    const { html } = renderDqlQuery(
+      `filter:\n  links_to: $current\nselect: [title]`,
+      { workspace, graph, toHref: uri => uri.path }
+    );
+
+    expect(html).toContain('no note is currently active');
+    expect(html).not.toContain('Alpha');
+    expect(html).not.toContain('Beta');
+  });
+
+  it('matches no note when the unresolved $current sits under a not', () => {
+    const { workspace, graph } = makeWorkspaceAndGraph([
+      createTestNote({ uri: '/alpha.md', title: 'Alpha' }),
+      createTestNote({ uri: '/beta.md', title: 'Beta' }),
+    ]);
+
+    const { html } = renderDqlQuery(
+      `filter:\n  not:\n    links_to: $current\nselect: [title]`,
+      { workspace, graph, toHref: uri => uri.path }
+    );
+
+    expect(html).toContain('no note is currently active');
+    expect(html).not.toContain('Alpha');
+    expect(html).not.toContain('Beta');
+  });
+
+  it('matches no note when the unresolved $current is one branch of an or', () => {
+    const { workspace, graph } = makeWorkspaceAndGraph([
+      createTestNote({ uri: '/alpha.md', title: 'Alpha' }),
+      createTestNote({ uri: '/beta.md', title: 'Beta' }),
+    ]);
+
+    const { html } = renderDqlQuery(
+      `filter:\n  or:\n    - links_to: $current\n    - title: Alpha\nselect: [title]`,
+      { workspace, graph, toHref: uri => uri.path }
+    );
+
+    expect(html).toContain('no note is currently active');
+    expect(html).not.toContain('Alpha');
+    expect(html).not.toContain('Beta');
+  });
+});

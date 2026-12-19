@@ -29,6 +29,7 @@
     "watch": "lerna run watch --concurrency 20",
     "foam": "yarn workspace @foam/cli foam",
     "agent-loop": "yarn workspace @foam/agent-loop start",
+    "verify-foam": "vite-node packages/foam-vscode/src/test/ui/verify/cli.ts --",
     "prepare": "husky"
   },
   "devDependencies": {
@@ -40,6 +41,7 @@
     "oxlint": "^1.98.0",
     "oxlint-tsgolint": "^7.1.2000",
     "prettier": "^3.10.3",
+    "vite-node": "3.2.4",
     "vite-tsconfig-paths": "^6.1.1"
   },
   "engines": {

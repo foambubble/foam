@@ -1,11 +1,8 @@
-import { FoamError } from '../common/errors';
-import { LegacyDailyNoteSettings } from '../config';
 import { URI } from '../model/uri';
 import { Foam } from '../model/foam';
 import { TemplateLoader } from './template-loader';
 import { NoteCreationEngine } from './note-creation-engine';
 import { NoteCreationResult } from './note-creation-types';
-import { ignoredDailyNoteSettingsNotice } from './daily-note-location';
 import { prepareDailyNote } from './daily-note-creation';
 
 export interface ResolveDailyNoteOptions {
@@ -18,18 +15,13 @@ export interface ResolveDailyNoteOptions {
  * {@link prepareDailyNote} describes it. Loads the template, which for a
  * JavaScript template means running it in Node's `vm`.
  *
- * Refuses, with a message saying how to keep them, while `foam.openDailyNote.*`
- * settings Foam no longer reads would have placed or titled the note.
- *
  * @param templateUri The daily note template, or `undefined` when there is none
- * @param legacySettings The `foam.openDailyNote.*` settings the user set
  */
 export async function resolveDailyNote(
   date: Date,
   templateUri: URI | undefined,
   foam: Foam,
   readFile: (uri: URI) => Promise<string>,
-  legacySettings: LegacyDailyNoteSettings,
   options: ResolveDailyNoteOptions = {}
 ): Promise<NoteCreationResult> {
   const { locale = 'default', isTrusted = false } = options;
@@ -37,16 +29,6 @@ export async function resolveDailyNote(
   const template =
     templateUri &&
     (await new TemplateLoader(readFile, isTrusted).loadTemplate(templateUri));
-  const notice = ignoredDailyNoteSettingsNotice(
-    template,
-    legacySettings,
-    foam.workspace.roots
-  );
-  if (notice) {
-    throw new FoamError('invalid_input', `${notice.message} ${notice.detail}`, {
-      settings: notice.settings,
-    });
-  }
   const daily = prepareDailyNote(date, template, foam.workspace, locale);
   return new NoteCreationEngine(foam).processTemplate(
     daily.trigger,

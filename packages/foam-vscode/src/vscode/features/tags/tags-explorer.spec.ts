@@ -89,7 +89,7 @@ describe('Tags tree panel', () => {
 
     const childLabels = childTreeItems
       .filter(child => child instanceof TagItem)
-      .map(child => child.label);
+      .map(child => child.label as string);
     expect(childLabels.sort()).toEqual(['child', 'subchild']);
     expect(childTreeItems).toHaveLength(2);
   });

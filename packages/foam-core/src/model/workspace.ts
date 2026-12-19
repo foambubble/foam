@@ -560,7 +560,9 @@ export class FoamWorkspace implements IDisposable {
     fetchConcurrency: number = 256
   ): Promise<FoamWorkspace> {
     const workspace = new FoamWorkspace(roots, defaultExtension);
-    await Promise.all(providers.map(p => workspace.registerProvider(p)));
+    for (const provider of providers) {
+      workspace.registerProvider(provider);
+    }
     const files = matcher.match(await dataStore.list());
     await mapWithConcurrency(files, fetchConcurrency, f =>
       workspace.fetchAndSet(f)

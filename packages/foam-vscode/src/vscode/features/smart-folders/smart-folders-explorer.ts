@@ -51,15 +51,15 @@ export class SmartFoldersProvider extends BaseTreeProvider<Element> {
     this.disposables.push(
       vscode.commands.registerCommand(
         `foam-vscode.views.${this.providerId}.group-by:folder`,
-        () => {
-          this.groupBy.update('folder');
+        async () => {
+          await this.groupBy.update('folder');
           this.refresh();
         }
       ),
       vscode.commands.registerCommand(
         `foam-vscode.views.${this.providerId}.group-by:off`,
-        () => {
-          this.groupBy.update('off');
+        async () => {
+          await this.groupBy.update('off');
           this.refresh();
         }
       )

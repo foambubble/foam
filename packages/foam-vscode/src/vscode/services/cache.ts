@@ -165,11 +165,11 @@ export default class VsCodeBasedParserCache implements ParserCache {
 
   /** Flushes best effort: VS Code doesn't await `dispose`. */
   dispose(): void {
-    this.flush();
+    void this.flush();
   }
 
   private scheduleSync = debounce(() => {
-    this.performSync();
+    void this.performSync();
   }, 1000);
 
   private performSync(): Promise<void> {

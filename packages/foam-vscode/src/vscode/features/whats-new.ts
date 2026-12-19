@@ -54,7 +54,7 @@ export default async function activate(context: ExtensionContext) {
     .showInformationMessage(message, 'Show me', 'Dismiss')
     .then(choice => {
       if (choice === 'Show me') {
-        showWhatsNew(context.extensionUri);
+        void showWhatsNew(context.extensionUri);
       }
     });
 }

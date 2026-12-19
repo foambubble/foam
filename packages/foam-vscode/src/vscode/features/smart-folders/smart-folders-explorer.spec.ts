@@ -98,7 +98,7 @@ describe('SmartFoldersProvider', () => {
       new MapBasedMemento(),
       false
     );
-    provider.groupBy.update('off');
+    await provider.groupBy.update('off');
 
     const [folder] = (await provider.getChildren()) as SmartFolderTreeItem[];
     const children = (await provider.getChildren(folder)) as ResourceTreeItem[];
@@ -135,7 +135,7 @@ describe('SmartFoldersProvider', () => {
       new MapBasedMemento(),
       false
     );
-    provider.groupBy.update('folder');
+    await provider.groupBy.update('folder');
 
     const [folder] = (await provider.getChildren()) as SmartFolderTreeItem[];
     const children = await provider.getChildren(folder);

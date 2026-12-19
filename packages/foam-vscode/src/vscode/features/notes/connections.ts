@@ -48,7 +48,7 @@ export default async function activate(
     await provider.refresh();
   };
 
-  onActiveTabChanged();
+  void onActiveTabChanged();
   const titleMapping = {
     'all links': 'Connections - all',
     backlinks: 'Connections - backlinks',
@@ -59,37 +59,37 @@ export default async function activate(
     treeView,
     vscode.commands.registerCommand(
       `foam-vscode.views.connections.show:all-links`,
-      () => {
-        provider.show.update('all links');
-        provider.refresh();
+      async () => {
+        await provider.show.update('all links');
+        await provider.refresh();
       }
     ),
     vscode.commands.registerCommand(
       `foam-vscode.views.connections.show:backlinks`,
-      () => {
-        provider.show.update('backlinks');
-        provider.refresh();
+      async () => {
+        await provider.show.update('backlinks');
+        await provider.refresh();
       }
     ),
     vscode.commands.registerCommand(
       `foam-vscode.views.connections.show:forward-links`,
-      () => {
-        provider.show.update('forward links');
-        provider.refresh();
+      async () => {
+        await provider.show.update('forward links');
+        await provider.refresh();
       }
     ),
     vscode.commands.registerCommand(
       `foam-vscode.views.connections.include:notes-only`,
-      () => {
-        provider.include.update('notes-only');
-        provider.refresh();
+      async () => {
+        await provider.include.update('notes-only');
+        await provider.refresh();
       }
     ),
     vscode.commands.registerCommand(
       `foam-vscode.views.connections.include:all`,
-      () => {
-        provider.include.update('all');
-        provider.refresh();
+      async () => {
+        await provider.include.update('all');
+        await provider.refresh();
       }
     ),
     ...instrumentTreeView(treeView, 'connections'),

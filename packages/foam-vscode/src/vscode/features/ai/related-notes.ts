@@ -48,7 +48,7 @@ export default async function activate(
   };
 
   provider.target = getActiveTabUri(foam.workspace);
-  refreshView();
+  void refreshView();
 
   context.subscriptions.push(
     provider,

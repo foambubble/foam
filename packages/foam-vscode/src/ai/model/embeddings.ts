@@ -294,10 +294,10 @@ export class FoamEmbeddings implements IDisposable {
     if (keepMonitoring) {
       embeddings.disposables.push(
         workspace.onDidAdd(resource => {
-          embeddings.updateResource(resource.uri);
+          void embeddings.updateResource(resource.uri);
         }),
         workspace.onDidUpdate(({ new: resource }) => {
-          embeddings.updateResource(resource.uri);
+          void embeddings.updateResource(resource.uri);
         }),
         workspace.onDidDelete(resource => {
           embeddings.embeddings.delete(resource.uri.path);

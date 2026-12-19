@@ -124,7 +124,7 @@ export class ContextMemento<T> {
 }
 
 export class MapBasedMemento implements Memento {
-  get<T>(key: unknown, defaultValue?: unknown | T): T | T {
+  get<T>(key: unknown, defaultValue?: unknown | T): T {
     return (this.map.get(key as string) as T) || (defaultValue as T);
   }
   private map: Map<string, string> = new Map();

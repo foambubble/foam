@@ -57,7 +57,7 @@ describe('TestProvider', () => {
       () => workspace.list().map(r => r.uri),
       uri => new UriTreeItem(uri)
     );
-    provider.groupBy.update('folder');
+    await provider.groupBy.update('folder');
     provider.refresh();
     const result = await provider.getChildren();
     expect(result).toMatchObject([
@@ -79,7 +79,7 @@ describe('TestProvider', () => {
       () => workspace.list().map(r => r.uri),
       uri => new ResourceTreeItem(workspace.get(uri), workspace)
     );
-    provider.groupBy.update('folder');
+    await provider.groupBy.update('folder');
     provider.refresh();
     const paths = await provider.getChildren();
     const directory = paths[0];
@@ -102,7 +102,7 @@ describe('TestProvider', () => {
       () => workspace.list().map(r => r.uri),
       uri => new ResourceTreeItem(workspace.get(uri), workspace)
     );
-    provider.groupBy.update('off');
+    await provider.groupBy.update('off');
     provider.refresh();
     const result = await provider.getChildren();
     expect(result).toMatchObject([
@@ -132,7 +132,7 @@ describe('TestProvider', () => {
       () => workspace.list().map(r => r.uri),
       uri => new UriTreeItem(uri)
     );
-    provider.groupBy.update('folder');
+    await provider.groupBy.update('folder');
     provider.refresh();
     const result = await provider.getChildren();
     expect(result.length).toEqual(3);

@@ -127,29 +127,29 @@ export class TagsProvider extends FolderTreeProvider<TagTreeItem, string> {
     this.disposables.push(
       vscode.commands.registerCommand(
         `foam-vscode.views.${this.providerId}.show:all`,
-        () => {
-          this.show.update('all');
+        async () => {
+          await this.show.update('all');
           this.refresh();
         }
       ),
       vscode.commands.registerCommand(
         `foam-vscode.views.${this.providerId}.show:for-current-file`,
-        () => {
-          this.show.update('for-current-file');
+        async () => {
+          await this.show.update('for-current-file');
           this.refresh();
         }
       ),
       vscode.commands.registerCommand(
         `foam-vscode.views.${this.providerId}.group-by:folder`,
-        () => {
-          this.groupBy.update('folder');
+        async () => {
+          await this.groupBy.update('folder');
           this.refresh();
         }
       ),
       vscode.commands.registerCommand(
         `foam-vscode.views.${this.providerId}.group-by:off`,
-        () => {
-          this.groupBy.update('off');
+        async () => {
+          await this.groupBy.update('off');
           this.refresh();
         }
       )

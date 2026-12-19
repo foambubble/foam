@@ -163,7 +163,7 @@ export const bootstrap = async ({
             fetchAndSetUnlessDeleted(uri, requestedAt)
           );
           pendingChanges.set(key, next);
-          next.finally(() => {
+          void next.finally(() => {
             if (pendingChanges.get(key) === next) {
               pendingChanges.delete(key);
             }

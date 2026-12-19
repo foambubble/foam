@@ -109,15 +109,15 @@ export class PlaceholderTreeView extends GroupedResourcesTreeDataProvider {
     this.disposables.push(
       vscode.commands.registerCommand(
         `foam-vscode.views.${this.providerId}.show:all`,
-        () => {
-          this.show.update('all');
+        async () => {
+          await this.show.update('all');
           this.refresh();
         }
       ),
       vscode.commands.registerCommand(
         `foam-vscode.views.${this.providerId}.show:for-current-file`,
-        () => {
-          this.show.update('for-current-file');
+        async () => {
+          await this.show.update('for-current-file');
           this.refresh();
         }
       )

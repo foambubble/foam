@@ -162,23 +162,10 @@ export class ResourceRangeTreeItem extends BaseTreeItem {
 
 export const groupRangesByResource = async (
   workspace: FoamWorkspace,
-  items:
-    | ResourceRangeTreeItem[]
-    | Promise<ResourceRangeTreeItem[]>
-    | Promise<ResourceRangeTreeItem>[],
+  items: ResourceRangeTreeItem[],
   collapsibleState = vscode.TreeItemCollapsibleState.Collapsed
 ) => {
-  let itemsArray = [] as ResourceRangeTreeItem[];
-  if (items instanceof Promise) {
-    itemsArray = await items;
-  }
-  if (items instanceof Array && items[0] instanceof Promise) {
-    itemsArray = await Promise.all(items);
-  }
-  if (items instanceof Array && items[0] instanceof ResourceRangeTreeItem) {
-    itemsArray = items as any;
-  }
-  const byResource = groupBy(itemsArray, item => item.resource.uri.path);
+  const byResource = groupBy(items, item => item.resource.uri.path);
   const resourceItems = Object.values(byResource).map(items => {
     const resourceItem = new ResourceTreeItem(items[0].resource, workspace, {
       collapsibleState,

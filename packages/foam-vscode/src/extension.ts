@@ -169,7 +169,7 @@ export async function activate(context: ExtensionContext) {
     });
 
     const featuresPromises = features.map(feature =>
-      feature(context, foamPromise)
+      Promise.resolve(feature(context, foamPromise))
     );
 
     const foam = await foamPromise;

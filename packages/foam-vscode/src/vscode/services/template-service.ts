@@ -114,8 +114,8 @@ export async function askUserForTemplate() {
     );
   }
 
-  const items: (QuickPickItem & { templateUri: URI })[] = await Promise.all(
-    templatesMetadata.map(({ templateUri, metadata, folder, label }) => {
+  const items: (QuickPickItem & { templateUri: URI })[] = templatesMetadata.map(
+    ({ templateUri, metadata, folder, label }) => {
       const description = [
         metadata.get('name') ? metadata.get('templatePath') : undefined,
         foldersByLabel.get(label)!.size > 1 ? folder : undefined,
@@ -131,7 +131,7 @@ export async function askUserForTemplate() {
         item.detail = detail;
       }
       return item;
-    })
+    }
   );
 
   const selectedTemplate = await window.showQuickPick(items, {

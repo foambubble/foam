@@ -40,6 +40,10 @@ List 2-4 changes grouped by DOMAIN, not files. Focus on:
 
 One sentence explaining motivation (skip if obvious from title).
 
+### Shown
+
+The changed behavior, as AGENTS.md's "Show, don't explain" lists it for each kind of change: command output or log lines before and after, caller code before and after, in code blocks. For a screenshot or a GIF, put a line naming the file for the contributor to drag in. Not counted in the word limit. Omit only when nothing changes that anyone sees, such as a test-only change.
+
 ### Critical Notes
 
 ONLY include if relevant:

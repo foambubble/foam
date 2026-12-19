@@ -12,7 +12,13 @@ Guidance for coding agents working in this repository — Claude Code, Codex, Cu
 
 **Change the generator, not only its output.** Feedback on something a skill, command or script produced (a PR description, a report, release notes) also changes that skill, command or script, in the same commit, as a rule in its own words. Otherwise the next run undoes the fix.
 
-**Show, don't explain.** Present work through what a reviewer can run or compare: test output, screenshots, before and after, a diff, an interactive example. Write prose only for what no example carries.
+**Show, don't explain.** Present work through what a reviewer can run or compare, and show the behavior that changed, as whoever meets it sees it: a user, or after a refactoring, a developer. Write prose only for what no example carries.
+
+- A change in VS Code: screenshots, a GIF or a live demo of it in use.
+- A refactoring, a new API or model: the same caller code before and after, at the level of the call, not the diff.
+- A CLI change: the same command and its output, before and after.
+- Logging: what the same action logs before and after, and what the new log lets you see.
+- Documentation: the diff.
 
 **Plan before code on anything non-trivial.** Write the approach to `.agent/current-plan.md` (gitignored) before changing anything and keep it updated as work progresses. Show the plan itself, not a narration of producing it.
 
@@ -28,7 +34,7 @@ Guidance for coding agents working in this repository — Claude Code, Codex, Cu
 
 **Nothing leaves the machine unless the contributor says so.** No pushes, PRs, issues, comments, or releases unless explicitly asked for in that same exchange. Cut branches from `origin/main` (fetch first — a local `main` may carry unpushed work) and commit locally. Reading GitHub with `gh` is fine.
 
-**Close a piece of work with its state.** Say where it sits (branch, commit, pushed or not), what was verified and what wasn't (e2e, UI tests), and any judgment call you made, then give a ready-to-paste PR title and description.
+**Close a piece of work with its state.** Show the change working, as above. Say where it sits (branch, commit, pushed or not), what was verified and what wasn't (e2e, UI tests), and any judgment call you made, then give a ready-to-paste PR title and description.
 
 **Land work on `main` by rebasing, not merging.** Asked to commit a branch on `main`, rebase the branch onto local `main`, then fast-forward `main` to it — no cherry-picks, no merge commits. `git fetch . <branch>:main` does the fast-forward when no worktree has `main` checked out, and refuses anything else. Landing on local `main` is not a push.
 

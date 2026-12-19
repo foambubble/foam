@@ -431,12 +431,6 @@ export class ControlPanel extends LitElement {
     return ControlPanel._SPECIAL_TYPES.filter(t => t in this.showNodesOfType);
   }
 
-  private get _noteTypes() {
-    return Object.keys(this.showNodesOfType)
-      .filter(t => !ControlPanel._SPECIAL_TYPES.includes(t))
-      .sort();
-  }
-
   render() {
     return html`
       <div class="panel-actions">

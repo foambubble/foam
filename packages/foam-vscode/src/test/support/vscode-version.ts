@@ -1,3 +1,6 @@
+import path from 'path';
+import { downloadAndUnzipVSCode } from '@vscode/test-electron';
+
 /** The VS Code build the e2e and UI test tiers download and run. */
 export const VSCODE_TEST_VERSION = '1.136.0';
 
@@ -13,4 +16,16 @@ export function getVSCodePlatform(): string {
     default: // linux
       return process.arch === 'arm64' ? 'linux-arm64' : 'linux-x64';
   }
+}
+
+/**
+ * Downloads the pinned build into `<packageRoot>/.vscode-test`, unless it is
+ * there already, and returns the path of its executable.
+ */
+export function downloadTestVSCode(packageRoot: string): Promise<string> {
+  return downloadAndUnzipVSCode({
+    version: VSCODE_TEST_VERSION,
+    platform: getVSCodePlatform(),
+    cachePath: path.join(packageRoot, '.vscode-test'),
+  });
 }

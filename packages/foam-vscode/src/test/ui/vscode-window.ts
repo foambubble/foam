@@ -1,14 +1,6 @@
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'fs';
-import os from 'os';
+import { mkdirSync, writeFileSync } from 'fs';
 import path from 'path';
-import {
-  _electron as electron,
-  type ElectronApplication,
-  type Frame,
-  type Locator,
-  type Page,
-} from 'playwright-core';
-import { expect, inject, onTestFinished } from 'vitest';
+import type { Frame, Locator, Page } from 'playwright-core';
 
 /**
  * Settings that keep the window the same from run to run: nothing opens or
@@ -28,100 +20,88 @@ const BASE_SETTINGS: Record<string, unknown> = {
   'git.enabled': false,
 };
 
-const WINDOW_SIZE = { width: 1280, height: 800 };
-
-const clearedScreenshotDirs = new Set<string>();
-
-export interface OpenVSCodeOptions {
-  /** The workspace's files, by path relative to its root. */
-  files: Record<string, string>;
-  /** User settings, over the harness's own. */
-  settings?: Record<string, unknown>;
+/** A window's own files: its workspace, profile and extensions, under `dir`. */
+export interface VSCodeSandbox {
+  dir: string;
+  workspace: string;
+  userDataDir: string;
+  settingsFile: string;
+  settings: Record<string, unknown>;
 }
 
 /**
- * Opens a VS Code window on a new workspace holding `files`, with this
- * checkout's extension and a fresh profile, and waits for Foam to activate.
- * The window is closed and its files removed when the test finishes; if the
- * test failed, a screenshot of the window is kept first.
+ * Lays out a sandbox in `dir` and writes its user settings, `settings` over
+ * the harness's own. The workspace folder is left for the caller to fill.
  */
-export async function openVSCode(
-  options: OpenVSCodeOptions
-): Promise<VSCodeWindow> {
-  // A short base path: VS Code's IPC socket lives in the user-data dir on
-  // macOS, and a socket path over 104 characters fails with ENOTSOCK.
-  const dir = mkdtempSync(path.join(os.tmpdir(), 'foam-ui-'));
-  const workspace = path.join(dir, 'workspace');
+export function createSandbox(
+  dir: string,
+  settings: Record<string, unknown> = {}
+): VSCodeSandbox {
   const userDataDir = path.join(dir, 'user-data');
   const settingsFile = path.join(userDataDir, 'User', 'settings.json');
-  const screenshotDir = currentTestScreenshotDir();
-  // a test's screenshots replace those of its last run, and no other test's
-  if (!clearedScreenshotDirs.has(screenshotDir)) {
-    rmSync(screenshotDir, { recursive: true, force: true });
-    clearedScreenshotDirs.add(screenshotDir);
-  }
-
-  for (const [file, content] of Object.entries(options.files)) {
-    mkdirSync(path.dirname(path.join(workspace, file)), { recursive: true });
-    writeFileSync(path.join(workspace, file), content);
-  }
+  const allSettings = { ...BASE_SETTINGS, ...settings };
   mkdirSync(path.dirname(settingsFile), { recursive: true });
-  const settings = { ...BASE_SETTINGS, ...options.settings };
-  writeFileSync(settingsFile, JSON.stringify(settings, null, 2));
+  writeFileSync(settingsFile, JSON.stringify(allSettings, null, 2));
+  return {
+    dir,
+    workspace: path.join(dir, 'workspace'),
+    userDataDir,
+    settingsFile,
+    settings: allSettings,
+  };
+}
 
-  let window: VSCodeWindow | undefined;
-  let app: ElectronApplication | undefined;
-  onTestFinished(async ({ task }) => {
-    if (task.result?.state === 'fail' && window) {
-      await window.screenshot('failure').catch(() => undefined);
-    }
-    await app?.close();
-    rmSync(dir, { recursive: true, force: true, maxRetries: 3 });
-  });
+/** The arguments that open `sandbox` with the extension at `extensionPath`. */
+export function launchArgs(
+  sandbox: VSCodeSandbox,
+  extensionPath: string
+): string[] {
+  return [
+    `--extensionDevelopmentPath=${extensionPath}`,
+    `--user-data-dir=${sandbox.userDataDir}`,
+    `--extensions-dir=${path.join(sandbox.dir, 'extensions')}`,
+    '--disable-gpu',
+    '--disable-workspace-trust',
+    '--disable-updates',
+    '--disable-telemetry',
+    '--skip-welcome',
+    '--skip-release-notes',
+    '--new-window',
+    sandbox.workspace,
+  ];
+}
 
+/** This process's environment, fit for launching VS Code. */
+export function launchEnv(): Record<string, string> {
   // VS Code launched with this set starts as plain Node, not as an editor
   const env = { ...process.env } as Record<string, string>;
   delete env.ELECTRON_RUN_AS_NODE;
-  app = await electron.launch({
-    executablePath: inject('vscodeExecutable'),
-    args: [
-      `--extensionDevelopmentPath=${inject('extensionDevelopmentPath')}`,
-      `--user-data-dir=${userDataDir}`,
-      `--extensions-dir=${path.join(dir, 'extensions')}`,
-      '--disable-gpu',
-      '--disable-workspace-trust',
-      '--disable-updates',
-      '--disable-telemetry',
-      '--skip-welcome',
-      '--skip-release-notes',
-      '--new-window',
-      workspace,
-    ],
-    env,
-  });
-  const page = await app.firstWindow();
-  await app.evaluate(({ BrowserWindow }, size) => {
-    BrowserWindow.getAllWindows()[0].setContentSize(size.width, size.height);
-  }, WINDOW_SIZE);
-  // Keys and focus behave as in a focused window even when the OS gives
-  // focus to another one, as it does when the tests run on a desktop.
-  const cdp = await page.context().newCDPSession(page);
-  await cdp.send('Emulation.setFocusEmulationEnabled', { enabled: true });
-
-  window = new VSCodeWindow(page, screenshotDir, settingsFile, settings);
-  await window.waitForFoamContributions();
-  await window.activateFoam();
-  return window;
+  return env;
 }
 
 export class VSCodeWindow {
-  constructor(
+  private constructor(
     /** The workbench page, for anything this class does not wrap. */
     readonly page: Page,
     private readonly screenshotDir: string,
-    private readonly settingsFile: string,
-    private settings: Record<string, unknown>
+    private readonly sandbox: VSCodeSandbox
   ) {}
+
+  /**
+   * Wraps the workbench page of the window opened on `sandbox`. Screenshots
+   * go to `screenshotDir`.
+   */
+  static async attach(
+    page: Page,
+    screenshotDir: string,
+    sandbox: VSCodeSandbox
+  ): Promise<VSCodeWindow> {
+    // Keys and focus behave as in a focused window even when the OS gives
+    // focus to another one, as it does when the window is not in front.
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send('Emulation.setFocusEmulationEnabled', { enabled: true });
+    return new VSCodeWindow(page, screenshotDir, sandbox);
+  }
 
   /**
    * Waits until VS Code has registered Foam's contributions. The palette
@@ -277,8 +257,11 @@ export class VSCodeWindow {
 
   /** Changes user settings; VS Code applies them without a reload. */
   async updateSettings(patch: Record<string, unknown>) {
-    this.settings = { ...this.settings, ...patch };
-    writeFileSync(this.settingsFile, JSON.stringify(this.settings, null, 2));
+    this.sandbox.settings = { ...this.sandbox.settings, ...patch };
+    writeFileSync(
+      this.sandbox.settingsFile,
+      JSON.stringify(this.sandbox.settings, null, 2)
+    );
   }
 
   /** Reloads the window, keeping its workspace and profile. */
@@ -289,7 +272,7 @@ export class VSCodeWindow {
     await this.waitForFoamContributions();
   }
 
-  /** Saves a screenshot of the window under the run's results; returns its path. */
+  /** Saves a screenshot of the window in the screenshot dir; returns its path. */
   async screenshot(name: string): Promise<string> {
     const file = path.join(this.screenshotDir, `${slug(name)}.png`);
     await this.page.screenshot({ path: file });
@@ -298,17 +281,8 @@ export class VSCodeWindow {
   }
 }
 
-/** `<results>/<test file>/<test name>`, for the test running now. */
-function currentTestScreenshotDir() {
-  const { testPath, currentTestName } = expect.getState();
-  return path.join(
-    inject('uiTestResultsDir'),
-    path.basename(testPath ?? 'unknown', '.ui.ts'),
-    slug(currentTestName ?? 'unknown')
-  );
-}
-
-function slug(text: string) {
+/** `text` as a file name. */
+export function slug(text: string) {
   return text
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')

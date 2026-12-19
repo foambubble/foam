@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { openVSCode } from '../../../test/ui/vscode-window';
+import { openVSCode } from '../../../test/ui/open-vscode';
 
 const NOTES = {
   'watering.md': '# Watering\n\nWater in the morning.\n',

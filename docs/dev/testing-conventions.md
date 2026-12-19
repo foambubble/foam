@@ -138,7 +138,7 @@ Each test opens its own window, with this checkout's extension, a fresh profile,
 
 ```typescript
 import { expect, test } from 'vitest';
-import { openVSCode } from '../../../test/ui/vscode-window';
+import { openVSCode } from '../../../test/ui/open-vscode';
 
 test('hovering a wikilink shows the note it links to', async () => {
   const vscode = await openVSCode({

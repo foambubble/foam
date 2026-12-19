@@ -1,12 +1,8 @@
 import path from 'path';
-import { downloadAndUnzipVSCode } from '@vscode/test-electron';
 import type { TestProject } from 'vitest/node' with {
   'resolution-mode': 'import',
 };
-import {
-  VSCODE_TEST_VERSION,
-  getVSCodePlatform,
-} from '../support/vscode-version';
+import { downloadTestVSCode } from '../support/vscode-version';
 
 declare module 'vitest' {
   export interface ProvidedContext {
@@ -21,13 +17,7 @@ declare module 'vitest' {
 
 export default async function setup(project: TestProject) {
   const root = project.config.root;
-  const executable = await downloadAndUnzipVSCode({
-    version: VSCODE_TEST_VERSION,
-    platform: getVSCodePlatform(),
-    cachePath: path.join(root, '.vscode-test'),
-  });
-
-  project.provide('vscodeExecutable', executable);
+  project.provide('vscodeExecutable', await downloadTestVSCode(root));
   project.provide('extensionDevelopmentPath', root);
   project.provide(
     'uiTestResultsDir',

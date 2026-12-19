@@ -865,7 +865,6 @@ const wikilinkPlugin: ParserPlugin = {
       });
     }
   },
-  onDidVisitTree: (tree, note) => {},
 };
 
 const FOOTNOTE_DEF_RE = /^[ ]{0,3}\[\^([^\]]+)\]:/;

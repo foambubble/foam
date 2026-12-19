@@ -20,9 +20,9 @@ export class JSTemplateError extends Error {
  * `vm` provides a clean global namespace and a wall-clock execution timeout.
  */
 export class JSTemplateLoader {
-  private static readonly EXECUTION_TIMEOUT = 10000;
+  private static readonly EXECUTION_TIMEOUT_MS = 10000;
   private static readonly VM_OPTIONS: vm.RunningScriptOptions = {
-    timeout: JSTemplateLoader.EXECUTION_TIMEOUT,
+    timeout: JSTemplateLoader.EXECUTION_TIMEOUT_MS,
     displayErrors: true,
   };
 

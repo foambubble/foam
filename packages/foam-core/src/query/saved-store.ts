@@ -44,7 +44,7 @@ export class QueryStore {
 
   /** Load every parseable query file; unparsable ones are silently skipped. */
   async loadAll(): Promise<LoadedQuery[]> {
-    const uris = await this.listQueryFiles();
+    const uris = await this.dataStore.list(QUERIES_GLOB);
     const loaded = await Promise.all(uris.map(uri => this.load(uri)));
     return loaded.filter((q): q is LoadedQuery => q !== undefined);
   }
@@ -85,10 +85,6 @@ export class QueryStore {
 
   async exists(id: string): Promise<boolean> {
     return this.dataStore.exists(this.getFileUri(id));
-  }
-
-  private async listQueryFiles(): Promise<URI[]> {
-    return this.dataStore.list(QUERIES_GLOB);
   }
 }
 

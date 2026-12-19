@@ -16,7 +16,7 @@ import {
 } from './html';
 import { RenderContext } from './render-context';
 
-const EXECUTION_TIMEOUT = 10_000;
+const EXECUTION_TIMEOUT_MS = 10_000;
 
 const JS_PLACEHOLDER = `<div class="foam-query-placeholder">
 <p>Use <code>\`\`\`foam-query-js</code> blocks to write a script to query notes. For example:</p>
@@ -93,7 +93,7 @@ export function renderJsQuery(
   // Only non-native values are injected: the ECMAScript built-ins (Object,
   // Array, Date, JSON, ...) already exist in every vm realm, and injecting host
   // copies would break in-context `instanceof`.
-  const sandbox: Record<string, unknown> = {
+  const scriptGlobals: Record<string, unknown> = {
     console: {
       log: (...args: unknown[]) =>
         Logger.info(`[foam-query-js] ${args[0]}`, ...args.slice(1)),
@@ -114,7 +114,7 @@ export function renderJsQuery(
   };
 
   try {
-    const context = vm.createContext(sandbox);
+    const context = vm.createContext(scriptGlobals);
     if (currentResource) {
       new vm.Script(
         `foam.current = new URI({ scheme: ${JSON.stringify(
@@ -127,7 +127,9 @@ export function renderJsQuery(
     // SECURITY: `vm` is not a sandbox; this runs user code with full RCE
     // potential. The `if (!trusted)` guard at the top of this function is the
     // only boundary — this must never be reached for an untrusted workspace.
-    new vm.Script(code).runInContext(context, { timeout: EXECUTION_TIMEOUT });
+    new vm.Script(code).runInContext(context, {
+      timeout: EXECUTION_TIMEOUT_MS,
+    });
   } catch (e) {
     return opaque(
       `<div class="foam-query-error">Script error: ${escapeHtml(

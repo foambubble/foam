@@ -39,6 +39,7 @@ function buildPipeline(notes: Resource[], current: Resource) {
     parser,
     linkResolver,
     getCurrentResource: () => current,
+    readSource: () => null,
     toHref: (uri: URI) => uri.path,
   });
 }

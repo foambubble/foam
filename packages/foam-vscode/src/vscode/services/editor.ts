@@ -172,13 +172,6 @@ export function isMdDocument(document: TextDocument): boolean {
   return supportedLanguages.includes(document.languageId);
 }
 
-export function isVirtualWorkspace(): boolean {
-  return workspace.workspaceFolders!.some(folder => {
-    const scheme = folder.uri.scheme;
-    return scheme === 'vscode-remote' || scheme === 'vscode-vfs';
-  });
-}
-
 export function getWorkspaceDefaultScheme(): string {
   if (workspace.workspaceFolders === undefined) {
     throw new Error('An open folder or workspace is required');

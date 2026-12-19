@@ -1,7 +1,5 @@
 /*global markdownit:readonly*/
 
-// eslint-disable-next-line no-restricted-imports -- markdown-it renders synchronously, and workspace.fs has no synchronous read
-import { readFileSync } from 'fs';
 import { FoamWorkspace } from '@foam/core';
 import { FoamGraph } from '@foam/core';
 import { Logger } from '@foam/core';
@@ -9,7 +7,6 @@ import { renderDqlQuery } from '@foam/core';
 import { renderJsQuery } from '@foam/core/scripting';
 import { escapeHtml } from '@foam/core';
 import { URI } from '@foam/core';
-import { SourceReader } from '@foam/core';
 import { withLinksRelativeToWorkspaceRoot } from './wikilink-embed';
 import { FoamQueryOptions } from './foam-query-options';
 
@@ -26,23 +23,11 @@ export function markdownItFoamQuery(
     toHref,
     getCurrentResource,
     createInnerMd,
+    readSource,
     parser,
     renderContext,
     onDidRender,
   } = options;
-
-  // markdown-it renders synchronously and `IDataStore.read` is async, so
-  // source-derived fields can only read local files.
-  const readSource: SourceReader =
-    options.readSource ??
-    ((uri: URI): string | null => {
-      try {
-        return readFileSync(uri.toFsPath()).toString();
-      } catch (e) {
-        Logger.warn(`[foam-query] failed to read source for ${uri.path}: ${e}`);
-        return null;
-      }
-    });
 
   const renderMarkdown = createInnerMd
     ? (text: string, opts?: { sourceUri?: URI }): string => {

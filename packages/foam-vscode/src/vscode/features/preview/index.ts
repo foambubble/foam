@@ -6,8 +6,8 @@ import { fromVsCodeUri, toVsCodeUri } from '../../utils/vsc-utils';
 import { createFoamMarkdownIt } from './foam-markdown-it';
 import { createVsCodeLinkResolver } from './link-resolvers';
 import { getFoamVsCodeConfig } from '../../config';
-import { isVirtualWorkspace } from '../../services/editor';
 import { CONFIG_EMBED_NOTE_TYPE } from './wikilink-embed';
+import { SourceCache } from './source-cache';
 import { CONFIG_FOOTNOTES_ENABLE } from '../navigation/navigation-provider';
 
 export default async function activate(
@@ -15,17 +15,22 @@ export default async function activate(
   foamPromise: Promise<Foam>
 ) {
   const foam = await foamPromise;
+  const sources = new SourceCache(uri => foam.services.dataStore.read(uri));
+  const refresh = () =>
+    vscode.commands.executeCommand('markdown.preview.refresh');
 
   context.subscriptions.push(
-    foam.workspace.onDidAdd(() =>
-      vscode.commands.executeCommand('markdown.preview.refresh')
-    ),
-    foam.workspace.onDidUpdate(() =>
-      vscode.commands.executeCommand('markdown.preview.refresh')
-    ),
-    foam.workspace.onDidDelete(() =>
-      vscode.commands.executeCommand('markdown.preview.refresh')
-    )
+    sources,
+    sources.onDidLoad(refresh),
+    foam.workspace.onDidAdd(refresh),
+    foam.workspace.onDidUpdate(({ old }) => {
+      sources.delete(old.uri);
+      return refresh();
+    }),
+    foam.workspace.onDidDelete(resource => {
+      sources.delete(resource.uri);
+      return refresh();
+    })
   );
 
   return {
@@ -53,6 +58,7 @@ export default async function activate(
           linkResolver: createVsCodeLinkResolver(),
           directoryMode: Config.getLinksDirectoryMode(),
           getCurrentResource,
+          readSource: sources.read,
           isTrusted: () => vscode.workspace.isTrusted,
           // VS Code's preview resolves a leading-slash href against the
           // workspace root.
@@ -60,7 +66,6 @@ export default async function activate(
             encodeURI(
               `/${vscode.workspace.asRelativePath(toVsCodeUri(uri), false)}`
             ),
-          isVirtualWorkspace: () => isVirtualWorkspace(),
           getEmbedNoteType: () =>
             getFoamVsCodeConfig<string>(CONFIG_EMBED_NOTE_TYPE),
           // VS Code builds the preview engine once, so this is read once:

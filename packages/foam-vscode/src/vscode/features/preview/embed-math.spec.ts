@@ -12,8 +12,10 @@ import { CONFIG_EMBED_NOTE_TYPE } from './wikilink-embed';
 import {
   createFile,
   deleteFile,
+  readFile,
   withModifiedFoamConfiguration,
 } from '../../../test/test-utils-vscode';
+import { waitForExpect } from '../../../test/test-utils';
 
 const parser = createMarkdownParser();
 const MATH_NOTE = '# Formulas\n\nInline $x+1$.\n\n$$\nx^2\n$$\n\n#embed-math\n';
@@ -21,10 +23,13 @@ const MATH_NOTE = '# Formulas\n\nInline $x+1$.\n\n$$\nx^2\n$$\n\n#embed-math\n';
 /**
  * Renders `source` through Foam's preview plugin, with `MATH_NOTE` in the
  * workspace, on an instance that VS Code's math extension also extends, as
- * the preview's is. `source` itself holds no math, so any KaTeX output comes
- * from embedded content.
+ * the preview's is, until the render passes `expectations`. `source` itself
+ * holds no math, so any KaTeX output comes from embedded content.
  */
-async function renderPreview(source: string): Promise<string> {
+async function expectPreview(
+  source: string,
+  expectations: (html: string) => void
+): Promise<void> {
   const note = await createFile(MATH_NOTE, ['embed-math', 'formulas.md']);
   const workspace = new FoamWorkspace().set(
     parser.parse(note.uri, note.content)
@@ -34,21 +39,23 @@ async function renderPreview(source: string): Promise<string> {
   try {
     const preview = await activate(
       context,
-      Promise.resolve({ workspace, graph, services: { parser } } as Foam)
+      Promise.resolve({
+        workspace,
+        graph,
+        services: { parser, dataStore: { read: readFile } },
+      } as Foam)
     );
-    let html!: string;
     await withModifiedFoamConfiguration(
       CONFIG_EMBED_NOTE_TYPE,
       'full-inline',
-      () => {
+      async () => {
         const md = preview.extendMarkdownIt(MarkdownIt({ html: true }));
         vscode.extensions
           .getExtension('vscode.markdown-math')!
           .exports.extendMarkdownIt(md);
-        html = md.render(source);
+        await waitForExpect(() => expectations(md.render(source)));
       }
     );
-    return html;
   } finally {
     context.subscriptions.forEach(d => d.dispose());
     graph.dispose();
@@ -64,18 +71,21 @@ describe('Math in embedded notes', () => {
   });
 
   it('renders inline and display math from an embedded note', async () => {
-    const html = await renderPreview('![[formulas]]');
-    expect(html).toContain('class="katex"');
-    expect(html).toContain('katex-display');
-    expect(html).not.toContain('katex-error');
-    expect(html).not.toContain('$x+1$');
+    await expectPreview('![[formulas]]', html => {
+      expect(html).toContain('class="katex"');
+      expect(html).toContain('katex-display');
+      expect(html).not.toContain('katex-error');
+      expect(html).not.toContain('$x+1$');
+    });
   });
 
   it('renders math in foam-query body cells', async () => {
-    const html = await renderPreview(
-      '```foam-query\nfilter: "#embed-math"\nselect: [body]\n```'
+    await expectPreview(
+      '```foam-query\nfilter: "#embed-math"\nselect: [body]\n```',
+      html => {
+        expect(html).toContain('class="katex"');
+        expect(html).not.toContain('$x+1$');
+      }
     );
-    expect(html).toContain('class="katex"');
-    expect(html).not.toContain('$x+1$');
   });
 });

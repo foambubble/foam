@@ -9,6 +9,7 @@ import {
   Resource,
   ResourceParser,
   RenderContext,
+  SourceReader,
   ToHref,
   URI,
   createRenderContext,
@@ -29,6 +30,8 @@ export interface FoamMarkdownItOptions {
   linkResolver: LinkResolver;
   /** Resolves the active resource for `$current` and self-fragment embeds. */
   getCurrentResource: () => Resource | null;
+  /** Note text for embeds and for foam-query's source fields. */
+  readSource: SourceReader;
   /** Whether foam-query may execute JS. Defaults to `() => false`. */
   isTrusted?: () => boolean;
   /**
@@ -36,8 +39,6 @@ export interface FoamMarkdownItOptions {
    * title as plain text. Defaults to the URI's path.
    */
   toHref?: ToHref;
-  /** Whether the host is a virtual workspace (no local FS). Defaults to false. */
-  isVirtualWorkspace?: () => boolean;
   /** Whether to render `[^id]` footnotes. Defaults to true. */
   footnotes?: boolean;
   /** Defaults to `resolve`. */
@@ -77,9 +78,9 @@ export function createFoamMarkdownIt(
     linkResolver,
     directoryMode,
     getCurrentResource,
+    readSource,
     isTrusted = () => false,
     toHref = (uri: URI) => uri.path,
-    isVirtualWorkspace,
     getEmbedNoteType,
     footnotes = true,
     innerMdOptions = { html: true },
@@ -111,7 +112,7 @@ export function createFoamMarkdownIt(
     getCurrentResource,
     createInnerMd,
     renderContext,
-    isVirtualWorkspace,
+    readSource,
     getEmbedNoteType,
   });
   r = markdownItFoamTags(r, workspace);
@@ -126,6 +127,7 @@ export function createFoamMarkdownIt(
     toHref,
     getCurrentResource,
     createInnerMd,
+    readSource,
     parser,
     renderContext,
     onDidRender,

@@ -5,7 +5,8 @@
  * them here so existing imports keep working, and override the few values
  * that need to be foam-vscode-specific (e.g. TEST_DATA_DIR).
  */
-import { createMarkdownParser, FoamGraph, URI } from '@foam/core';
+import { readFileSync } from 'fs';
+import { createMarkdownParser, FoamGraph, SourceReader, URI } from '@foam/core';
 import { createTestWorkspace } from '@foam/core/test';
 
 /**
@@ -43,3 +44,7 @@ export const TEST_DATA_DIR = URI.file(__dirname).joinPath(
   '..',
   'test-data'
 );
+
+/** A `SourceReader` over the local disk, for notes the test wrote as files. */
+export const readSourceFromFs: SourceReader = uri =>
+  readFileSync(uri.toFsPath(), 'utf8');

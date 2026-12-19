@@ -2698,6 +2698,8 @@ export function resetMockState(): void {
     return Promise.resolve();
   });
 
+  commands.registerCommand('markdown.preview.refresh', () => Promise.resolve());
+
   // Only moves by character, across line breaks like VS Code does
   commands.registerCommand(
     'cursorMove',

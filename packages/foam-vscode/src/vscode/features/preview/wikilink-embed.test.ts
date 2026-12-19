@@ -1,7 +1,4 @@
 import MarkdownIt from 'markdown-it';
-import { mkdtempSync, writeFileSync, rmSync } from 'fs';
-import { tmpdir } from 'os';
-import path from 'path';
 import {
   default as markdownItWikilinkEmbed,
   WIKILINK_EMBED_REGEX,
@@ -561,31 +558,21 @@ describe('Wikilink Note Embedding', () => {
     });
   });
 
-  // Writes `source` to a temp file as `Child.md` and renders `input` through
-  // the embed plugin. The default embed type is content-inline; an explicit
+  // Renders `input` through the embed plugin, with `source` as the text of
+  // `Child.md`. The default embed type is content-inline; an explicit
   // modifier in `input` (e.g. `full-inline![[Child]]`) overrides it.
   function renderChildEmbed(source: string, input: string): string {
-    const dir = mkdtempSync(path.join(tmpdir(), 'foam-embed-'));
-    const uri = URI.file(path.join(dir, 'Child.md'));
-    writeFileSync(uri.toFsPath(), source);
+    const uri = URI.file('/notes/Child.md');
     const parser = createMarkdownParser();
-    const ws = new FoamWorkspace([URI.file(dir)]).set(
+    const ws = new FoamWorkspace([URI.file('/notes')]).set(
       parser.parse(uri, source)
     );
-    try {
-      const md = markdownItWikilinkEmbed(
-        MarkdownIt({ html: true }),
-        ws,
-        parser,
-        {
-          renderContext: createRenderContext(),
-          getEmbedNoteType: () => 'content-inline',
-        }
-      );
-      return md.render(input);
-    } finally {
-      rmSync(dir, { recursive: true, force: true });
-    }
+    const md = markdownItWikilinkEmbed(MarkdownIt({ html: true }), ws, parser, {
+      renderContext: createRenderContext(),
+      readSource: () => source,
+      getEmbedNoteType: () => 'content-inline',
+    });
+    return md.render(input);
   }
 
   describe('frontmatter in embedded notes', () => {

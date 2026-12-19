@@ -74,6 +74,7 @@ describe('renderReport', () => {
       title: 'Test report',
       generatedAt: new Date('2026-06-24T00:00:00Z'),
       readAttachment: async () => null,
+      readNote: async () => null,
     });
     expect(html).toContain('class="report-toc"');
     expect(html).toContain('>Alpha</a>');
@@ -96,6 +97,7 @@ describe('renderReport', () => {
       title: 'Test report',
       generatedAt: new Date('2026-06-24T00:00:00Z'),
       readAttachment: async () => null,
+      readNote: async () => null,
     });
     expect(html).toMatch(/<section id="note-[^"]*alpha[^"]*"/);
     expect(html).toMatch(/<section id="note-[^"]*beta[^"]*"/);
@@ -117,6 +119,7 @@ describe('renderReport', () => {
       title: 'Test report',
       generatedAt: new Date('2026-06-24T00:00:00Z'),
       readAttachment: async () => null,
+      readNote: async () => null,
     });
     // alpha → beta should be an in-document anchor
     expect(html).toMatch(/href=["']#note-[^"']*beta[^"']*["']/);
@@ -139,6 +142,7 @@ describe('renderReport', () => {
       title: 'Test report',
       generatedAt: new Date('2026-06-24T00:00:00Z'),
       readAttachment: async () => null,
+      readNote: async () => null,
     });
     // delta is in the workspace but excluded — no anchor at all for it.
     expect(html).not.toMatch(/href='[^']*delta[^']*'/);
@@ -162,6 +166,7 @@ describe('renderReport', () => {
       title: 'Test report',
       generatedAt: new Date('2026-06-24T00:00:00Z'),
       readAttachment: async () => null,
+      readNote: async () => null,
     });
     // Alpha has a backlink from Beta — both are in the report
     expect(html).toMatch(
@@ -188,6 +193,7 @@ describe('renderReport', () => {
       title: 'Test report',
       generatedAt: new Date('2026-06-24T00:00:00Z'),
       readAttachment: async () => null,
+      readNote: async () => null,
     });
     // No backlinks section markup anywhere in the document. We assert on the
     // structural elements rather than the word "Backlinks" — the CSS file
@@ -207,6 +213,7 @@ describe('renderReport', () => {
       title: 'Test report',
       generatedAt: new Date('2026-06-24T00:00:00Z'),
       readAttachment: async () => null,
+      readNote: async () => null,
     });
     expect(html).toMatch(/<template[^>]*data-preview-for="[^"]*alpha[^"]*"/);
     expect(html).toMatch(/<template[^>]*data-preview-for="[^"]*beta[^"]*"/);
@@ -233,6 +240,7 @@ describe('renderReport', () => {
       title: 'Test report',
       generatedAt: new Date('2026-06-24T00:00:00Z'),
       readAttachment: async () => Buffer.from([0x89, 0x50, 0x4e, 0x47]),
+      readNote: async () => null,
     });
     expect(html).toContain('src="data:image/png;base64,');
   });
@@ -262,6 +270,8 @@ describe('renderReport', () => {
       title: 'Test report',
       generatedAt: new Date('2026-06-24T00:00:00Z'),
       readAttachment: async () => Buffer.from([0x89, 0x50, 0x4e, 0x47]),
+      readNote: async uri =>
+        uri.isEqual(embeddedUri) ? embeddedContent : null,
     });
     // The image must appear as a data URI at least twice — once in the
     // embedded note's own section (rendered through the OUTER md, which
@@ -276,6 +286,38 @@ describe('renderReport', () => {
     );
     expect(articleMatch).not.toBeNull();
     expect(articleMatch![0]).not.toContain('src="logo.png"');
+  });
+
+  it('embeds a note that is not in the report, read through readNote', async () => {
+    const parser = createMarkdownParser();
+    const root = URI.parse('vscode-vfs://github/foambubble/notes', null);
+    const hostUri = root.joinPath('host.md');
+    const outerUri = root.joinPath('outer.md');
+    const innerUri = root.joinPath('inner.md');
+    const sources = new Map([
+      [hostUri.toString(), '# Host\n\n![[outer]]\n'],
+      [outerUri.toString(), '# Outer\n\nOuter text\n\n![[inner]]\n'],
+      [innerUri.toString(), '# Inner\n\nInner text\n'],
+    ]);
+    const ws = createTestWorkspace([root]);
+    for (const [uri, text] of sources) {
+      ws.set(parser.parse(URI.parse(uri, null), text));
+    }
+    const html = await renderReport({
+      workspace: ws,
+      graph: FoamGraph.fromWorkspace(ws),
+      parser,
+      noteUris: [hostUri],
+      noteContent: new Map([
+        [hostUri.toString(), sources.get(hostUri.toString())!],
+      ]),
+      title: 'Test report',
+      generatedAt: new Date('2026-06-24T00:00:00Z'),
+      readAttachment: async () => null,
+      readNote: async uri => sources.get(uri.toString()) ?? null,
+    });
+    expect(html).toContain('Outer text');
+    expect(html).toContain('Inner text');
   });
 
   it('reads each unique attachment URI once, inlines under every raw target that referenced it', async () => {
@@ -310,6 +352,7 @@ describe('renderReport', () => {
         reads++;
         return Buffer.from([0x89, 0x50, 0x4e, 0x47]);
       },
+      readNote: async () => null,
     });
     // One read for the shared URI, not one per reference.
     expect(reads).toBe(1);
@@ -346,6 +389,7 @@ describe('renderReport', () => {
         reads.push(uri);
         return null;
       },
+      readNote: async () => null,
     });
     expect(reads).toEqual([]);
     // The example shows the original markdown inside <code>, untouched.
@@ -389,6 +433,7 @@ describe('renderReport', () => {
       title: 'Test report',
       generatedAt: new Date('2026-06-24T00:00:00Z'),
       readAttachment: async () => null,
+      readNote: async () => null,
     });
     // The wikilink to beta#Intro is rewritten to the scoped section anchor
     expect(html).toMatch(/href=["']#note-[^"']*beta[^"']*--intro["']/);
@@ -420,6 +465,7 @@ describe('renderReport', () => {
       title: 'Test report',
       generatedAt: new Date('2026-06-24T00:00:00Z'),
       readAttachment: async () => null,
+      readNote: async () => null,
     });
     // Strip the preview templates so we only count IDs in the live document.
     const liveHtml = html.replace(
@@ -467,6 +513,7 @@ describe('renderReport', () => {
       title: 'Test report',
       generatedAt: new Date('2026-06-24T00:00:00Z'),
       readAttachment: async () => null,
+      readNote: async () => null,
     });
     // The query result links should be rewritten to intra-document anchors,
     // not left as raw workspace paths.
@@ -508,6 +555,7 @@ describe('renderReport', () => {
       title: 'Test report',
       generatedAt: new Date('2026-06-24T00:00:00Z'),
       readAttachment: async () => null,
+      readNote: async () => null,
     });
     // Excluded note's title still appears but as plain text, no anchor.
     expect(html).toContain('Excluded');
@@ -535,6 +583,7 @@ describe('renderReport', () => {
       title: 'Test report',
       generatedAt: new Date('2026-06-24T00:00:00Z'),
       readAttachment: async () => null,
+      readNote: async () => null,
     });
     expect(html).toMatch(/href=['"]#note-[^'"]*beta[^'"]*['"]/);
     expect(html).not.toMatch(/href=['"]beta\.md['"]/);
@@ -564,6 +613,7 @@ describe('renderReport', () => {
       title: 'Test report',
       generatedAt: new Date('2026-06-24T00:00:00Z'),
       readAttachment: async () => null,
+      readNote: async () => null,
     });
     expect(html).toMatch(/href=['"]#note-[^'"]*beta[^'"]*['"]/);
     expect(html).not.toMatch(/href=['"]\.\.\/other\/beta\.md['"]/);
@@ -588,6 +638,7 @@ describe('renderReport', () => {
       title: 'Test report',
       generatedAt: new Date('2026-06-24T00:00:00Z'),
       readAttachment: async () => null,
+      readNote: async () => null,
     });
     expect(html).toContain('href="https://example.com/docs"');
   });
@@ -612,6 +663,7 @@ describe('renderReport', () => {
       title: 'Test report',
       generatedAt: new Date('2026-06-24T00:00:00Z'),
       readAttachment: async () => null,
+      readNote: async () => null,
     });
     // Text preserved as plain prose; no anchor, no broken-looking href.
     expect(html).toContain('See Excluded.');
@@ -647,6 +699,7 @@ describe('renderReport', () => {
       title: 'Test report',
       generatedAt: new Date('2026-06-24T00:00:00Z'),
       readAttachment: async () => null,
+      readNote: async () => null,
     });
     // Visible label preserved, anchor removed.
     expect(html).toContain('See the report.');
@@ -679,6 +732,7 @@ describe('renderReport', () => {
       title: 'Test report',
       generatedAt: new Date('2026-06-24T00:00:00Z'),
       readAttachment: async () => null,
+      readNote: async () => null,
       attachmentLinks: 'file',
     });
     // Absolute file:// URL with spaces percent-encoded.
@@ -713,6 +767,7 @@ describe('renderReport', () => {
       title: 'Test report',
       generatedAt: new Date('2026-06-24T00:00:00Z'),
       readAttachment: async () => null,
+      readNote: async () => null,
     });
     expect(html).toMatch(/href=['"]#note-[^'"]*beta[^'"]*--intro['"]/);
   });
@@ -733,6 +788,7 @@ describe('renderReport', () => {
       title: 'Test report',
       generatedAt: new Date('2026-06-24T00:00:00Z'),
       readAttachment: async () => null,
+      readNote: async () => null,
     });
     // The toggle button exists and carries the accessibility affordances.
     expect(html).toContain('id="report-theme-toggle"');
@@ -764,6 +820,7 @@ describe('renderReport', () => {
       title: 'Test report',
       generatedAt: new Date('2026-06-24T00:00:00Z'),
       readAttachment: async () => null,
+      readNote: async () => null,
     });
     // Extract the @media print block by counting braces so we don't
     // accidentally truncate at a nested rule's closing brace.
@@ -816,6 +873,7 @@ describe('renderReport', () => {
       title: 'Test report',
       generatedAt: new Date('2026-06-24T00:00:00Z'),
       readAttachment: async () => null,
+      readNote: async () => null,
     });
     // Query renders an actual table with a header row, not just a list.
     expect(html).toMatch(/<table class="foam-query-results">[\s\S]*<thead>/);
@@ -845,6 +903,7 @@ describe('renderReport', () => {
       title: 'Test report',
       generatedAt: new Date('2026-06-24T00:00:00Z'),
       readAttachment: async () => null,
+      readNote: async () => null,
     });
     // The table is wrapped in .report-table-wrap (the wrapper owns scroll +
     // border-radius so the table can take 100% width).
@@ -879,6 +938,7 @@ describe('renderReport', () => {
       title: 'Test report',
       generatedAt: new Date('2026-06-24T00:00:00Z'),
       readAttachment: async () => null,
+      readNote: async () => null,
     });
     // The wrapper carries the shape forward — warnings (if any) live between
     // the wrapper open and the table per the FoamQueryRenderEvent contract.
@@ -903,6 +963,7 @@ describe('renderReport', () => {
       title: 'My Report',
       generatedAt: new Date('2026-06-24T00:00:00Z'),
       readAttachment: async () => null,
+      readNote: async () => null,
     });
     // Breadcrumb structure: title (always shown), note (hidden until scrolled
     // into), section (hidden until scrolled into).
@@ -943,6 +1004,7 @@ describe('renderReport', () => {
       title: 'Test report',
       generatedAt: new Date('2026-06-24T00:00:00Z'),
       readAttachment: async () => null,
+      readNote: async () => null,
     });
     // A's author anchor is scoped to A's slug.
     expect(html).toContain('id="note-a--hello"');
@@ -968,6 +1030,7 @@ describe('renderReport', () => {
       title: 'Test report',
       generatedAt: new Date('2026-06-24T00:00:00Z'),
       readAttachment: async () => null,
+      readNote: async () => null,
     });
     expect(html).toContain('id="note-a--x"');
     expect(html).toContain('id="note-b--x"');
@@ -993,6 +1056,7 @@ describe('renderReport', () => {
         title: 'Test report',
         generatedAt: new Date('2026-06-24T00:00:00Z'),
         readAttachment: async () => null,
+        readNote: async () => null,
       });
     }
 

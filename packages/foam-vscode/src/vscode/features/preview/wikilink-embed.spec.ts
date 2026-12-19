@@ -7,8 +7,10 @@ import { createRenderContext } from '@foam/core';
 import {
   createFile,
   deleteFile,
+  readFile,
   withModifiedFoamConfiguration,
 } from '../../../test/test-utils-vscode';
+import { readSourceFromFs, waitForExpect } from '../../../test/test-utils';
 import {
   default as markdownItWikilinkEmbed,
   CONFIG_EMBED_NOTE_TYPE,
@@ -33,6 +35,7 @@ describe('Displaying included notes in preview', () => {
       () => {
         const md = markdownItWikilinkEmbed(MarkdownIt(), ws, parser, {
           renderContext: createRenderContext(),
+          readSource: readSourceFromFs,
           getEmbedNoteType,
         });
 
@@ -63,6 +66,7 @@ describe('Displaying included notes in preview', () => {
       () => {
         const md = markdownItWikilinkEmbed(MarkdownIt(), ws, parser, {
           renderContext: createRenderContext(),
+          readSource: readSourceFromFs,
           getEmbedNoteType,
         });
 
@@ -95,6 +99,7 @@ This is the third section of note E
     const ws = new FoamWorkspace().set(parser.parse(note.uri, note.content));
     const md = markdownItWikilinkEmbed(MarkdownIt(), ws, parser, {
       renderContext: createRenderContext(),
+      readSource: readSourceFromFs,
       getEmbedNoteType,
     });
 
@@ -141,6 +146,7 @@ This is the third section of note E
       () => {
         const md = markdownItWikilinkEmbed(MarkdownIt(), ws, parser, {
           renderContext: createRenderContext(),
+          readSource: readSourceFromFs,
           getEmbedNoteType,
         });
 
@@ -175,6 +181,7 @@ This is the first section of note E`,
       () => {
         const md = markdownItWikilinkEmbed(MarkdownIt(), ws, parser, {
           renderContext: createRenderContext(),
+          readSource: readSourceFromFs,
           getEmbedNoteType,
         });
 
@@ -212,6 +219,7 @@ This is the first section of note E
       () => {
         const md = markdownItWikilinkEmbed(MarkdownIt(), ws, parser, {
           renderContext: createRenderContext(),
+          readSource: readSourceFromFs,
           getEmbedNoteType,
         });
 
@@ -250,6 +258,7 @@ This is the first subsection of note E
       () => {
         const md = markdownItWikilinkEmbed(MarkdownIt(), ws, parser, {
           renderContext: createRenderContext(),
+          readSource: readSourceFromFs,
           getEmbedNoteType,
         });
 
@@ -289,6 +298,7 @@ This is the first subsection of note E`,
       () => {
         const md = markdownItWikilinkEmbed(MarkdownIt(), ws, parser, {
           renderContext: createRenderContext(),
+          readSource: readSourceFromFs,
           getEmbedNoteType,
         });
 
@@ -325,6 +335,7 @@ This is the third section of note E
     const ws = new FoamWorkspace().set(parser.parse(note.uri, note.content));
     const md = markdownItWikilinkEmbed(MarkdownIt(), ws, parser, {
       renderContext: createRenderContext(),
+      readSource: readSourceFromFs,
       getEmbedNoteType,
     });
 
@@ -368,6 +379,7 @@ This is the second section of note E
     const ws = new FoamWorkspace().set(parser.parse(note.uri, note.content));
     const md = markdownItWikilinkEmbed(MarkdownIt(), ws, parser, {
       renderContext: createRenderContext(),
+      readSource: readSourceFromFs,
       getEmbedNoteType,
     });
 
@@ -394,7 +406,11 @@ content-card![[note-e#Section 2]]`);
       MarkdownIt(),
       new FoamWorkspace(),
       parser,
-      { renderContext: createRenderContext(), getEmbedNoteType }
+      {
+        renderContext: createRenderContext(),
+        readSource: readSourceFromFs,
+        getEmbedNoteType,
+      }
     );
 
     expect(md.render(`This is the root node. ![[non-existing-note]]`)).toMatch(
@@ -416,6 +432,7 @@ content-card![[note-e#Section 2]]`);
       () => {
         const md = markdownItWikilinkEmbed(MarkdownIt(), ws, parser, {
           renderContext: createRenderContext(),
+          readSource: readSourceFromFs,
           getEmbedNoteType,
         });
         expect(md.render(`This is the root node. ![[note]]`)).toMatch(
@@ -447,6 +464,7 @@ content-card![[note-e#Section 2]]`);
       () => {
         const md = markdownItWikilinkEmbed(MarkdownIt(), ws, parser, {
           renderContext: createRenderContext(),
+          readSource: readSourceFromFs,
           getEmbedNoteType,
         });
         const res = md.render(noteBText);
@@ -484,6 +502,7 @@ content-card![[note-e#Section 2]]`);
       () => {
         const md = markdownItWikilinkEmbed(MarkdownIt(), ws, parser, {
           renderContext: ctx,
+          readSource: readSourceFromFs,
         });
         const res = md.render('![[note-a]]');
 
@@ -515,6 +534,7 @@ Third paragraph`,
       () => {
         const md = markdownItWikilinkEmbed(MarkdownIt(), ws, parser, {
           renderContext: createRenderContext(),
+          readSource: readSourceFromFs,
           getEmbedNoteType,
         });
         const res = md.render(`![[note-with-block#^target-block]]`);
@@ -547,6 +567,7 @@ Third paragraph`,
       () => {
         const md = markdownItWikilinkEmbed(MarkdownIt(), ws, parser, {
           renderContext: createRenderContext(),
+          readSource: readSourceFromFs,
           getEmbedNoteType,
         });
         const res = md.render(`![[note-with-block-content#^target-block]]`);
@@ -580,6 +601,7 @@ Content of section two.`,
         const md = markdownItWikilinkEmbed(MarkdownIt(), ws, parser, {
           getCurrentResource: () => parsedNote,
           renderContext: createRenderContext(),
+          readSource: readSourceFromFs,
           getEmbedNoteType,
         });
         const res = md.render(`Intro. ![[#Section 2]]`);
@@ -611,6 +633,7 @@ Third paragraph`,
         const md = markdownItWikilinkEmbed(MarkdownIt(), ws, parser, {
           getCurrentResource: () => parsedNote,
           renderContext: createRenderContext(),
+          readSource: readSourceFromFs,
           getEmbedNoteType,
         });
         const res = md.render(`Intro. ![[#^self-block]]`);
@@ -664,6 +687,7 @@ The actual target block in B ^target
         const md = markdownItWikilinkEmbed(MarkdownIt(), ws, localParser, {
           getCurrentResource: () => parsedA,
           renderContext: createRenderContext(),
+          readSource: readSourceFromFs,
           getEmbedNoteType,
         });
         const res = md.render(noteA.content);
@@ -716,6 +740,7 @@ Add wet ingredients ^wet-step
           getCurrentResource: () => parsedSource,
           createInnerMd: () => MarkdownIt({ html: true }),
           renderContext: createRenderContext(),
+          readSource: readSourceFromFs,
           getEmbedNoteType,
         });
         const res = md.render(source.content);
@@ -733,13 +758,13 @@ Add wet ingredients ^wet-step
 /**
  * Extends `md` with Foam's preview plugin over a workspace holding `notes`,
  * as VS Code does when it builds the preview's engine. Rules added to `md`
- * afterwards stand in for extensions VS Code loads after Foam. Returns a
- * disposer.
+ * afterwards stand in for extensions VS Code loads after Foam. Embeds show
+ * once the notes' text is read, so assert with `waitForExpect`.
  */
 async function extendAsPreview(
   md: MarkdownIt,
   notes: { uri: URI; content: string }[]
-): Promise<() => void> {
+): Promise<{ workspace: FoamWorkspace; dispose: () => void }> {
   const workspace = new FoamWorkspace([notes[0].uri.getDirectory()]);
   for (const note of notes) {
     workspace.set(parser.parse(note.uri, note.content));
@@ -748,12 +773,19 @@ async function extendAsPreview(
   const context = { subscriptions: [] } as unknown as vscode.ExtensionContext;
   const preview = await activate(
     context,
-    Promise.resolve({ workspace, graph, services: { parser } } as Foam)
+    Promise.resolve({
+      workspace,
+      graph,
+      services: { parser, dataStore: { read: readFile } },
+    } as Foam)
   );
   preview.extendMarkdownIt(md);
-  return () => {
-    context.subscriptions.forEach(d => d.dispose());
-    graph.dispose();
+  return {
+    workspace,
+    dispose: () => {
+      context.subscriptions.forEach(d => d.dispose());
+      graph.dispose();
+    },
   };
 }
 
@@ -785,17 +817,19 @@ describe('Embedded notes in the VS Code preview', () => {
       'plugins.md',
     ]);
     const md = MarkdownIt({ html: true });
-    const dispose = await extendAsPreview(md, [note]);
+    const { dispose } = await extendAsPreview(md, [note]);
     pushParagraphProbe(md);
     md.renderer.rules.strong_open = () => '<strong class="probe">';
     try {
       await withModifiedFoamConfiguration(
         CONFIG_EMBED_NOTE_TYPE,
         'full-inline',
-        () => {
-          expect(md.render('![[plugins]]')).toContain(
-            '<p class="probe">Text of the <strong class="probe">embedded</strong> note</p>'
-          );
+        async () => {
+          await waitForExpect(() => {
+            expect(md.render('![[plugins]]')).toContain(
+              '<p class="probe">Text of the <strong class="probe">embedded</strong> note</p>'
+            );
+          });
         }
       );
     } finally {
@@ -810,20 +844,22 @@ describe('Embedded notes in the VS Code preview', () => {
       'source-map.md',
     ]);
     const md = MarkdownIt({ html: true });
-    const dispose = await extendAsPreview(md, [note]);
+    const { dispose } = await extendAsPreview(md, [note]);
     pushParagraphProbe(md);
     pushSourceMap(md);
     try {
       await withModifiedFoamConfiguration(
         CONFIG_EMBED_NOTE_TYPE,
         'full-inline',
-        () => {
-          expect(md.render('Intro.\n\n![[source-map]]')).toBe(
-            '<p class="probe code-line" data-line="0" dir="auto">Intro.</p>\n' +
-              '<p class="probe code-line" data-line="2" dir="auto">' +
-              '<p class="probe" dir="auto">Text of the embedded note</p>\n' +
-              '</p>\n'
-          );
+        async () => {
+          await waitForExpect(() => {
+            expect(md.render('Intro.\n\n![[source-map]]')).toBe(
+              '<p class="probe code-line" data-line="0" dir="auto">Intro.</p>\n' +
+                '<p class="probe code-line" data-line="2" dir="auto">' +
+                '<p class="probe" dir="auto">Text of the embedded note</p>\n' +
+                '</p>\n'
+            );
+          });
         }
       );
     } finally {
@@ -849,18 +885,20 @@ describe('Embedded notes in the VS Code preview', () => {
       'note-c.md',
     ]);
     const md = MarkdownIt({ html: true });
-    const dispose = await extendAsPreview(md, [noteA, noteB, noteC]);
+    const { dispose } = await extendAsPreview(md, [noteA, noteB, noteC]);
     pushSourceMap(md);
     try {
       await withModifiedFoamConfiguration(
         CONFIG_EMBED_NOTE_TYPE,
         'full-inline',
-        () => {
-          const html = md.render('![[note-a]]');
-          expect(html).toContain('Text of A');
-          expect(html).toContain('Text of B');
-          expect(html).toContain('Text of C');
-          expect(html.match(/data-line=/g)).toHaveLength(1);
+        async () => {
+          await waitForExpect(() => {
+            const html = md.render('![[note-a]]');
+            expect(html).toContain('Text of A');
+            expect(html).toContain('Text of B');
+            expect(html).toContain('Text of C');
+            expect(html.match(/data-line=/g)).toHaveLength(1);
+          });
         }
       );
     } finally {
@@ -883,22 +921,87 @@ describe('Embedded notes in the VS Code preview', () => {
       'note-b.md',
     ]);
     const md = MarkdownIt({ html: true });
-    const dispose = await extendAsPreview(md, [noteA, noteB]);
+    const { dispose } = await extendAsPreview(md, [noteA, noteB]);
     try {
       await withModifiedFoamConfiguration(
         CONFIG_EMBED_NOTE_TYPE,
         'full-inline',
-        () => {
-          const html = md.render('![[note-a]]');
-          expect(html).toContain('Cyclic link detected for wikilink');
-          expect(html.match(/Text of A/g)).toHaveLength(1);
-          expect(html.match(/Text of B/g)).toHaveLength(1);
+        async () => {
+          await waitForExpect(() => {
+            const html = md.render('![[note-a]]');
+            expect(html).toContain('Cyclic link detected for wikilink');
+            expect(html.match(/Text of A/g)).toHaveLength(1);
+            expect(html.match(/Text of B/g)).toHaveLength(1);
+          });
         }
       );
     } finally {
       dispose();
       await deleteFile(noteA);
       await deleteFile(noteB);
+    }
+  });
+
+  it('re-renders with the text of an embedded note once it is read', async () => {
+    const note = await createFile('Text of the embedded note', [
+      'preview-engine',
+      'refresh.md',
+    ]);
+    const md = MarkdownIt({ html: true });
+    const { dispose } = await extendAsPreview(md, [note]);
+    const rendersOnRefresh: string[] = [];
+    const executeCommand = vi
+      .spyOn(vscode.commands, 'executeCommand')
+      .mockImplementation(async (command: string) => {
+        if (command === 'markdown.preview.refresh') {
+          rendersOnRefresh.push(md.render('![[refresh]]'));
+        }
+      });
+    try {
+      await withModifiedFoamConfiguration(
+        CONFIG_EMBED_NOTE_TYPE,
+        'full-inline',
+        async () => {
+          expect(md.render('![[refresh]]')).not.toContain('Text of the');
+          await waitForExpect(() => {
+            expect(rendersOnRefresh.join()).toContain(
+              'Text of the embedded note'
+            );
+          });
+        }
+      );
+    } finally {
+      executeCommand.mockRestore();
+      dispose();
+      await deleteFile(note);
+    }
+  });
+
+  it('shows the new text of an embedded note the workspace updated', async () => {
+    const note = await createFile('Old text', ['preview-engine', 'update.md']);
+    const md = MarkdownIt({ html: true });
+    const { workspace, dispose } = await extendAsPreview(md, [note]);
+    try {
+      await withModifiedFoamConfiguration(
+        CONFIG_EMBED_NOTE_TYPE,
+        'full-inline',
+        async () => {
+          await waitForExpect(() => {
+            expect(md.render('![[update]]')).toContain('Old text');
+          });
+          const updated = await createFile('New text', [
+            'preview-engine',
+            'update.md',
+          ]);
+          workspace.set(parser.parse(updated.uri, updated.content));
+          await waitForExpect(() => {
+            expect(md.render('![[update]]')).toContain('New text');
+          });
+        }
+      );
+    } finally {
+      dispose();
+      await deleteFile(note);
     }
   });
 });

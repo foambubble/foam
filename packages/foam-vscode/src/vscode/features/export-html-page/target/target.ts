@@ -10,6 +10,7 @@ import {
   renderReport,
   AttachmentReader,
   AttachmentLinkMode,
+  NoteReader,
 } from '../render-report';
 import { commonPathBase } from '../slug';
 import { htmlPageAssetStrategy } from './asset-strategy';
@@ -25,6 +26,7 @@ export interface HtmlPageTargetOptions {
   noteUris: URI[];
   /** Reads attachment bytes for inlining; returns null to leave a link alone. */
   readAttachment: AttachmentReader;
+  readNote: NoteReader;
   /** How markdown links to attachments render. Defaults to `'ignore'`. */
   attachmentLinks?: AttachmentLinkMode;
   /** Callback invoked once `emit` has produced the HTML string. */
@@ -59,6 +61,7 @@ export class HtmlPageTarget implements PublishTarget {
       title: this.options.title,
       generatedAt: this.options.generatedAt,
       readAttachment: this.options.readAttachment,
+      readNote: this.options.readNote,
       attachmentLinks: this.options.attachmentLinks,
     });
 

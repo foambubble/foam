@@ -1,7 +1,5 @@
 /*global markdownit:readonly*/
 
-// eslint-disable-next-line no-restricted-imports -- markdown-it renders synchronously, and workspace.fs has no synchronous read
-import { readFileSync } from 'fs';
 import markdownItRegex from 'markdown-it-regex';
 import { FoamWorkspace } from '@foam/core';
 import { Logger } from '@foam/core';
@@ -13,6 +11,7 @@ import { TextEdit } from '@foam/core';
 import { isNone, isSome } from '@foam/core';
 import { stripFrontMatter, stripFrontMatterAndTitle } from '@foam/core';
 import { RenderContext } from '@foam/core';
+import { SourceReader } from '@foam/core';
 
 export const WIKILINK_EMBED_REGEX =
   /((?:(?:full|content)-(?:inline|card)|full|content|inline|card)?!\[\[[^[\]]+?\]\])/;
@@ -33,11 +32,10 @@ export interface WikilinkEmbedOptions {
   createInnerMd?: () => markdownit;
   renderContext: RenderContext;
   /**
-   * Whether the host is a virtual workspace (no local filesystem). When true,
-   * embeds render a "not supported" warning instead of reading source files.
-   * Defaults to `() => false`.
+   * Returns the text of an embedded note. A note without text, including one
+   * not available yet, embeds as nothing.
    */
-  isVirtualWorkspace?: () => boolean;
+  readSource: SourceReader;
   /**
    * Returns the configured embed note type (e.g. `full-inline`, `content-card`).
    * Defaults to `() => 'full-card'`.
@@ -55,7 +53,7 @@ export const markdownItWikilinkEmbed = (
     getCurrentResource,
     createInnerMd,
     renderContext,
-    isVirtualWorkspace = () => false,
+    readSource,
     getEmbedNoteType = () => 'full-card',
   } = options;
   const resolveCurrentNote = (): Resource | null => {
@@ -74,14 +72,6 @@ export const markdownItWikilinkEmbed = (
       try {
         const [, noteEmbedModifier, wikilink, parametersString] =
           wikilinkItem.match(WIKILINK_EMBED_REGEX_GROUPS)!;
-
-        if (isVirtualWorkspace()) {
-          return `
-<div class="foam-embed-not-supported-warning">
-  Embed not supported in virtual workspace: ![[${wikilink}]]
-</div>
-          `;
-        }
 
         let includedNote = workspace.find(wikilink);
 
@@ -122,7 +112,7 @@ export const markdownItWikilinkEmbed = (
           return cycleWarning();
         }
 
-        let content: string;
+        let content: string | null;
         try {
           content = getNoteContent(
             includedNote,
@@ -131,6 +121,7 @@ export const markdownItWikilinkEmbed = (
             workspace,
             md,
             getEmbedNoteType,
+            readSource,
             parametersString
           );
         } catch (e) {
@@ -138,6 +129,9 @@ export const markdownItWikilinkEmbed = (
             `Error while including ${wikilinkItem} into the current document of the Preview panel`,
             e
           );
+          return '';
+        }
+        if (content === null) {
           return '';
         }
 
@@ -173,13 +167,18 @@ function getNoteContent(
   workspace: FoamWorkspace,
   md: markdownit,
   getEmbedNoteType: () => string,
+  readSource: SourceReader,
   parametersString?: string
-): string {
+): string | null {
   let content = `Embed for [[${includedNote.uri.path}]]`;
   let toRender: string;
 
   switch (includedNote.type) {
     case 'note': {
+      const noteText = readSource(includedNote.uri.asPlain());
+      if (isNone(noteText)) {
+        return null;
+      }
       const { noteScope, noteStyle } = retrieveNoteConfig(
         noteEmbedModifier,
         getEmbedNoteType
@@ -194,7 +193,7 @@ function getNoteContent(
 
       content = withLinksRelativeToWorkspaceRoot(
         includedNote.uri,
-        extractNoteText(includedNote, noteScope === 'content'),
+        extractNoteText(includedNote, noteText, noteScope === 'content'),
         parser,
         workspace
       );
@@ -275,8 +274,11 @@ export function retrieveNoteConfig(
   return { noteScope, noteStyle };
 }
 
-function extractNoteText(note: Resource, withoutTitle: boolean): string {
-  const noteText = readFileSync(note.uri.toFsPath()).toString();
+function extractNoteText(
+  note: Resource,
+  noteText: string,
+  withoutTitle: boolean
+): string {
   const rows = noteText.split('\n');
   const fragment = note.uri.fragment;
   if (fragment.startsWith('^')) {

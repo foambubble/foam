@@ -1,5 +1,13 @@
+import os from 'os';
 import path from 'path';
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'fs';
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'fs';
 import { runTests } from '@vscode/test-electron';
 import {
   E2E_RESULT_FILE_ENV,
@@ -25,23 +33,22 @@ async function main() {
       '.test-workspace'
     );
 
-    // Use an isolated user data dir so the test VS Code instance doesn't touch
-    // the real user profile. Pre-populate it with settings that disable local
-    // file history, which otherwise races with test files being deleted during
-    // cleanup and produces ENOENT errors in the output.
-    const userDataDir = path.join(
-      extensionDevelopmentPath,
-      '.vscode-test-user-data'
-    );
+    // A short base path: VS Code's IPC socket lives in the user-data dir on
+    // macOS, and a socket path over 103 characters fails with ENOTSOCK.
+    const userDataDir = mkdtempSync(path.join(os.tmpdir(), 'foam-e2e-'));
     const userSettingsDir = path.join(userDataDir, 'User');
     mkdirSync(userSettingsDir, { recursive: true });
+    // Local file history races with test files being deleted during cleanup
+    // and produces ENOENT errors in the output.
     writeFileSync(
       path.join(userSettingsDir, 'settings.json'),
       JSON.stringify({ 'workbench.localHistory.enabled': false })
     );
 
     const resultFile = path.join(userDataDir, 'foam-e2e-result');
-    rmSync(resultFile, { force: true });
+
+    // VS Code launched with this set starts as plain Node, not as an editor
+    delete process.env.ELECTRON_RUN_AS_NODE;
 
     // Download VS Code, unzip it and run the integration test
     await runTests({
@@ -63,6 +70,7 @@ async function main() {
     const failure = getE2eCompletionFailure(
       existsSync(resultFile) ? readFileSync(resultFile, 'utf8') : undefined
     );
+    rmSync(userDataDir, { recursive: true, force: true, maxRetries: 3 });
     if (failure) {
       throw new Error(failure);
     }

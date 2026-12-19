@@ -89,8 +89,8 @@ Nothing in CI enforces any of this; it's a review-time and release-time responsi
 
 ## Cutting a release
 
-1. Get to the latest code
-   - `git checkout main && git fetch && git rebase`
+1. Get to the latest code, away from any local work
+   - `git fetch && git worktree add --detach ../foam-release origin/main`, and run the rest of these steps there. A local `main` may carry unpushed commits, and a checkout may hold untracked files that would end up in the release commit.
 2. Sanity checks
    - `yarn reset`
    - `yarn test`
@@ -103,17 +103,19 @@ Nothing in CI enforces any of this; it's a review-time and release-time responsi
 5. Review and commit the result
    - Inspect the generated `CHANGELOG.md` and version bumps
    - Update `./packages/foam-vscode/WHATS_NEW.md` only for a new feature big enough to show every user. It is shown on update when its _content hash_ changes, so leaving it untouched shows nothing — right for a release with no such feature. A behavior change users have to act on belongs in the changelog, not there.
-   - `git add -A && git commit -m "Release"`
+   - Stage the files the release changed (`git status`: versions, changelogs, consumed fragments, `WHATS_NEW.md`) and `git commit -m "Release"`
    - `yarn tag-release` - Create per-package tags (`vscode@<version>`, `cli@<version>`, `core@<version>`):
      - The script reads each package's current version from `package.json`, skips any tag that already exists, and prints the command to push the new ones.
 6. Push and publish
-   - `git push`
+   - `git push origin HEAD:main`
    - Push the tags with the command `yarn tag-release` printed, e.g. `git push origin vscode@0.47.2 cli@0.48.0`. Each tag starts the [Release workflow](../../.github/workflows/release.yml), which publishes that package:
      - `vscode@` to the VS Code Marketplace and Open VSX
      - `cli@` to npm as `foam-cli`
      - `core@` to npm as `foam-core`
    - Don't use `git push --tags`: GitHub starts no workflow for a push of more than three tags, so one stray local tag means nothing publishes.
    - Check the runs in the Actions tab. A failed run can be re-run; a registry that already has the version is skipped.
+   - Pushing a tag prints "Bypassed rule violations": that's the tag ruleset letting a maintainer through, not an error. npm can take a few minutes to list a new version, so a 404 right after a green run is lag.
+   - `git worktree remove ../foam-release`
 
 7. Update the release notes in GitHub
    - In GitHub, top right, click on "releases"

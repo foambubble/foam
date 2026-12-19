@@ -3,7 +3,8 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { InMemoryTelemetryReporter } from '@foam/core';
-import { runCli } from './index';
+import { renderCliHelp, runCli } from './index';
+import { shouldSkipTelemetry } from './support/with-telemetry';
 import { TestLogger } from './test/test-utils';
 
 /**
@@ -65,6 +66,19 @@ describe('dispatch failure telemetry', () => {
     expect(
       reporter.events.find(e => e.name === 'cli.command-invoked')
     ).toBeUndefined();
+  });
+
+  it('records cli.command-invoked for every command it dispatches, except config', () => {
+    const listedInHelp = [...renderCliHelp().matchAll(/^ {2}(\w+) {2,}/gm)].map(
+      match => match[1]
+    );
+    const unlistedInHelp = ['connections', 'export'];
+    const dispatched = [...listedInHelp, ...unlistedInHelp];
+
+    expect(listedInHelp).toContain('query');
+    expect(dispatched.filter(command => shouldSkipTelemetry(command))).toEqual([
+      'config',
+    ]);
   });
 
   it('successful commands do not carry errorType / errorContext', async () => {

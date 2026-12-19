@@ -13,6 +13,7 @@ export const KNOWN_COMMANDS = new Set([
   'tag',
   'grep',
   'search',
+  'query',
   'rename',
   'update',
   'mcp',

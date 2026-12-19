@@ -38,6 +38,10 @@
           {
             "name": "child_process",
             "message": "@foam/core must run in the browser too: no Node-only modules."
+          },
+          {
+            "name": "jsonc-parser",
+            "message": "A host reads and parses its own config file (.vscode/settings.json) and passes the object in: see foamConfigFromVsCodeSettings."
           }
         ],
         "patterns": [

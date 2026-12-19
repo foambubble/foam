@@ -86,22 +86,22 @@ Lint is oxlint and formatting is Prettier (`yarn format`, with the config in the
 
 Some of these are checks, and a failing check says what to do instead. Foam's own lint rules are in `scripts/oxlint/foam-plugin.mjs`, tested by `yarn test:lint-rules`.
 
-| Convention                                                                                                             | Enforced by                   |
-| ---------------------------------------------------------------------------------------------------------------------- | ----------------------------- |
-| Static imports only, no `import()`                                                                                     | `foam/no-dynamic-import`      |
-| No `URI.file` in `foam-vscode` source (fine in the CLI, the MCP server and tests)                                      | `foam/no-uri-file`            |
-| Nothing new in `foam-vscode/src/core/`, which only holds the `model/foam.ts` shim                                      | `foam/no-legacy-shim-files`   |
-| A disable directive says why, after `--`                                                                               | `foam/require-disable-reason` |
-| No Foam issue numbers in production-code comments (tests may name theirs)                                              | `foam/no-issue-refs`          |
-| No `.only` left in tests                                                                                               | `jest/no-focused-tests`       |
-| `foam-core` tests don't mock modules (`vi.mock`): pass the dependency in, or use the real thing                        | `foam/no-module-mocks`        |
-| `foam-core` imports no Node built-ins; `foam-vscode` uses `workspace.fs`, and its domain folders don't import `vscode` | `no-restricted-imports`       |
-| Every lint rule is an error or off, and no disable directive is unused                                                 | the `lint` scripts' flags     |
-| Strict TypeScript in `foam-core` and `foam-vscode` (tests included), `foam-cli` and `foam-mcp`                         | `tsc`                         |
-| TypeScript is formatted by Prettier (`yarn format`)                                                                    | `yarn format:check`           |
-| "Workspace", never "vault" (Obsidian's term)                                                                           | CI: _Spell Check with Typos_  |
+| Convention                                                                                                                                    | Enforced by                   |
+| --------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- |
+| Static imports only, no `import()`                                                                                                            | `foam/no-dynamic-import`      |
+| No `URI.file` in `foam-vscode` source (fine in the CLI, the MCP server and tests)                                                             | `foam/no-uri-file`            |
+| Nothing new in `foam-vscode/src/core/`, which only holds the `model/foam.ts` shim                                                             | `foam/no-legacy-shim-files`   |
+| A disable directive says why, after `--`                                                                                                      | `foam/require-disable-reason` |
+| No Foam issue numbers in production-code comments (tests may name theirs)                                                                     | `foam/no-issue-refs`          |
+| No `.only` left in tests                                                                                                                      | `jest/no-focused-tests`       |
+| `foam-core` tests don't mock modules (`vi.mock`): pass the dependency in, or use the real thing                                               | `foam/no-module-mocks`        |
+| `foam-core` imports no Node built-ins or config-file parsers; `foam-vscode` uses `workspace.fs`, and its domain folders don't import `vscode` | `no-restricted-imports`       |
+| Every lint rule is an error or off, and no disable directive is unused                                                                        | the `lint` scripts' flags     |
+| Strict TypeScript in `foam-core` and `foam-vscode` (tests included), `foam-cli` and `foam-mcp`                                                | `tsc`                         |
+| TypeScript is formatted by Prettier (`yarn format`)                                                                                           | `yarn format:check`           |
+| "Workspace", never "vault" (Obsidian's term)                                                                                                  | CI: _Spell Check with Typos_  |
 
-**`packages/foam-core` is the platform-agnostic core.** No `vscode` import. No Node `path` — it runs in browser and React Native too, so use the POSIX-safe helpers in `src/utils/path.ts` (`relativeTo`, `joinPath`, `getBasename`, `getExtension`, `getDirectory`). vm-dependent scripting exports (`TemplateLoader`, `resolveDailyNote`, `noteCreate`, `renderJsQuery`) live behind the `@foam/core/scripting` subpath to keep the main barrel bundler-safe.
+**`packages/foam-core` is the platform-agnostic core.** No `vscode` import, and no host's config file: the host parses its own (`.vscode/settings.json`) and passes the object to `foamConfigFromVsCodeSettings`. No Node `path` — it runs in browser and React Native too, so use the POSIX-safe helpers in `src/utils/path.ts` (`relativeTo`, `joinPath`, `getBasename`, `getExtension`, `getDirectory`). vm-dependent scripting exports (`TemplateLoader`, `resolveDailyNote`, `noteCreate`, `renderJsQuery`) live behind the `@foam/core/scripting` subpath to keep the main barrel bundler-safe.
 
 **Separate domain logic from VS Code bindings everywhere, not only in core.** In `foam-vscode`, `src/lint/` and `src/daily-note/` are domain code with no `vscode` import; `src/vscode/` is the adapter that reads config, registers commands and providers, and calls in. Domain functions take explicit parameters — the VS Code layer reads `getFoamVsCodeConfig` and passes values in; the domain function never reads config itself. A thin `vscode` dependency (progress, logging) doesn't make a file VS Code-specific: replace that one import with a small interface rather than moving the whole file into the adapter layer.
 

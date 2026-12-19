@@ -8,6 +8,12 @@ Guidance for coding agents working in this repository — Claude Code, Codex, Cu
 
 **Verify before you recommend, not just before you implement.** "We should add X" is a claim about the current code. Read the code first: grep for the thing, check whether it already exists, confirm the bug is real. This applies to analysis and recommendations, not only to features.
 
+**Fix the environment, not the prompt.** When you're corrected, make the repo prevent the mistake, at the highest level that works: an API that can't be misused, then a type, then a lint rule whose message names the fix, then a test. Only what none of those can express goes into prose here. Show a new check failing on a real past violation before relying on it, and delete the prose it replaces.
+
+**Change the generator, not only its output.** Feedback on something a skill, command or script produced (a PR description, a report, release notes) also changes that skill, command or script, in the same commit, as a rule in its own words. Otherwise the next run undoes the fix.
+
+**Show, don't explain.** Present work through what a reviewer can run or compare: test output, screenshots, before and after, a diff, an interactive example. Write prose only for what no example carries.
+
 **Plan before code on anything non-trivial.** Write the approach to `.agent/current-plan.md` (gitignored) before changing anything and keep it updated as work progresses. Show the plan itself, not a narration of producing it.
 
 **Answer the question that was asked.** If the contributor is asking rather than instructing, answer and stop. Don't start editing because a question implies work.
@@ -20,7 +26,9 @@ Guidance for coding agents working in this repository — Claude Code, Codex, Cu
 
 **Never lose existing content.** Through rewrites, reverts, or unrelated changes — if you're replacing a document or backing something out, preserve what was there and say what you dropped.
 
-**Nothing leaves the machine unless the contributor says so.** No pushes, PRs, issues, comments, or releases unless explicitly asked for in that same exchange. Cut branches from `origin/main` (fetch first — a local `main` may carry unpushed work), commit locally, and hand over a ready-to-paste PR title and description. Reading GitHub with `gh` is fine.
+**Nothing leaves the machine unless the contributor says so.** No pushes, PRs, issues, comments, or releases unless explicitly asked for in that same exchange. Cut branches from `origin/main` (fetch first — a local `main` may carry unpushed work) and commit locally. Reading GitHub with `gh` is fine.
+
+**Close a piece of work with its state.** Say where it sits (branch, commit, pushed or not), what was verified and what wasn't (e2e, UI tests), and any judgment call you made, then give a ready-to-paste PR title and description.
 
 **Land work on `main` by rebasing, not merging.** Asked to commit a branch on `main`, rebase the branch onto local `main`, then fast-forward `main` to it — no cherry-picks, no merge commits. `git fetch . <branch>:main` does the fast-forward when no worktree has `main` checked out, and refuses anything else. Landing on local `main` is not a push.
 
@@ -76,7 +84,7 @@ Lint is oxlint and formatting is Prettier (`yarn format`, with the config in the
 
 ## Conventions with teeth
 
-Some of these are checks, and a failing check says what to do instead. When the same correction comes up twice, add a check rather than a paragraph: Foam's own lint rules are in `scripts/oxlint/foam-plugin.mjs`, tested by `yarn test:lint-rules`.
+Some of these are checks, and a failing check says what to do instead. Foam's own lint rules are in `scripts/oxlint/foam-plugin.mjs`, tested by `yarn test:lint-rules`.
 
 | Convention                                                                                                             | Enforced by                   |
 | ---------------------------------------------------------------------------------------------------------------------- | ----------------------------- |

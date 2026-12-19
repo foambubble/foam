@@ -105,12 +105,12 @@ describe('BlockRenameProvider', () => {
       expect(edits).toBeDefined();
 
       // The anchor text edit on fileA: 'oldblock' → 'newblock'
-      const fileAEdits = edits.get(toVsCodeUri(fileA.uri));
+      const fileAEdits = edits!.get(toVsCodeUri(fileA.uri));
       expect(fileAEdits).toHaveLength(1);
       expect(fileAEdits[0].newText).toBe('newblock');
 
       // The wikilink update on fileB
-      const fileBEdits = edits.get(toVsCodeUri(fileB.uri));
+      const fileBEdits = edits!.get(toVsCodeUri(fileB.uri));
       expect(fileBEdits).toHaveLength(1);
       expect(fileBEdits[0].newText).toContain('^newblock');
       expect(fileBEdits[0].newText).not.toContain('^oldblock');
@@ -135,7 +135,7 @@ describe('BlockRenameProvider', () => {
         new vscode.CancellationTokenSource().token
       );
 
-      const fileAEdits = edits.get(toVsCodeUri(fileA.uri));
+      const fileAEdits = edits!.get(toVsCodeUri(fileA.uri));
       // One edit for anchor text, one for the self-referencing link
       expect(fileAEdits).toHaveLength(2);
       const newTexts = fileAEdits.map(e => e.newText);
@@ -162,11 +162,11 @@ describe('BlockRenameProvider', () => {
       );
 
       // Only fileA anchor edit — fileB's link points to block2
-      const fileAEdits = edits.get(toVsCodeUri(fileA.uri));
+      const fileAEdits = edits!.get(toVsCodeUri(fileA.uri));
       expect(fileAEdits).toHaveLength(1);
       expect(fileAEdits[0].newText).toBe('renamed');
 
-      const fileBEdits = edits.get(toVsCodeUri(fileB.uri));
+      const fileBEdits = edits!.get(toVsCodeUri(fileB.uri));
       expect(fileBEdits ?? []).toHaveLength(0);
     });
   });

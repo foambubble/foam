@@ -48,29 +48,31 @@ describe('Wikilink Note Embedding', () => {
     });
 
     it('should only match the wikilink if there are unrecognized keywords', () => {
-      const match1 = 'random-word![[note-a]]'.match(WIKILINK_EMBED_REGEX);
+      const match1 = 'random-word![[note-a]]'.match(WIKILINK_EMBED_REGEX)!;
       expect(match1[0]).toEqual('![[note-a]]');
       expect(match1[1]).toEqual('![[note-a]]');
 
-      const match2 = 'foo![[note-a#section 1]]'.match(WIKILINK_EMBED_REGEX);
+      const match2 = 'foo![[note-a#section 1]]'.match(WIKILINK_EMBED_REGEX)!;
       expect(match2[0]).toEqual('![[note-a#section 1]]');
       expect(match2[1]).toEqual('![[note-a#section 1]]');
     });
 
     it('should group the wikilink into modifier and wikilink', () => {
-      const match1 = 'content![[note-a]]'.match(WIKILINK_EMBED_REGEX_GROUPS);
+      const match1 = 'content![[note-a]]'.match(WIKILINK_EMBED_REGEX_GROUPS)!;
       expect(match1[0]).toEqual('content![[note-a]]');
       expect(match1[1]).toEqual('content');
       expect(match1[2]).toEqual('note-a');
 
       const match2 = 'full-inline![[note-a#section 1]]'.match(
         WIKILINK_EMBED_REGEX_GROUPS
-      );
+      )!;
       expect(match2[0]).toEqual('full-inline![[note-a#section 1]]');
       expect(match2[1]).toEqual('full-inline');
       expect(match2[2]).toEqual('note-a#section 1');
 
-      const match3 = '![[note-a#section 1]]'.match(WIKILINK_EMBED_REGEX_GROUPS);
+      const match3 = '![[note-a#section 1]]'.match(
+        WIKILINK_EMBED_REGEX_GROUPS
+      )!;
       expect(match3[0]).toEqual('![[note-a#section 1]]');
       expect(match3[1]).toEqual(undefined);
       expect(match3[2]).toEqual('note-a#section 1');
@@ -80,7 +82,7 @@ describe('Wikilink Note Embedding', () => {
   describe('Image Parameter Parsing', () => {
     it('should parse wikilinks with image sizing parameters', () => {
       // Width only
-      const match1 = '![[image.png|300]]'.match(WIKILINK_EMBED_REGEX_GROUPS);
+      const match1 = '![[image.png|300]]'.match(WIKILINK_EMBED_REGEX_GROUPS)!;
       expect(match1[0]).toEqual('![[image.png|300]]');
       expect(match1[1]).toEqual(undefined); // no modifier
       expect(match1[2]).toEqual('image.png');
@@ -89,14 +91,14 @@ describe('Wikilink Note Embedding', () => {
       // Width and height
       const match2 = '![[image.png|300x200]]'.match(
         WIKILINK_EMBED_REGEX_GROUPS
-      );
+      )!;
       expect(match2[0]).toEqual('![[image.png|300x200]]');
       expect(match2[1]).toEqual(undefined);
       expect(match2[2]).toEqual('image.png');
       expect(match2[3]).toEqual('|300x200');
 
       // Percentage width
-      const match3 = '![[image.png|50%]]'.match(WIKILINK_EMBED_REGEX_GROUPS);
+      const match3 = '![[image.png|50%]]'.match(WIKILINK_EMBED_REGEX_GROUPS)!;
       expect(match3[0]).toEqual('![[image.png|50%]]');
       expect(match3[1]).toEqual(undefined);
       expect(match3[2]).toEqual('image.png');
@@ -106,7 +108,7 @@ describe('Wikilink Note Embedding', () => {
     it('should parse wikilinks with modifiers and image parameters', () => {
       const match = 'content![[image.png|300]]'.match(
         WIKILINK_EMBED_REGEX_GROUPS
-      );
+      )!;
       expect(match[0]).toEqual('content![[image.png|300]]');
       expect(match[1]).toEqual('content');
       expect(match[2]).toEqual('image.png');
@@ -116,7 +118,7 @@ describe('Wikilink Note Embedding', () => {
     it('should parse wikilinks with multiple parameters', () => {
       const match = '![[image.png|300|center]]'.match(
         WIKILINK_EMBED_REGEX_GROUPS
-      );
+      )!;
       expect(match[0]).toEqual('![[image.png|300|center]]');
       expect(match[1]).toEqual(undefined);
       expect(match[2]).toEqual('image.png');
@@ -124,7 +126,7 @@ describe('Wikilink Note Embedding', () => {
     });
 
     it('should handle wikilinks without parameters (backward compatibility)', () => {
-      const match = '![[image.png]]'.match(WIKILINK_EMBED_REGEX_GROUPS);
+      const match = '![[image.png]]'.match(WIKILINK_EMBED_REGEX_GROUPS)!;
       expect(match[0]).toEqual('![[image.png]]');
       expect(match[1]).toEqual(undefined);
       expect(match[2]).toEqual('image.png');
@@ -134,7 +136,7 @@ describe('Wikilink Note Embedding', () => {
     it('should parse complex filenames with parameters', () => {
       const match = '![[folder/image-file.png|400px]]'.match(
         WIKILINK_EMBED_REGEX_GROUPS
-      );
+      )!;
       expect(match[0]).toEqual('![[folder/image-file.png|400px]]');
       expect(match[1]).toEqual(undefined);
       expect(match[2]).toEqual('folder/image-file.png');
@@ -442,7 +444,7 @@ describe('Wikilink Note Embedding', () => {
       const note = parser.parse(getRandomURI(), noteText);
       const block = note.blocks.find(b => b.id === 'blockid');
       expect(block).toBeDefined();
-      const result = extractBlockContent(noteText, note, block);
+      const result = extractBlockContent(noteText, note, block!);
       expect(result).toContain('My Heading');
       expect(result).toContain('Body content');
       expect(result).not.toContain('^blockid');
@@ -456,7 +458,7 @@ describe('Wikilink Note Embedding', () => {
       const note = parser.parse(getRandomURI(), noteText);
       const block = note.blocks.find(b => b.id === 'blockid');
       expect(block).toBeDefined();
-      const result = extractBlockContent(noteText, note, block);
+      const result = extractBlockContent(noteText, note, block!);
       expect(result).toContain('**Bold Title**');
       expect(result).toContain('Body content');
       expect(result).not.toContain('^blockid');
@@ -468,7 +470,7 @@ describe('Wikilink Note Embedding', () => {
       const note = parser.parse(getRandomURI(), noteText);
       const block = note.blocks.find(b => b.id === 'blockid');
       expect(block).toBeDefined();
-      const result = extractBlockContent(noteText, note, block);
+      const result = extractBlockContent(noteText, note, block!);
       expect(result).toContain('Standalone Heading');
       expect(result).not.toContain('^blockid');
     });
@@ -478,7 +480,7 @@ describe('Wikilink Note Embedding', () => {
       const note = parser.parse(getRandomURI(), noteText);
       const block = note.blocks.find(b => b.id === 'blockid');
       expect(block).toBeDefined();
-      const result = extractBlockContent(noteText, note, block);
+      const result = extractBlockContent(noteText, note, block!);
       expect(result).toContain('A simple paragraph.');
       expect(result).not.toContain('^blockid');
     });

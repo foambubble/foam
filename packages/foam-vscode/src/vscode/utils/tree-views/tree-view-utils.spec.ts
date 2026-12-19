@@ -127,7 +127,7 @@ describe('createConnectionItemsForResource', () => {
 describe('ResourceTreeItem activation', () => {
   // What VS Code does when the item is clicked.
   const activate = (item: ResourceTreeItem) =>
-    commands.executeCommand(item.command.command, ...item.command.arguments);
+    commands.executeCommand(item.command!.command, ...item.command!.arguments!);
 
   const treeItemFor = async (path: string[]) => {
     const file = await createFile('# A note', path);

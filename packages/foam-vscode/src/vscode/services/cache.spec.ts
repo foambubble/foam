@@ -81,7 +81,7 @@ describe('VsCodeBasedParserCache', () => {
       );
       const { uri, entry } = createEntry('a-note');
       cache.set(uri, entry);
-      const result = cache.get(uri);
+      const result = cache.get(uri)!;
       expect(result.checksum).toEqual(entry.checksum);
       expect(result.resource.uri).toBeInstanceOf(URI);
       expect(result.resource.uri.isEqual(uri)).toBe(true);
@@ -99,9 +99,9 @@ describe('VsCodeBasedParserCache', () => {
 
       const reloaded = await VsCodeBasedParserCache.create(context);
       expect(reloaded.has(uri)).toBe(true);
-      expect(reloaded.get(uri).checksum).toEqual(entry.checksum);
-      expect(reloaded.get(uri).resource.title).toEqual(entry.resource.title);
-      const reloadedUri = reloaded.get(uri).resource.uri;
+      expect(reloaded.get(uri)!.checksum).toEqual(entry.checksum);
+      expect(reloaded.get(uri)!.resource.title).toEqual(entry.resource.title);
+      const reloadedUri = reloaded.get(uri)!.resource.uri;
       expect(reloadedUri).toBeInstanceOf(URI);
       expect(reloadedUri.isEqual(uri)).toBe(true);
     });
@@ -282,7 +282,7 @@ describe('VsCodeBasedParserCache', () => {
       await cache.flush();
       expect(fs.readFileSync(bucketPath, 'utf8')).not.toEqual(staleContent);
       const reloaded = await VsCodeBasedParserCache.create(context);
-      expect(reloaded.get(uri).checksum).toEqual('updated-checksum');
+      expect(reloaded.get(uri)!.checksum).toEqual('updated-checksum');
     });
   });
 

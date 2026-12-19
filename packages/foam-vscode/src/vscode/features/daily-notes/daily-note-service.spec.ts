@@ -32,11 +32,16 @@ import {
   getDailyNoteTemplateUri,
   getTemplatesDir,
 } from '../../../vscode/services/template-service';
-import { URI } from '@foam/core';
+import { Foam, URI } from '@foam/core';
+import type { MockInstance } from 'vitest';
 
 describe('Daily note creation and template processing', () => {
   const DAILY_NOTE_TEMPLATE = ['.foam', 'templates', 'daily-note.md'];
-  const roots = () => [fromVsCodeUri(workspace.workspaceFolders[0].uri)];
+  const roots = () => [fromVsCodeUri(workspace.workspaceFolders![0].uri)];
+  const createDailyNote = async (date: Date, foam: Foam) => {
+    const result = (await createDailyNoteIfNotExists(date, foam))!;
+    return { ...result, uri: result.uri! };
+  };
 
   beforeEach(async () => {
     // Ensure daily note templates are removed before each test
@@ -54,7 +59,7 @@ describe('Daily note creation and template processing', () => {
       const targetDate = new Date(2021, 8, 1);
       const foam = makeFoamMock();
 
-      const result = await createDailyNoteIfNotExists(targetDate, foam);
+      const result = await createDailyNote(targetDate, foam);
 
       expect(result.didCreateFile).toBe(true);
 
@@ -66,7 +71,7 @@ describe('Daily note creation and template processing', () => {
       const targetDate = new Date(2021, 8, 3);
       const foam = makeFoamMock();
 
-      const result = await createDailyNoteIfNotExists(targetDate, foam);
+      const result = await createDailyNote(targetDate, foam);
 
       expect(result.didCreateFile).toBe(true);
       expect(result.uri.path).toMatch(/\/journal\/2021-09-03\.md$/);
@@ -77,14 +82,14 @@ describe('Daily note creation and template processing', () => {
       const foam = makeFoamMock();
 
       // Create the file first, where the daily note for that date lives
-      const root = fromVsCodeUri(workspace.workspaceFolders[0].uri);
+      const root = fromVsCodeUri(workspace.workspaceFolders![0].uri);
       const uri = root.joinPath('journal', '2021-09-02.md');
       await createFile('# Existing Note\n\nContent here', [
         'journal',
         '2021-09-02.md',
       ]);
 
-      const result = await createDailyNoteIfNotExists(targetDate, foam);
+      const result = await createDailyNote(targetDate, foam);
 
       expect(result.didCreateFile).toBe(false);
       expect(result.uri).toEqual(uri);
@@ -112,7 +117,7 @@ Unix: \${FOAM_DATE_SECONDS_UNIX}`,
       );
 
       const foam = makeFoamMock();
-      const result = await createDailyNoteIfNotExists(targetDate, foam);
+      const result = await createDailyNote(targetDate, foam);
 
       const doc = await showInEditor(result.uri);
       const content = doc.editor.document.getText();
@@ -131,7 +136,7 @@ Unix: \${FOAM_DATE_SECONDS_UNIX}`,
 
     it('Resolves FOAM_PREVIOUS_DAILY_NOTE to the previous daily note', async () => {
       const targetDate = new Date(2021, 8, 26);
-      const root = fromVsCodeUri(workspace.workspaceFolders[0].uri);
+      const root = fromVsCodeUri(workspace.workspaceFolders![0].uri);
 
       const template = await createFile(
         `---
@@ -147,7 +152,7 @@ Previous: [[\${FOAM_PREVIOUS_DAILY_NOTE}]]`,
         createTestNote({ uri: root.joinPath('journal', '2021-09-20.md').path })
       );
 
-      const result = await createDailyNoteIfNotExists(targetDate, foam);
+      const result = await createDailyNote(targetDate, foam);
 
       const doc = await showInEditor(result.uri);
       expect(doc.editor.document.getText()).toContain(
@@ -167,7 +172,7 @@ Previous: [[\${FOAM_PREVIOUS_DAILY_NOTE}]]`,
       );
 
       const foam = makeFoamMock();
-      const result = await createDailyNoteIfNotExists(targetDate, foam);
+      const result = await createDailyNote(targetDate, foam);
 
       const doc = await showInEditor(result.uri);
       const content = doc.editor.document.getText();
@@ -192,7 +197,7 @@ Previous: [[\${FOAM_PREVIOUS_DAILY_NOTE}]]`,
 
     const answeringWarning = async (
       answer: string | undefined,
-      fn: (spy: ReturnType<typeof vi.spyOn>) => Promise<void>
+      fn: (spy: MockInstance<typeof window.showWarningMessage>) => Promise<void>
     ) => {
       const spy = vi
         .spyOn(window, 'showWarningMessage')
@@ -206,7 +211,7 @@ Previous: [[\${FOAM_PREVIOUS_DAILY_NOTE}]]`,
 
     it('asks before creating a note they would have placed, and creates nothing when declined', async () => {
       const targetDate = new Date(2021, 8, 14);
-      const root = fromVsCodeUri(workspace.workspaceFolders[0].uri);
+      const root = fromVsCodeUri(workspace.workspaceFolders![0].uri);
 
       await withLegacySettings({ directory: 'diary' }, () =>
         answeringWarning(undefined, async spy => {
@@ -241,17 +246,14 @@ Previous: [[\${FOAM_PREVIOUS_DAILY_NOTE}]]`,
 
       await withLegacySettings(settings, () =>
         answeringWarning(CREATE_DAILY_NOTE_WARNING_RESPONSE, async () => {
-          const result = await createDailyNoteIfNotExists(
-            targetDate,
-            makeFoamMock()
-          );
+          const result = await createDailyNote(targetDate, makeFoamMock());
 
           expect(result.uri.path).toMatch(/\/journal\/17-09-2021\.md$/);
           const doc = await showInEditor(result.uri);
           expect(doc.editor.document.getText()).toBe(
             '# Friday, September 17, 2021\n'
           );
-          const templateUri = await getDailyNoteTemplateUri();
+          const templateUri = (await getDailyNoteTemplateUri())!;
           expect(await readFile(templateUri)).toBe(
             legacyDailyNoteTemplate(settings, roots())
           );
@@ -285,7 +287,7 @@ Previous: [[\${FOAM_PREVIOUS_DAILY_NOTE}]]`,
                 roots()
               )
             );
-            expect(window.activeTextEditor.document.uri.path).toEqual(
+            expect(window.activeTextEditor!.document.uri.path).toEqual(
               template.uri.path
             );
           })
@@ -300,7 +302,7 @@ Previous: [[\${FOAM_PREVIOUS_DAILY_NOTE}]]`,
         undefined,
         settings,
         roots()
-      );
+      )!;
 
       await withLegacySettings(settings, () =>
         answeringWarning(undefined, async spy => {
@@ -323,7 +325,7 @@ Previous: [[\${FOAM_PREVIOUS_DAILY_NOTE}]]`,
         { directory: 'journal', fileExtension: 'md' },
         () =>
           answeringWarning(undefined, async spy => {
-            const result = await createDailyNoteIfNotExists(
+            const result = await createDailyNote(
               new Date(2021, 7, 30),
               makeFoamMock()
             );
@@ -339,14 +341,14 @@ Previous: [[\${FOAM_PREVIOUS_DAILY_NOTE}]]`,
 
     it("does not ask once the template's filepath places daily notes", async () => {
       const template = await createFile(
-        legacyDailyNoteTemplate({ directory: 'diary' }, roots()),
+        legacyDailyNoteTemplate({ directory: 'diary' }, roots())!,
         DAILY_NOTE_TEMPLATE
       );
-      const root = fromVsCodeUri(workspace.workspaceFolders[0].uri);
+      const root = fromVsCodeUri(workspace.workspaceFolders![0].uri);
 
       await withLegacySettings({ directory: 'diary' }, () =>
         answeringWarning(undefined, async spy => {
-          const result = await createDailyNoteIfNotExists(
+          const result = await createDailyNote(
             new Date(2021, 8, 16),
             makeFoamMock()
           );
@@ -373,7 +375,7 @@ Previous: [[\${FOAM_PREVIOUS_DAILY_NOTE}]]`,
         legacyDailyNoteTemplate(
           { directory: 'diary', filenameFormat: 'dd-mm-yyyy' },
           roots()
-        ),
+        )!,
         DAILY_NOTE_TEMPLATE
       );
 
@@ -395,7 +397,7 @@ Previous: [[\${FOAM_PREVIOUS_DAILY_NOTE}]]`,
       );
 
       const foam = makeFoamMock();
-      const result = await createDailyNoteIfNotExists(targetDate, foam);
+      const result = await createDailyNote(targetDate, foam);
 
       const doc = await showInEditor(result.uri);
       const content = doc.editor.document.getText();
@@ -420,7 +422,7 @@ Previous: [[\${FOAM_PREVIOUS_DAILY_NOTE}]]`,
       );
 
       const foam = makeFoamMock();
-      const result = await createDailyNoteIfNotExists(targetDate, foam);
+      const result = await createDailyNote(targetDate, foam);
 
       const doc = await showInEditor(result.uri);
       const content = doc.editor.document.getText();
@@ -434,7 +436,7 @@ Previous: [[\${FOAM_PREVIOUS_DAILY_NOTE}]]`,
     it('Falls back to default text when no template exists', async () => {
       const targetDate = new Date(2021, 8, 21);
       const foam = makeFoamMock();
-      const result = await createDailyNoteIfNotExists(targetDate, foam);
+      const result = await createDailyNote(targetDate, foam);
 
       const doc = await showInEditor(result.uri);
       const content = doc.editor.document.getText();
@@ -459,7 +461,7 @@ Previous: [[\${FOAM_PREVIOUS_DAILY_NOTE}]]`,
 
       // The warning handler is fire-and-forget, so wait for the template
       // file to be created asynchronously
-      let templateUri: URI;
+      let templateUri: URI | undefined;
       const deadline = Date.now() + 5000;
       while (Date.now() < deadline) {
         templateUri = await getDailyNoteTemplateUri();
@@ -468,12 +470,12 @@ Previous: [[\${FOAM_PREVIOUS_DAILY_NOTE}]]`,
       }
 
       expect(templateUri).toBeDefined();
-      expect(await fileExists(templateUri)).toBe(true);
+      expect(await fileExists(templateUri!)).toBe(true);
 
-      const templateContent = await readFile(templateUri);
+      const templateContent = await readFile(templateUri!);
       expect(templateContent).toContain('foam_template:');
 
-      await deleteFile(templateUri);
+      await deleteFile(templateUri!);
       showWarningMessageSpy.mockRestore();
     });
 
@@ -494,7 +496,7 @@ Previous: [[\${FOAM_PREVIOUS_DAILY_NOTE}]]`,
           try {
             await createDailyNoteIfNotExists(new Date(2021, 8, 24), foam);
 
-            let templateUri: URI;
+            let templateUri: URI | undefined;
             const deadline = Date.now() + 2000;
             while (Date.now() < deadline) {
               templateUri = await getDailyNoteTemplateUri();
@@ -503,8 +505,8 @@ Previous: [[\${FOAM_PREVIOUS_DAILY_NOTE}]]`,
             }
 
             expect(templateUri).toBeDefined();
-            expect(templateUri.path).toContain('my-templates/daily-note.md');
-            await deleteFile(templateUri);
+            expect(templateUri!.path).toContain('my-templates/daily-note.md');
+            await deleteFile(templateUri!);
           } finally {
             showWarningMessageSpy.mockRestore();
           }
@@ -527,7 +529,7 @@ Content here with \${FOAM_DATE_MONTH_NAME} \${FOAM_DATE_DATE}`,
       );
 
       const foam = makeFoamMock();
-      const result = await createDailyNoteIfNotExists(targetDate, foam);
+      const result = await createDailyNote(targetDate, foam);
 
       const doc = await showInEditor(result.uri);
       const content = doc.editor.document.getText();
@@ -566,7 +568,7 @@ Daily content here.`;
       const foam = makeFoamMock();
 
       // First call: Create the daily note
-      const result1 = await createDailyNoteIfNotExists(targetDate, foam);
+      const result1 = await createDailyNote(targetDate, foam);
       expect(result1.didCreateFile).toBe(true);
       // The template's filepath decides where the note lands, not the settings
       const uri = result1.uri;
@@ -584,7 +586,7 @@ Daily content here.`;
       await closeEditors();
 
       // Second call: reopen — must NOT apply the template again
-      const result2 = await createDailyNoteIfNotExists(targetDate, foam);
+      const result2 = await createDailyNote(targetDate, foam);
       expect(result2.didCreateFile).toBe(false);
 
       const doc2 = await showInEditor(uri);
@@ -628,7 +630,7 @@ Daily content here.`;
       await openDailyNoteFor(new Date(2021, 9, 5), makeFoamMock());
 
       expect(getActiveTabViewType()).toBeUndefined();
-      expect(window.activeTextEditor.document.uri.path).toEqual(uri.path);
+      expect(window.activeTextEditor!.document.uri.path).toEqual(uri.path);
 
       await deleteFile(uri);
     });
@@ -638,14 +640,11 @@ Daily content here.`;
       targetDate: Date
     ) => {
       await closeEditors();
-      const result = await createDailyNoteIfNotExists(
-        targetDate,
-        makeFoamMock()
-      );
+      const result = await createDailyNote(targetDate, makeFoamMock());
 
       expect(result.didCreateFile).toBe(true);
       expect(getActiveTabViewType()).toBeUndefined();
-      const { document, selection } = window.activeTextEditor;
+      const { document, selection } = window.activeTextEditor!;
       expect(selection.active).toEqual(
         document.lineAt(document.lineCount - 1).range.end
       );

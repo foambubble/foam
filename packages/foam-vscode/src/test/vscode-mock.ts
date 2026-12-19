@@ -1753,16 +1753,17 @@ class TestFoam {
 
   static async reloadFoamWorkspace(): Promise<void> {
     // Simple reload: clear workspace and reload all files
-    TestFoam.instance.workspace.clear();
+    const foam = await TestFoam.getInstance();
+    foam.workspace.clear();
 
     // Re-read all markdown files from the filesystem
-    const files = await TestFoam.instance.services.dataStore.list();
+    const files = await foam.services.dataStore.list();
     for (const file of files) {
-      await TestFoam.instance.workspace.fetchAndSet(file);
+      await foam.workspace.fetchAndSet(file);
     }
 
-    TestFoam.instance.graph.update();
-    TestFoam.instance.tags.update();
+    foam.graph.update();
+    foam.tags.update();
 
     Logger.debug(`Reloaded workspace with ${files.length} files`);
   }

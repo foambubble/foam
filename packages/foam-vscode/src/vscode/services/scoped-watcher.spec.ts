@@ -12,7 +12,7 @@ import { waitForExpect } from '../../test/test-utils';
  */
 describe('#1668 - Scoped file-system watcher', () => {
   it('reports events for watched extensions and ignores others', async () => {
-    const folder = vscode.workspace.workspaceFolders[0];
+    const folder = vscode.workspace.workspaceFolders![0];
     const glob = buildWatchGlob(['.md', '.pdf']);
     const watcher = vscode.workspace.createFileSystemWatcher(
       new vscode.RelativePattern(folder.uri, glob)

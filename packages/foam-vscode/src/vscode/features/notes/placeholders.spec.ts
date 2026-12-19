@@ -15,7 +15,7 @@ import { createPlaceholderMatcher } from './placeholders';
  * outside `docs/`. Returns the paths of the placeholders it hides.
  */
 const hiddenPlaceholders = async () => {
-  const root = fromVsCodeUri(vscode.workspace.workspaceFolders[0].uri);
+  const root = fromVsCodeUri(vscode.workspace.workspaceFolders![0].uri);
   const workspace = createTestWorkspace([root]).set(
     createNoteFromMarkdown(
       root.joinPath('docs', 'note.md').path,

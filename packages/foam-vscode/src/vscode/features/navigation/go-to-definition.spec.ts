@@ -120,8 +120,8 @@ describe('Go to Definition on a wikilink', () => {
     await waitForExpect(() => {
       const editor = vscode.window.activeTextEditor;
       expect(editor?.document.uri.path).toEqual(target.path);
-      expect(editor.selection.isEmpty).toBe(true);
-      expect(editor.selection.active).toEqual(new vscode.Position(2, 0));
+      expect(editor!.selection.isEmpty).toBe(true);
+      expect(editor!.selection.active).toEqual(new vscode.Position(2, 0));
     });
 
     await cleanUp(target, source);

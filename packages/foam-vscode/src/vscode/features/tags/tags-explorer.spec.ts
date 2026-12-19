@@ -48,7 +48,7 @@ describe('Tags tree panel', () => {
     provider.refresh();
 
     const parentTreeItems = (await provider.getChildren()) as TagItem[];
-    const parentTagItem = parentTreeItems.pop();
+    const parentTagItem = parentTreeItems.pop()!;
     expect(parentTagItem.label).toEqual('parent');
 
     const childTreeItems = (await provider.getChildren(
@@ -145,7 +145,7 @@ describe('Tags tree panel', () => {
     provider.refresh();
 
     const parentTreeItems = (await provider.getChildren()) as TagItem[];
-    const parentTagItem = parentTreeItems.pop();
+    const parentTagItem = parentTreeItems.pop()!;
     expect(parentTagItem.label).toEqual('parent');
 
     const childTreeItems = (await provider.getChildren(

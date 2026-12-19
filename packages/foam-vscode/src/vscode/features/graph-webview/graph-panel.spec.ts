@@ -382,9 +382,9 @@ describe('graph data folders (#452)', () => {
         folders.map(folder => expect.objectContaining({ source: folder.id }))
       )
     );
-    expect(payload.links.map(link => link.target).sort()).toEqual(
-      [inA.uri.path, inB.uri.path].sort()
-    );
+    expect(
+      payload.links.map((link: { target: string }) => link.target).sort()
+    ).toEqual([inA.uri.path, inB.uri.path].sort());
   });
 });
 

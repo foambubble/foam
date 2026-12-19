@@ -124,7 +124,7 @@ describe('OllamaEmbeddingProvider', () => {
 
     it('should timeout after configured duration', async () => {
       (global.fetch as any).mockImplementationOnce(
-        (_url, options) =>
+        (_url: string, options: { signal: AbortSignal }) =>
           new Promise((_resolve, reject) => {
             // Simulate abort signal being triggered
             options.signal.addEventListener('abort', () => {
@@ -188,7 +188,7 @@ describe('OllamaEmbeddingProvider', () => {
 
     it('should timeout quickly (5s) when checking availability', async () => {
       (global.fetch as any).mockImplementationOnce(
-        (_url, options) =>
+        (_url: string, options: { signal: AbortSignal }) =>
           new Promise((_resolve, reject) => {
             // Simulate abort signal being triggered
             options.signal.addEventListener('abort', () => {

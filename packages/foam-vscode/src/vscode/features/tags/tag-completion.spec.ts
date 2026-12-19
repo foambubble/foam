@@ -15,7 +15,7 @@ import { fromVsCodeUri } from '../../utils/vsc-utils';
 import { TagCompletionProvider } from './tag-completion';
 
 describe('Tag Completion', () => {
-  const root = fromVsCodeUri(vscode.workspace.workspaceFolders[0].uri);
+  const root = fromVsCodeUri(vscode.workspace.workspaceFolders![0].uri);
   const ws = new FoamWorkspace();
   ws.set(
     createTestNote({
@@ -80,7 +80,7 @@ describe('Tag Completion', () => {
     );
 
     expect(foamTags.tags.get('primary')).toBeTruthy();
-    expect(tags.items.length).toEqual(3);
+    expect(tags!.items.length).toEqual(3);
   });
 
   it('should not provide suggestions when inside a wikilink', async () => {
@@ -123,7 +123,7 @@ describe('Tag Completion', () => {
         doc,
         new vscode.Position(2, 1)
       );
-      expect(tags.items.length).toEqual(3);
+      expect(tags!.items.length).toEqual(3);
     });
 
     it('should provide multiple suggestions when typing # on line with match', async () => {
@@ -135,7 +135,7 @@ describe('Tag Completion', () => {
         doc,
         new vscode.Position(0, 21)
       );
-      expect(tags.items.length).toEqual(3);
+      expect(tags!.items.length).toEqual(3);
     });
 
     it('should provide multiple suggestions when typing # at EOL', async () => {
@@ -151,7 +151,7 @@ more text
         doc,
         new vscode.Position(2, 1)
       );
-      expect(tags.items.length).toEqual(3);
+      expect(tags!.items.length).toEqual(3);
     });
 
     it('should not provide a suggestion when typing `# `', async () => {
@@ -231,7 +231,7 @@ tags: prim`);
       );
 
       expect(foamTags.tags.get('primary')).toBeTruthy();
-      expect(tags.items.length).toEqual(3);
+      expect(tags!.items.length).toEqual(3);
     });
 
     it('should provide suggestions when on `tags:` in the front-matter with leading `[`', async () => {
@@ -245,7 +245,7 @@ tags: prim`);
       );
 
       expect(foamTags.tags.get('primary')).toBeTruthy();
-      expect(tags.items.length).toEqual(3);
+      expect(tags!.items.length).toEqual(3);
     });
 
     it('should provide suggestions when on `tags:` in the front-matter with `#`', async () => {
@@ -259,8 +259,8 @@ tags: prim`);
       );
 
       expect(foamTags.tags.get('primary')).toBeTruthy();
-      expect(tags.items.length).toEqual(3);
-      expect(tags.items[0].additionalTextEdits).toEqual([
+      expect(tags!.items.length).toEqual(3);
+      expect(tags!.items[0].additionalTextEdits).toEqual([
         vscode.TextEdit.delete(new vscode.Range(1, 6, 1, 7)),
       ]);
     });
@@ -275,8 +275,8 @@ tags: prim`);
         new vscode.Position(1, 6)
       );
 
-      expect(tags.items.length).toEqual(3);
-      expect(tags.items[0].additionalTextEdits).toBeUndefined();
+      expect(tags!.items.length).toEqual(3);
+      expect(tags!.items[0].additionalTextEdits).toBeUndefined();
     });
 
     it('should provide suggestions when on `tags:` in the front-matter when tags are comma separated', async () => {
@@ -292,7 +292,7 @@ tags: prim`);
       );
 
       expect(foamTags.tags.get('primary')).toBeTruthy();
-      expect(tags.items.length).toEqual(3);
+      expect(tags!.items.length).toEqual(3);
     });
 
     it('should provide suggestions when on `tags:` in the front-matter in middle of comma separated', async () => {
@@ -308,7 +308,7 @@ tags: prim`);
       );
 
       expect(foamTags.tags.get('secondary')).toBeTruthy();
-      expect(tags.items.length).toEqual(3);
+      expect(tags!.items.length).toEqual(3);
     });
 
     it('should provide suggestions in `tags:` on separate line with leading space', async () => {
@@ -322,7 +322,7 @@ tags: prim`);
       );
 
       expect(foamTags.tags.get('secondary')).toBeTruthy();
-      expect(tags.items.length).toEqual(3);
+      expect(tags!.items.length).toEqual(3);
     });
 
     it('should provide suggestions in `tags:` on separate line with leading ` - `', async () => {
@@ -336,7 +336,7 @@ tags: prim`);
       );
 
       expect(foamTags.tags.get('secondary')).toBeTruthy();
-      expect(tags.items.length).toEqual(3);
+      expect(tags!.items.length).toEqual(3);
     });
 
     it('should not provide suggestions when on non-`tags:` in the front-matter', async () => {
@@ -395,11 +395,12 @@ describe('Tag completion typed without accents', () => {
     const { doc } = await showInEditor(uri);
     const provider = new TagCompletionProvider(tags);
 
-    const items = (
-      await provider.provideCompletionItems(doc, new vscode.Position(0, 5))
-    ).items;
-    const cafe = items.find(i => i.label === 'café');
-    const ete = items.find(i => i.label === 'projets/été');
+    const items = (await provider.provideCompletionItems(
+      doc,
+      new vscode.Position(0, 5)
+    ))!.items;
+    const cafe = items.find(i => i.label === 'café')!;
+    const ete = items.find(i => i.label === 'projets/été')!;
 
     expect(foundByTyping(cafe, 'cafe')).toBe(true);
     expect(cafe.insertText).toBe('café');
@@ -419,9 +420,10 @@ describe('Tag completion typed without accents', () => {
     const { doc } = await showInEditor(uri);
     const provider = new TagCompletionProvider(tags);
 
-    const [item] = (
-      await provider.provideCompletionItems(doc, new vscode.Position(0, 5))
-    ).items;
+    const [item] = (await provider.provideCompletionItems(
+      doc,
+      new vscode.Position(0, 5)
+    ))!.items;
 
     expect(item.filterText).toBeUndefined();
 

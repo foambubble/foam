@@ -93,7 +93,7 @@ describe('Notes Explorer - flat view', () => {
     provider.refresh();
 
     const items = (await provider.getChildren()) as ResourceTreeItem[];
-    const labels = items.map(i => i.label.toString());
+    const labels = items.map(i => i.label!.toString());
     expect(labels).toEqual([...labels].sort((a, b) => a.localeCompare(b)));
   });
 

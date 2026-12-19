@@ -60,7 +60,7 @@ describe('Editor utils', () => {
   describe('asAbsoluteWorkspaceUri', () => {
     it('should work with the VS Code workspace folders if none are passed', () => {
       const uri = URI.file('relative/path');
-      const workspaceFolder = workspace.workspaceFolders[0];
+      const workspaceFolder = workspace.workspaceFolders![0];
       expect(asAbsoluteWorkspaceUri(uri)).toEqual(
         fromVsCodeUri(workspaceFolder.uri).joinPath(uri.path)
       );

@@ -51,10 +51,10 @@ describe('Document decorator', () => {
 
       // Position within the link: "link to [template](.foam/templates/template.md)."
       //                                      ^col 9
-      const definitions = await provider.provideDefinition(
+      const definitions = (await provider.provideDefinition(
         doc,
         new vscode.Position(0, 10)
-      );
+      ))!;
 
       expect(definitions).toBeDefined();
       expect(definitions.length).toEqual(1);

@@ -250,7 +250,7 @@ describe('NoteRenameProvider', () => {
         'renamed-note',
         new vscode.CancellationTokenSource().token
       );
-      await vscode.workspace.applyEdit(edits);
+      await vscode.workspace.applyEdit(edits!);
 
       const renamedUri = noteA.uri.withName('renamed-note');
       await waitForExpect(async () => {
@@ -289,7 +289,7 @@ describe('NoteRenameProvider', () => {
         'renamed-section',
         new vscode.CancellationTokenSource().token
       );
-      await vscode.workspace.applyEdit(edits);
+      await vscode.workspace.applyEdit(edits!);
 
       await waitForExpect(async () => {
         expect(await readFile(noteA.uri.withName('renamed-section'))).toContain(
@@ -344,7 +344,7 @@ describe('NoteRenameProvider', () => {
         'two-new',
         new vscode.CancellationTokenSource().token
       );
-      await vscode.workspace.applyEdit(edits);
+      await vscode.workspace.applyEdit(edits!);
 
       await waitForExpect(async () => {
         // Both renames move the file and carry the wikilink with it, and both

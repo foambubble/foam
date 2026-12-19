@@ -21,7 +21,7 @@ Logger.setLevel('error');
  * Shared by spec files that need a Foam instance without a full bootstrap.
  */
 export function makeFoamMock() {
-  const roots = vscode.workspace.workspaceFolders.map(f =>
+  const roots = vscode.workspace.workspaceFolders!.map(f =>
     fromVsCodeUri(f.uri)
   );
   return { workspace: new FoamWorkspace(roots) } as any;
@@ -84,7 +84,7 @@ export const deleteFile = async (file: URI | { uri: URI }) => {
  * @returns a URI within the workspace
  */
 export const getUriInWorkspace = (...filepath: string[]) => {
-  const rootUri = fromVsCodeUri(vscode.workspace.workspaceFolders[0].uri);
+  const rootUri = fromVsCodeUri(vscode.workspace.workspaceFolders![0].uri);
   filepath = filepath.length > 0 ? filepath : [randomString() + '.md'];
   const uri = rootUri.joinPath(...filepath);
   return uri;
@@ -92,7 +92,7 @@ export const getUriInWorkspace = (...filepath: string[]) => {
 
 export const getFoamFromVSCode = async (): Promise<Foam> => {
   // In test environment, try different extension IDs
-  const extension = vscode.extensions.getExtension('foam.foam-vscode');
+  const extension = vscode.extensions.getExtension('foam.foam-vscode')!;
 
   const exports = extension.isActive
     ? extension.exports
@@ -211,7 +211,7 @@ export const createNote = (r: Resource) => {
   );
 };
 
-export const runCommand = async <T>(command: string, args: T = undefined) =>
+export const runCommand = async <T>(command: string, args?: T) =>
   vscode.commands.executeCommand(command, args);
 
 /**
@@ -223,8 +223,8 @@ export const runCommand = async <T>(command: string, args: T = undefined) =>
  * @param fn the function to execute
  */
 export const withModifiedConfiguration = async (
-  key,
-  value,
+  key: string,
+  value: unknown,
   fn: () => void | Promise<void>
 ) => {
   const old = vscode.workspace.getConfiguration().inspect(key);
@@ -232,7 +232,7 @@ export const withModifiedConfiguration = async (
   try {
     await fn();
   } finally {
-    await vscode.workspace.getConfiguration().update(key, old.workspaceValue);
+    await vscode.workspace.getConfiguration().update(key, old?.workspaceValue);
   }
 };
 
@@ -245,8 +245,8 @@ export const withModifiedConfiguration = async (
  * @param fn the function to execute
  */
 export const withModifiedFoamConfiguration = (
-  key,
-  value,
+  key: string,
+  value: unknown,
   fn: () => void | Promise<void>
 ) => withModifiedConfiguration(`foam.${key}`, value, fn);
 
@@ -297,7 +297,7 @@ export const getActiveTabViewType = (): string | undefined =>
 export async function withSecondRoot(fn: (root: URI) => Promise<void>) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'foam-second-root-'));
   const root = URI.file(dir);
-  const [first] = vscode.workspace.workspaceFolders;
+  const [first] = vscode.workspace.workspaceFolders!;
   const folders = vi
     .spyOn(vscode.workspace, 'workspaceFolders', 'get')
     .mockReturnValue([

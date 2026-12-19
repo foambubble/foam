@@ -40,7 +40,7 @@ describe('create-note command', () => {
     await commands.executeCommand('foam-vscode.create-note');
     expect(spy).toHaveBeenCalled();
     const target = asAbsoluteWorkspaceUri(URI.file('Test note.md'));
-    expectSameUri(target, window.activeTextEditor?.document.uri);
+    expectSameUri(target, window.activeTextEditor!.document.uri);
     await deleteFile(target);
   });
 
@@ -56,8 +56,8 @@ describe('create-note command', () => {
       templatePath: templateA.uri.path,
       text: 'hello',
     });
-    expect(window.activeTextEditor.document.getText()).toEqual('Template A');
-    expectSameUri(window.activeTextEditor.document.uri, target);
+    expect(window.activeTextEditor!.document.getText()).toEqual('Template A');
+    expectSameUri(window.activeTextEditor!.document.uri, target);
     await deleteFile(target);
     await deleteFile(templateA.uri);
   });
@@ -68,8 +68,8 @@ describe('create-note command', () => {
       notePath: target,
       text: 'hello',
     });
-    expect(window.activeTextEditor.document.getText()).toEqual('hello');
-    expectSameUri(window.activeTextEditor.document.uri, target);
+    expect(window.activeTextEditor!.document.getText()).toEqual('hello');
+    expectSameUri(window.activeTextEditor!.document.uri, target);
     await deleteFile(target);
   });
 
@@ -80,8 +80,8 @@ describe('create-note command', () => {
       text: 'hello ${FOAM_TITLE}',
       variables: { FOAM_TITLE: 'world' },
     });
-    expect(window.activeTextEditor.document.getText()).toEqual('hello world');
-    expectSameUri(window.activeTextEditor.document.uri, target);
+    expect(window.activeTextEditor!.document.getText()).toEqual('hello world');
+    expectSameUri(window.activeTextEditor!.document.uri, target);
     await deleteFile(target);
   });
 
@@ -92,8 +92,8 @@ describe('create-note command', () => {
       text: 'hello ${FOAM_DATE_YEAR}',
       date: '2021-10-01',
     });
-    expect(window.activeTextEditor.document.getText()).toEqual('hello 2021');
-    expectSameUri(window.activeTextEditor.document.uri, target);
+    expect(window.activeTextEditor!.document.getText()).toEqual('hello 2021');
+    expectSameUri(window.activeTextEditor!.document.uri, target);
     await deleteFile(target);
   });
 
@@ -107,10 +107,10 @@ describe('create-note command', () => {
       text: 'test overwrite',
       onFileExists: 'overwrite',
     });
-    expect(window.activeTextEditor.document.getText()).toEqual(
+    expect(window.activeTextEditor!.document.getText()).toEqual(
       'test overwrite'
     );
-    expectSameUri(window.activeTextEditor.document.uri, target.uri);
+    expectSameUri(window.activeTextEditor!.document.uri, target.uri);
 
     await closeEditors();
     await commands.executeCommand('foam-vscode.create-note', {
@@ -118,10 +118,10 @@ describe('create-note command', () => {
       text: 'test open',
       onFileExists: 'open',
     });
-    expect(window.activeTextEditor.document.getText()).toEqual(
+    expect(window.activeTextEditor!.document.getText()).toEqual(
       'test overwrite'
     );
-    expectSameUri(window.activeTextEditor.document.uri, target.uri);
+    expectSameUri(window.activeTextEditor!.document.uri, target.uri);
 
     await closeEditors();
     await commands.executeCommand('foam-vscode.create-note', {
@@ -154,38 +154,38 @@ describe('create-note command', () => {
 
     await closeEditors();
     await showInEditor(base.uri);
-    expectSameUri(window.activeTextEditor.document.uri, base.uri);
+    expectSameUri(window.activeTextEditor!.document.uri, base.uri);
     await commands.executeCommand('foam-vscode.create-note', {
       notePath: 'note-resolved-from-root.md',
       text: 'test resolving from root',
       onRelativeNotePath: 'resolve-from-root',
     });
     expectSameUri(
-      window.activeTextEditor.document.uri,
-      fromVsCodeUri(workspace.workspaceFolders?.[0].uri).joinPath(
+      window.activeTextEditor!.document.uri,
+      fromVsCodeUri(workspace.workspaceFolders![0].uri).joinPath(
         'note-resolved-from-root.md'
       )
     );
-    expect(window.activeTextEditor.document.getText()).toEqual(
+    expect(window.activeTextEditor!.document.getText()).toEqual(
       'test resolving from root'
     );
 
     await closeEditors();
     await showInEditor(base.uri);
-    expectSameUri(window.activeTextEditor.document.uri, base.uri);
+    expectSameUri(window.activeTextEditor!.document.uri, base.uri);
     await commands.executeCommand('foam-vscode.create-note', {
       notePath: 'note-resolved-from-current-dir.md',
       text: 'test resolving from current dir',
       onRelativeNotePath: 'resolve-from-current-dir',
     });
     expectSameUri(
-      window.activeTextEditor.document.uri,
-      fromVsCodeUri(workspace.workspaceFolders?.[0].uri).joinPath(
+      window.activeTextEditor!.document.uri,
+      fromVsCodeUri(workspace.workspaceFolders![0].uri).joinPath(
         TEST_FOLDER,
         'note-resolved-from-current-dir.md'
       )
     );
-    expect(window.activeTextEditor.document.getText()).toEqual(
+    expect(window.activeTextEditor!.document.getText()).toEqual(
       'test resolving from current dir'
     );
 
@@ -196,7 +196,7 @@ describe('create-note command', () => {
       text: 'test cancelling',
       onRelativeNotePath: 'cancel',
     });
-    expectSameUri(window.activeTextEditor.document.uri, base.uri);
+    expectSameUri(window.activeTextEditor!.document.uri, base.uri);
 
     await closeEditors();
     await showInEditor(base.uri);
@@ -249,7 +249,7 @@ describe('create-note command', () => {
         title: 'world',
       });
       // Inserted with `insertSnippet`, so VS Code resolves the snippet syntax.
-      expect(window.activeTextEditor.document.getText()).toEqual(
+      expect(window.activeTextEditor!.document.getText()).toEqual(
         `# world\n\nfoo  ${target.getName()}`
       );
       await deleteFile(target);
@@ -272,7 +272,7 @@ describe('create-note command', () => {
 
         // The template is inserted as a snippet, which needs a text editor.
         expect(getActiveTabViewType()).toBeUndefined();
-        expect(window.activeTextEditor.document.getText()).toEqual(
+        expect(window.activeTextEditor!.document.getText()).toEqual(
           `# world\n\nfoo  ${target.getName()}`
         );
       });
@@ -290,7 +290,9 @@ describe('create-note command', () => {
         notePath: target,
         text: 'Hello ${FOAM_SELECTED_TEXT}',
       });
-      expect(window.activeTextEditor.document.getText()).toEqual('Hello World');
+      expect(window.activeTextEditor!.document.getText()).toEqual(
+        'Hello World'
+      );
       const { doc } = await showInEditor(source.uri);
       expect(doc.getText()).toEqual(
         `This is my first file: [[${target.getName()}]]`
@@ -310,9 +312,9 @@ describe('create-note command', () => {
         templatePath: template.uri.path,
       });
       expect(spy).not.toHaveBeenCalled();
-      expect(window.activeTextEditor.document.uri.scheme).toEqual('untitled');
+      expect(window.activeTextEditor!.document.uri.scheme).toEqual('untitled');
       // Inserted with `insertSnippet`, so the tabstop default is expanded.
-      expect(window.activeTextEditor.document.getText()).toEqual(
+      expect(window.activeTextEditor!.document.getText()).toEqual(
         'Plain tabstop body'
       );
       await closeEditors();
@@ -334,7 +336,7 @@ describe('create-note command', () => {
       });
       expect(spy).toHaveBeenCalledTimes(1);
       const target = asAbsoluteWorkspaceUri(URI.file('Unsaved Title.md'));
-      const doc = window.activeTextEditor.document;
+      const doc = window.activeTextEditor!.document;
       expect(doc.uri.scheme).toEqual('untitled');
       expect(doc.uri.path).toEqual(target.path);
       expect(doc.getText()).toEqual('# Unsaved Title\n\nbody');
@@ -360,7 +362,7 @@ describe('create-note command', () => {
         onRelativeNotePath: 'resolve-from-root',
       });
       expect(spy).toHaveBeenCalledTimes(2);
-      const doc = window.activeTextEditor.document;
+      const doc = window.activeTextEditor!.document;
       expect(doc.uri.scheme).toEqual('untitled');
       expect(doc.uri.path).toEqual(alternative.path);
       expect(await readFile(existing.uri)).toEqual('ORIGINAL');
@@ -384,7 +386,7 @@ describe('create-note command', () => {
         onRelativeNotePath: 'resolve-from-root',
         onFileExists: 'overwrite',
       });
-      const doc = window.activeTextEditor.document;
+      const doc = window.activeTextEditor!.document;
       expect(doc.uri.scheme).toEqual('file');
       expect(doc.uri.path).toEqual(existing.uri.path);
       expect(doc.getText()).toEqual('# Kept Title');
@@ -416,7 +418,7 @@ describe('create-note command', () => {
         templatePath: template.uri.path,
         onRelativeNotePath: 'resolve-from-root',
       });
-      const unsavedDoc = window.activeTextEditor.document;
+      const unsavedDoc = window.activeTextEditor!.document;
       await commands.executeCommand('foam-vscode.create-note', {
         notePath: held,
         text: 'written note',
@@ -450,11 +452,11 @@ describe('create-note command', () => {
         onRelativeNotePath: 'resolve-from-root',
       };
       await commands.executeCommand('foam-vscode.create-note', args);
-      const firstDoc = window.activeTextEditor.document;
+      const firstDoc = window.activeTextEditor!.document;
       await commands.executeCommand('foam-vscode.create-note', args);
       expect(spy).toHaveBeenCalledTimes(4);
       expect(firstDoc.getText()).toEqual('# Same Title');
-      expect(window.activeTextEditor.document.uri.path).toEqual(other.path);
+      expect(window.activeTextEditor!.document.uri.path).toEqual(other.path);
       await closeEditors();
       await deleteFile(template.uri);
     });
@@ -477,12 +479,12 @@ describe('create-note command', () => {
         onRelativeNotePath: 'resolve-from-root',
       };
       await commands.executeCommand('foam-vscode.create-note', args);
-      const firstDoc = window.activeTextEditor.document;
+      const firstDoc = window.activeTextEditor!.document;
       await commands.executeCommand('foam-vscode.create-note', args);
       expect(spy).toHaveBeenCalledTimes(3);
       expect(firstDoc.uri.path).toEqual(first.path);
       expect(firstDoc.getText()).toEqual('# Twice Title');
-      const secondDoc = window.activeTextEditor.document;
+      const secondDoc = window.activeTextEditor!.document;
       expect(secondDoc.uri.scheme).toEqual('untitled');
       expect(secondDoc.uri.path).toEqual(second.path);
       await closeEditors();
@@ -501,8 +503,10 @@ describe('create-note command', () => {
       await commands.executeCommand('foam-vscode.create-note', {
         templatePath: template.uri.path,
       });
-      expect(window.activeTextEditor.document.uri.scheme).toEqual('untitled');
-      expect(window.activeTextEditor.document.getText()).toEqual('Hello World');
+      expect(window.activeTextEditor!.document.uri.scheme).toEqual('untitled');
+      expect(window.activeTextEditor!.document.getText()).toEqual(
+        'Hello World'
+      );
       const { doc } = await showInEditor(source.uri);
       expect(doc.getText()).toEqual('This is my first file: World');
       await closeEditors();
@@ -530,13 +534,13 @@ describe('create-note command', () => {
       await commands.executeCommand('foam-vscode.create-note', args);
       expect(spy).toHaveBeenCalledTimes(2);
       const target = asAbsoluteWorkspaceUri(URI.file('Scaffold Note.md'));
-      expect(window.activeTextEditor.document.uri.scheme).toEqual('file');
-      expectSameUri(target, window.activeTextEditor?.document.uri);
+      expect(window.activeTextEditor!.document.uri.scheme).toEqual('file');
+      expectSameUri(target, window.activeTextEditor!.document.uri);
 
       await commands.executeCommand('foam-vscode.create-note', args);
       expect(spy).toHaveBeenCalledTimes(3);
       const second = asAbsoluteWorkspaceUri(URI.file('Scaffold Note 2.md'));
-      expectSameUri(second, window.activeTextEditor?.document.uri);
+      expectSameUri(second, window.activeTextEditor!.document.uri);
       expect(existsSync(target.toFsPath())).toBe(true);
       expect(existsSync(second.toFsPath())).toBe(true);
       await closeEditors();
@@ -552,7 +556,7 @@ describe('create-note command', () => {
         text: 'Hello',
         variables: { FOAM_SELECTED_TEXT: 'sel' },
       });
-      expect(window.activeTextEditor.document.getText()).toEqual('Hello\nsel');
+      expect(window.activeTextEditor!.document.getText()).toEqual('Hello\nsel');
       await deleteFile(target);
     });
 
@@ -568,9 +572,9 @@ describe('create-note command', () => {
           templatePath: template.uri.path,
           title: 'JS Title',
         });
-      expect(result.uri.path).toMatch(/js-template-note.md$/);
-      expect(window.activeTextEditor.document.getText()).toEqual('# JS Title');
-      await deleteFile(result.uri);
+      expect(result!.uri!.path).toMatch(/js-template-note.md$/);
+      expect(window.activeTextEditor!.document.getText()).toEqual('# JS Title');
+      await deleteFile(result!.uri!);
       await deleteFile(template.uri);
     });
   });
@@ -586,17 +590,18 @@ describe('create-note command', () => {
         template,
         `---\nfoam_template:\n  filepath: '${filepath}'\n---\n# Global note`
       );
-      let created: URI;
+      let created: URI | undefined;
       await withModifiedFoamConfiguration(
         'files.newNotePath',
         newNotePath,
         async () => {
-          created = (
-            await createNote({ templatePath: template }, makeFoamMock())
-          ).uri;
+          created = (await createNote(
+            { templatePath: template },
+            makeFoamMock()
+          ))!.uri;
         }
       );
-      return created;
+      return created!;
     };
 
     it('creates the note in the root named after the leading slash of the filepath (#1711)', async () => {
@@ -653,8 +658,8 @@ describe('create-note command', () => {
         );
         const expected = getUriInWorkspace(name, 'idea.md');
         try {
-          const { uri } = await createNote(command.params, makeFoamMock());
-          expectSameUri(uri, expected);
+          const { uri } = (await createNote(command.params, makeFoamMock()))!;
+          expectSameUri(uri!, expected);
         } finally {
           await closeEditors();
           await deleteFile(expected);
@@ -665,11 +670,11 @@ describe('create-note command', () => {
 
     it('creates a note from a leading-slash notePath in the named root', async () => {
       await withSecondRoot(async root => {
-        const { uri } = await createNote(
+        const { uri } = (await createNote(
           { notePath: `/${root.getBasename()}/from-note-path.md`, text: 'x' },
           makeFoamMock()
-        );
-        expectSameUri(uri, root.joinPath('from-note-path.md'));
+        ))!;
+        expectSameUri(uri!, root.joinPath('from-note-path.md'));
       });
     });
   });
@@ -679,17 +684,17 @@ describe('create-note command', () => {
       notePath: '/note-in-workspace.md',
       text: 'hello workspace',
     });
-    expect(window.activeTextEditor.document.getText()).toEqual(
+    expect(window.activeTextEditor!.document.getText()).toEqual(
       'hello workspace'
     );
     expectSameUri(
-      window.activeTextEditor.document.uri,
-      fromVsCodeUri(workspace.workspaceFolders?.[0].uri).joinPath(
+      window.activeTextEditor!.document.uri,
+      fromVsCodeUri(workspace.workspaceFolders![0].uri).joinPath(
         'note-in-workspace.md'
       )
     );
     await deleteFile(
-      fromVsCodeUri(workspace.workspaceFolders?.[0].uri).joinPath(
+      fromVsCodeUri(workspace.workspaceFolders![0].uri).joinPath(
         'note-in-workspace.md'
       )
     );
@@ -712,7 +717,7 @@ describe('factories', () => {
       );
       await commands.executeCommand(command.name, command.params);
 
-      const doc = window.activeTextEditor.document;
+      const doc = window.activeTextEditor!.document;
       expect(doc.uri.path).toMatch(/my-placeholder.md$/);
       expect(doc.getText()).toMatch(/^# my-placeholder/);
     });
@@ -744,9 +749,9 @@ foam_template:
         const res: Awaited<ReturnType<typeof createNote>> =
           await commands.executeCommand(command.name, command.params);
 
-        expect(res.didCreateFile).toBeTruthy();
-        expect(res.uri.path).toMatch(/knowledge-base\/subfolder-note\.md$/);
-        await deleteFile(res.uri);
+        expect(res!.didCreateFile).toBeTruthy();
+        expect(res!.uri!.path).toMatch(/knowledge-base\/subfolder-note\.md$/);
+        await deleteFile(res!.uri!);
       } finally {
         await deleteFile(template.uri);
       }
@@ -778,10 +783,10 @@ foam_template:
       );
       const results: Awaited<ReturnType<typeof createNote>> =
         await commands.executeCommand(command.name, command.params);
-      expect(results.didCreateFile).toBeTruthy();
-      expect(results.uri.path).toMatch(/hello-world.md$/);
+      expect(results!.didCreateFile).toBeTruthy();
+      expect(results!.uri!.path).toMatch(/hello-world.md$/);
 
-      const newNoteDoc = window.activeTextEditor.document;
+      const newNoteDoc = window.activeTextEditor!.document;
       expect(newNoteDoc.uri.path).toMatch(/hello-world.md$/);
 
       const { doc } = await showInEditor(noteA.uri);
@@ -813,13 +818,13 @@ Template content using FOAM_CURRENT_DIR`,
       await showInEditor(noteInSubdir.uri);
 
       // Create a note using the template - FOAM_CURRENT_DIR should resolve to current editor directory
-      const resultInSubdir = await createNote(
+      const resultInSubdir = (await createNote(
         {
           templatePath: template.uri.path,
           title: 'My New Note',
         },
         makeFoamMock()
-      );
+      ))!;
       // The note should be created in the subdir because FOAM_CURRENT_DIR resolves to current editor directory
       expect(resultInSubdir.uri).toEqual(
         noteInSubdir.uri.getDirectory().joinPath('my-new-note.md')
@@ -827,16 +832,16 @@ Template content using FOAM_CURRENT_DIR`,
 
       await closeEditors();
       // Create a note using the template - FOAM_CURRENT_DIR should resolve to current editor directory
-      const resultInRoot = await createNote(
+      const resultInRoot = (await createNote(
         {
           templatePath: template.uri.path,
           title: 'My New Note',
         },
         makeFoamMock()
-      );
+      ))!;
       // The note should be created in the workspace root because FOAM_CURRENT_DIR resolves to workspace root when no editor is active
       expect(resultInRoot.uri).toEqual(
-        fromVsCodeUri(workspace.workspaceFolders[0].uri).joinPath(
+        fromVsCodeUri(workspace.workspaceFolders![0].uri).joinPath(
           'my-new-note.md'
         )
       );
@@ -844,8 +849,8 @@ Template content using FOAM_CURRENT_DIR`,
       // Clean up
       await deleteFile(template.uri);
       await deleteFile(noteInSubdir.uri);
-      await deleteFile(resultInRoot.uri);
-      await deleteFile(resultInSubdir.uri);
+      await deleteFile(resultInRoot.uri!);
+      await deleteFile(resultInSubdir.uri!);
     });
   });
 });

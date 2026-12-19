@@ -203,10 +203,10 @@ describe('Document navigation', () => {
       const { doc } = await showInEditor(fileB.uri);
       const provider = new NavigationProvider(ws, graph, parser, tags);
       // Position is on the wikilink [[file-a]] at col 20 (inside the brackets)
-      const definitions = await provider.provideDefinition(
+      const definitions = (await provider.provideDefinition(
         doc,
         new vscode.Position(0, 22)
-      );
+      ))!;
 
       // Must return undefined so VS Code doesn't show a "2 definitions" picker.
       // Navigation is handled by provideDocumentLinks instead.
@@ -223,10 +223,10 @@ describe('Document navigation', () => {
 
       const { doc } = await showInEditor(fileA.uri);
       const provider = new NavigationProvider(ws, graph, parser, tags);
-      const definitions = await provider.provideDefinition(
+      const definitions = (await provider.provideDefinition(
         doc,
         new vscode.Position(0, 22)
-      );
+      ))!;
 
       expect(definitions).toBeUndefined();
     });
@@ -244,15 +244,15 @@ describe('Document navigation', () => {
 
       const { doc } = await showInEditor(fileB.uri);
       const provider = new NavigationProvider(ws, graph, parser, tags);
-      const definitions = await provider.provideDefinition(
+      const definitions = (await provider.provideDefinition(
         doc,
         new vscode.Position(0, prefix.length + 2)
-      );
+      ))!;
 
       expect(definitions.length).toEqual(1);
       expect(definitions[0].targetUri).toEqual(toVsCodeUri(fileA.uri));
       // The heading, rather than the top of the file
-      expect(definitions[0].targetSelectionRange.start.line).toEqual(2);
+      expect(definitions[0].targetSelectionRange!.start.line).toEqual(2);
     });
 
     it('should create a definition for a wikilink', async () => {
@@ -266,10 +266,10 @@ describe('Document navigation', () => {
 
       const { doc } = await showInEditor(fileB.uri);
       const provider = new NavigationProvider(ws, graph, parser, tags);
-      const definitions = await provider.provideDefinition(
+      const definitions = (await provider.provideDefinition(
         doc,
         new vscode.Position(0, 22)
-      );
+      ))!;
 
       expect(definitions.length).toEqual(1);
       expect(definitions[0].targetUri).toEqual(toVsCodeUri(fileA.uri));
@@ -295,10 +295,10 @@ describe('Document navigation', () => {
       const { doc } = await showInEditor(fileB.uri);
       const provider = new NavigationProvider(ws, graph, parser, tags);
 
-      const definitions = await provider.provideDefinition(
+      const definitions = (await provider.provideDefinition(
         doc,
         new vscode.Position(0, 22)
-      );
+      ))!;
 
       expect(definitions.length).toEqual(1);
       expect(definitions[0].targetUri).toEqual(toVsCodeUri(fileA.uri));
@@ -319,10 +319,10 @@ describe('Document navigation', () => {
 
       // Position within the link text: "link to [config](./.editorconfig)."
       //                                          ^col 9
-      const definitions = await provider.provideDefinition(
+      const definitions = (await provider.provideDefinition(
         doc,
         new vscode.Position(0, 10)
-      );
+      ))!;
 
       expect(definitions).toBeDefined();
       expect(definitions.length).toEqual(1);
@@ -343,10 +343,10 @@ describe('Document navigation', () => {
       const { doc } = await showInEditor(noteA.uri);
       const provider = new NavigationProvider(ws, graph, parser, tags);
 
-      const definitions = await provider.provideDefinition(
+      const definitions = (await provider.provideDefinition(
         doc,
         new vscode.Position(0, 10)
-      );
+      ))!;
 
       expect(definitions).toBeDefined();
       expect(definitions.length).toEqual(1);
@@ -367,10 +367,10 @@ describe('Document navigation', () => {
 
       const { doc } = await showInEditor(fileB.uri);
       const provider = new NavigationProvider(ws, graph, parser, tags);
-      const definitions = await provider.provideDefinition(
+      const definitions = (await provider.provideDefinition(
         doc,
         new vscode.Position(0, 22)
-      );
+      ))!;
 
       expect(definitions.length).toEqual(1);
       expect(definitions[0].targetUri).toEqual(toVsCodeUri(fileA.uri));
@@ -391,10 +391,10 @@ describe('Document navigation', () => {
 
       const { doc } = await showInEditor(fileB.uri);
       const provider = new NavigationProvider(ws, graph, parser, tags);
-      const definitions = await provider.provideDefinition(
+      const definitions = (await provider.provideDefinition(
         doc,
         new vscode.Position(3, 10)
-      );
+      ))!;
 
       expect(definitions.length).toEqual(1);
       expect(definitions[0].targetUri).toEqual(toVsCodeUri(fileA.uri));
@@ -447,10 +447,10 @@ describe('Document navigation', () => {
         new vscode.Range(0, 6, 0, 6 + pdf.base.length)
       );
 
-      const definitions = await provider.provideDefinition(
+      const definitions = (await provider.provideDefinition(
         doc,
         new vscode.Position(0, 8)
-      );
+      ))!;
       expect(definitions).toBeUndefined();
     });
 
@@ -472,10 +472,10 @@ describe('Document navigation', () => {
 
       // No definition either, or ctrl+click would route through the
       // text-editor pipeline instead of the built-in link.
-      const definitions = await provider.provideDefinition(
+      const definitions = (await provider.provideDefinition(
         doc,
         new vscode.Position(0, 8)
-      );
+      ))!;
       expect(definitions).toBeUndefined();
     });
 
@@ -498,10 +498,10 @@ describe('Document navigation', () => {
         new vscode.Range(0, 6, 0, 6 + img.base.length)
       );
 
-      const definitions = await provider.provideDefinition(
+      const definitions = (await provider.provideDefinition(
         doc,
         new vscode.Position(0, 8)
-      );
+      ))!;
       expect(definitions).toBeUndefined();
     });
 
@@ -580,10 +580,10 @@ describe('Document navigation', () => {
 
       const { doc } = await showInEditor(note.uri);
       const provider = new NavigationProvider(ws, graph, parser, tags);
-      const definitions = await provider.provideDefinition(
+      const definitions = (await provider.provideDefinition(
         doc,
         new vscode.Position(0, 10)
-      );
+      ))!;
 
       expect(definitions.length).toEqual(1);
       expect(definitions[0].targetUri).toEqual(toVsCodeUri(index.uri));
@@ -600,10 +600,10 @@ describe('Document navigation', () => {
 
       const { doc } = await showInEditor(note.uri);
       const provider = new NavigationProvider(ws, graph, parser, tags);
-      const definitions = await provider.provideDefinition(
+      const definitions = (await provider.provideDefinition(
         doc,
         new vscode.Position(0, 10)
-      );
+      ))!;
 
       expect(definitions.length).toEqual(1);
       expect(definitions[0].targetUri).toEqual(toVsCodeUri(index.uri));
@@ -620,10 +620,10 @@ describe('Document navigation', () => {
 
       const { doc } = await showInEditor(note.uri);
       const provider = new NavigationProvider(ws, graph, parser, tags);
-      const definitions = await provider.provideDefinition(
+      const definitions = (await provider.provideDefinition(
         doc,
         new vscode.Position(0, 10)
-      );
+      ))!;
 
       expect(definitions.length).toEqual(1);
       expect(definitions[0].targetUri).toEqual(toVsCodeUri(index.uri));
@@ -652,10 +652,10 @@ describe('Document navigation', () => {
       const { doc } = await showInEditor(fileB.uri);
       const provider = new NavigationProvider(ws, graph, parser, tags);
 
-      const refs = await provider.provideReferences(
+      const refs = (await provider.provideReferences(
         doc,
         new vscode.Position(0, 26)
-      );
+      ))!;
 
       // Make sure the references are sorted by position, so we match the right expectation
       refs.sort((a, b) => a.range.start.character - b.range.start.character);
@@ -685,10 +685,10 @@ describe('Document navigation', () => {
       const provider = new NavigationProvider(ws, graph, parser, tags);
 
       // Test references for #tag1 (position 15 is within the #tag1 text)
-      const tag1Refs = await provider.provideReferences(
+      const tag1Refs = (await provider.provideReferences(
         doc,
         new vscode.Position(0, 15)
-      );
+      ))!;
 
       expect(tag1Refs.length).toEqual(2); // #tag1 appears in fileA and fileB
 
@@ -712,10 +712,10 @@ describe('Document navigation', () => {
       const provider = new NavigationProvider(ws, graph, parser, tags);
 
       // Test references for #same-tag (clicking on first occurrence)
-      const refs = await provider.provideReferences(
+      const refs = (await provider.provideReferences(
         doc,
         new vscode.Position(0, 10) // Position within first #same-tag
-      );
+      ))!;
 
       expect(refs.length).toEqual(2); // Both occurrences of #same-tag
 
@@ -769,11 +769,11 @@ describe('Document navigation', () => {
       const provider = new NavigationProvider(ws, graph, parser, tags);
 
       const hover = await provider.provideHover(doc, onReference);
-      expect((hover.contents[0] as vscode.MarkdownString).value).toContain(
+      expect((hover!.contents[0] as vscode.MarkdownString).value).toContain(
         'The footnote.'
       );
 
-      const definitions = await provider.provideDefinition(doc, onReference);
+      const definitions = (await provider.provideDefinition(doc, onReference))!;
       expect(definitions.length).toEqual(1);
       expect(definitions[0].targetRange.start.line).toEqual(2);
     });

@@ -38,7 +38,9 @@ describe('open-resource command', () => {
 
     await waitForExpect(() => {
       expect(window.activeTextEditor).toBeTruthy();
-      expect(window.activeTextEditor.document.uri.path).toEqual(noteA.uri.path);
+      expect(window.activeTextEditor!.document.uri.path).toEqual(
+        noteA.uri.path
+      );
     });
 
     await deleteFile(noteA.uri);
@@ -57,7 +59,9 @@ describe('open-resource command', () => {
     await commands.executeCommand(uriCommand.name, uriCommand.params);
     await waitForExpect(() => {
       expect(window.activeTextEditor).toBeTruthy();
-      expect(window.activeTextEditor.document.uri.path).toEqual(noteA.uri.path);
+      expect(window.activeTextEditor!.document.uri.path).toEqual(
+        noteA.uri.path
+      );
     });
 
     await closeEditors();
@@ -71,7 +75,9 @@ describe('open-resource command', () => {
     await commands.executeCommand(pathCommand.name, pathCommand.params);
     await waitForExpect(() => {
       expect(window.activeTextEditor).toBeTruthy();
-      expect(window.activeTextEditor.document.uri.path).toEqual(noteA.uri.path);
+      expect(window.activeTextEditor!.document.uri.path).toEqual(
+        noteA.uri.path
+      );
     });
     await deleteFile(noteA.uri);
   });
@@ -157,7 +163,9 @@ describe('open-resource command', () => {
 
     await waitForExpect(() => {
       expect(getActiveTabViewType()).toBeUndefined();
-      expect(window.activeTextEditor.document.uri.path).toEqual(noteA.uri.path);
+      expect(window.activeTextEditor!.document.uri.path).toEqual(
+        noteA.uri.path
+      );
     });
 
     await deleteFile(noteA.uri);

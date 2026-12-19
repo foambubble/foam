@@ -41,7 +41,7 @@ describe('NoteFactory.createNote', () => {
     );
     expect(result).toEqual({ didCreateFile: true, uri: target });
     expect(await fileExists(target)).toBeTruthy();
-    expect(window.activeTextEditor.document.getText()).toEqual('Hello World');
+    expect(window.activeTextEditor!.document.getText()).toEqual('Hello World');
     await deleteFile(target);
   });
 
@@ -54,7 +54,7 @@ describe('NoteFactory.createNote', () => {
       ...options('Hello World World', target),
       replaceSelectionWithLink: false,
     });
-    expect(window.activeTextEditor.document.getText()).toEqual(
+    expect(window.activeTextEditor!.document.getText()).toEqual(
       'Hello World World'
     );
     expect(window.visibleTextEditors[0].document.getText()).toEqual(
@@ -73,7 +73,7 @@ describe('NoteFactory.createNote', () => {
       ...options('Hello World World', target),
       replaceSelectionWithLink: true,
     });
-    expect(window.activeTextEditor.document.getText()).toEqual(
+    expect(window.activeTextEditor!.document.getText()).toEqual(
       'Hello World World'
     );
     expect(window.visibleTextEditors[0].document.getText()).toEqual(

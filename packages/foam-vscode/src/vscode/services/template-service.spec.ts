@@ -92,7 +92,7 @@ describe('getTemplates', () => {
 
   it('searches only inside the templates folder of each root, not the whole workspace (#1747)', async () => {
     await withSecondRoot(async root => {
-      const firstRoot = fromVsCodeUri(workspace.workspaceFolders[0].uri);
+      const firstRoot = fromVsCodeUri(workspace.workspaceFolders![0].uri);
       const folders = await foldersSearchedFor('*.{md,js}', getTemplates);
       expect(folders).toEqual(
         [firstRoot, root].map(
@@ -151,7 +151,7 @@ describe('default templates in a multi-root workspace', () => {
 describe('askUserForTemplate', () => {
   it('shows the folder of a template only when another folder has one with the same label', async () => {
     await withSecondRoot(async root => {
-      const firstFolder = workspace.workspaceFolders[0].name;
+      const firstFolder = workspace.workspaceFolders![0].name;
       const inFirst = await createFile('# First', [
         '.foam',
         'templates',
@@ -173,7 +173,7 @@ describe('askUserForTemplate', () => {
           templateUri: URI;
         })[];
         const itemFor = (uri: URI) =>
-          items.find(item => item.templateUri.toFsPath() === uri.toFsPath());
+          items.find(item => item.templateUri.toFsPath() === uri.toFsPath())!;
         expect(itemFor(inFirst.uri).description).toEqual(firstFolder);
         expect(itemFor(inSecond).description).toEqual('notes');
         expect(itemFor(unique.uri).description).toBeUndefined();

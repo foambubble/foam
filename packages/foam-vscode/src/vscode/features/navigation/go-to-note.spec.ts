@@ -21,7 +21,7 @@ describe('go-to-note command', () => {
   });
 
   it('is contributed to the command palette, bound to ctrl+alt+p / cmd+alt+p', () => {
-    const pkg = extensions.getExtension('foam.foam-vscode').packageJSON;
+    const pkg = extensions.getExtension('foam.foam-vscode')!.packageJSON;
 
     expect(pkg.contributes.commands).toEqual(
       expect.arrayContaining([
@@ -32,7 +32,9 @@ describe('go-to-note command', () => {
       ])
     );
     expect(
-      pkg.contributes.menus.commandPalette.map(entry => entry.command)
+      pkg.contributes.menus.commandPalette.map(
+        (entry: { command: string }) => entry.command
+      )
     ).not.toContain(GO_TO_NOTE_COMMAND.command);
     expect(pkg.contributes.keybindings).toEqual(
       expect.arrayContaining([
@@ -66,8 +68,10 @@ describe('go-to-note command', () => {
     const spy = vi
       .spyOn(window, 'showQuickPick')
       .mockImplementationOnce(
-        vi.fn((items: NoteItem[]) =>
-          Promise.resolve(items.find(item => item.uri.path === note.uri.path))
+        vi.fn(items =>
+          Promise.resolve(
+            (items as NoteItem[]).find(item => item.uri.path === note.uri.path)
+          )
         )
       );
 
@@ -76,7 +80,7 @@ describe('go-to-note command', () => {
     await waitForExpect(() => {
       expect(spy).toHaveBeenCalled();
       expect(window.activeTextEditor).toBeTruthy();
-      expect(window.activeTextEditor.document.uri.path).toEqual(note.uri.path);
+      expect(window.activeTextEditor!.document.uri.path).toEqual(note.uri.path);
     });
 
     await deleteFile(note.uri);
@@ -106,8 +110,8 @@ describe('go-to-note command', () => {
     await waitForExpect(async () => {
       let offered: NoteItem[] = [];
       vi.spyOn(window, 'showQuickPick').mockImplementationOnce(
-        vi.fn((items: NoteItem[]) => {
-          offered = items;
+        vi.fn(items => {
+          offered = items as NoteItem[];
           return Promise.resolve(undefined);
         })
       );

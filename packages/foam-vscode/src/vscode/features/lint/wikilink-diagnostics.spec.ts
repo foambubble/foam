@@ -37,15 +37,10 @@ describe('Wikilink diagnostics', () => {
       .set(parser.parse(fileB.uri, fileB.content))
       .set(parser.parse(fileC.uri, fileC.content));
 
-    await showInEditor(fileC.uri);
+    const { editor } = await showInEditor(fileC.uri);
 
     const collection = vscode.languages.createDiagnosticCollection('foam-test');
-    updateDiagnostics(
-      ws,
-      parser,
-      vscode.window.activeTextEditor.document,
-      collection
-    );
+    updateDiagnostics(ws, parser, editor.document, collection);
     expect(countEntries(collection)).toEqual(0);
   });
 
@@ -67,22 +62,17 @@ describe('Wikilink diagnostics', () => {
       .set(parser.parse(fileB.uri, fileB.content))
       .set(parser.parse(fileC.uri, fileC.content));
 
-    await showInEditor(fileC.uri);
+    const { editor } = await showInEditor(fileC.uri);
 
     const collection = vscode.languages.createDiagnosticCollection('foam-test');
-    updateDiagnostics(
-      ws,
-      parser,
-      vscode.window.activeTextEditor.document,
-      collection
-    );
+    updateDiagnostics(ws, parser, editor.document, collection);
     expect(countEntries(collection)).toEqual(1);
-    const items = collection.get(vscode.window.activeTextEditor.document.uri);
+    const items = collection.get(editor.document.uri)!;
     expect(items.length).toEqual(1);
     expect(items[0].range).toEqual(new vscode.Range(0, 8, 0, 16));
     expect(items[0].severity).toEqual(vscode.DiagnosticSeverity.Warning);
     expect(
-      items[0].relatedInformation.map(info => info.location.uri.path)
+      items[0].relatedInformation!.map(info => info.location.uri.path)
     ).toEqual([fileB.uri.path, fileA.uri.path]);
   });
 });
@@ -104,20 +94,15 @@ Content of section 2
       .set(parser.parse(fileA.uri, fileA.content))
       .set(parser.parse(fileB.uri, fileB.content));
 
-    await showInEditor(fileB.uri);
+    const { editor } = await showInEditor(fileB.uri);
 
     const collection = vscode.languages.createDiagnosticCollection('foam-test');
-    updateDiagnostics(
-      ws,
-      parser,
-      vscode.window.activeTextEditor.document,
-      collection
-    );
+    updateDiagnostics(ws, parser, editor.document, collection);
     expect(countEntries(collection)).toEqual(1);
-    const items = collection.get(toVsCodeUri(fileB.uri));
+    const items = collection.get(toVsCodeUri(fileB.uri))!;
     expect(items[0].range).toEqual(new vscode.Range(0, 15, 0, 26));
     expect(items[0].severity).toEqual(vscode.DiagnosticSeverity.Warning);
-    expect(items[0].relatedInformation.map(info => info.message)).toEqual([
+    expect(items[0].relatedInformation!.map(info => info.message)).toEqual([
       'Section 1',
       'Section 2',
     ]);
@@ -135,19 +120,14 @@ describe('Block diagnostics', () => {
       .set(parser.parse(fileA.uri, fileA.content))
       .set(parser.parse(fileB.uri, fileB.content));
 
-    await showInEditor(fileB.uri);
+    const { editor } = await showInEditor(fileB.uri);
 
     const collection = vscode.languages.createDiagnosticCollection('foam-test');
-    updateDiagnostics(
-      ws,
-      parser,
-      vscode.window.activeTextEditor.document,
-      collection
-    );
+    updateDiagnostics(ws, parser, editor.document, collection);
     expect(countEntries(collection)).toEqual(1);
-    const items = collection.get(toVsCodeUri(fileB.uri));
+    const items = collection.get(toVsCodeUri(fileB.uri))!;
     expect(items[0].severity).toEqual(vscode.DiagnosticSeverity.Warning);
-    expect(items[0].relatedInformation.map(info => info.message)).toEqual([
+    expect(items[0].relatedInformation!.map(info => info.message)).toEqual([
       '^existing',
     ]);
   });
@@ -162,29 +142,28 @@ describe('Block diagnostics', () => {
       .set(parser.parse(fileA.uri, fileA.content))
       .set(parser.parse(fileB.uri, fileB.content));
 
-    await showInEditor(fileB.uri);
+    const { editor } = await showInEditor(fileB.uri);
 
     const collection = vscode.languages.createDiagnosticCollection('foam-test');
-    updateDiagnostics(
-      ws,
-      parser,
-      vscode.window.activeTextEditor.document,
-      collection
-    );
+    updateDiagnostics(ws, parser, editor.document, collection);
 
-    const diagnostics = collection.get(toVsCodeUri(fileB.uri));
+    const diagnostics = collection.get(toVsCodeUri(fileB.uri))!;
     expect(diagnostics).toHaveLength(1);
 
     const resolver = new IdentifierResolver('.md');
     const actions = resolver.provideCodeActions(
-      vscode.window.activeTextEditor.document,
+      editor.document,
       diagnostics[0].range,
-      { diagnostics, only: null } as vscode.CodeActionContext,
-      null
+      {
+        diagnostics,
+        only: undefined,
+        triggerKind: vscode.CodeActionTriggerKind.Invoke,
+      },
+      new vscode.CancellationTokenSource().token
     );
 
     expect(actions).toHaveLength(1);
-    const editArgs = actions[0].command.arguments[0];
+    const editArgs = actions[0].command!.arguments![0];
     // The value to replace with should be the block ID including ^
     expect(editArgs.value).toBe('^existing');
     // The replacement range should start AFTER the # (at the ^ character)
@@ -195,11 +174,11 @@ describe('Block diagnostics', () => {
       `Link to [[${fileA.name}#^ghost]]`.length - 2
     ); // before ]]
 
-    await vscode.window.activeTextEditor.edit(builder => {
+    await editor.edit(builder => {
       builder.replace(editArgs.range, editArgs.value);
     });
 
-    expect(vscode.window.activeTextEditor.document.getText()).toBe(
+    expect(editor.document.getText()).toBe(
       `Link to [[${fileA.name}#^existing]]`
     );
   });
@@ -215,35 +194,34 @@ describe('Block diagnostics', () => {
       .set(parser.parse(fileA.uri, fileA.content))
       .set(parser.parse(fileB.uri, fileB.content));
 
-    await showInEditor(fileB.uri);
+    const { editor } = await showInEditor(fileB.uri);
 
     const collection = vscode.languages.createDiagnosticCollection('foam-test');
-    updateDiagnostics(
-      ws,
-      parser,
-      vscode.window.activeTextEditor.document,
-      collection
-    );
+    updateDiagnostics(ws, parser, editor.document, collection);
 
-    const diagnostics = collection.get(toVsCodeUri(fileB.uri));
+    const diagnostics = collection.get(toVsCodeUri(fileB.uri))!;
     expect(diagnostics).toHaveLength(1);
 
     const resolver = new IdentifierResolver('.md');
     const actions = resolver.provideCodeActions(
-      vscode.window.activeTextEditor.document,
+      editor.document,
       diagnostics[0].range,
-      { diagnostics, only: null } as vscode.CodeActionContext,
-      null
+      {
+        diagnostics,
+        only: undefined,
+        triggerKind: vscode.CodeActionTriggerKind.Invoke,
+      },
+      new vscode.CancellationTokenSource().token
     );
 
     expect(actions).toHaveLength(1);
-    const editArgs = actions[0].command.arguments[0];
+    const editArgs = actions[0].command!.arguments![0];
 
-    await vscode.window.activeTextEditor.edit(builder => {
+    await editor.edit(builder => {
       builder.replace(editArgs.range, editArgs.value);
     });
 
-    expect(vscode.window.activeTextEditor.document.getText()).toBe(
+    expect(editor.document.getText()).toBe(
       `Link to [[${escapedTarget}#^existing]]`
     );
   });
@@ -258,35 +236,34 @@ describe('Block diagnostics', () => {
       .set(parser.parse(fileA.uri, fileA.content))
       .set(parser.parse(fileB.uri, fileB.content));
 
-    await showInEditor(fileB.uri);
+    const { editor } = await showInEditor(fileB.uri);
 
     const collection = vscode.languages.createDiagnosticCollection('foam-test');
-    updateDiagnostics(
-      ws,
-      parser,
-      vscode.window.activeTextEditor.document,
-      collection
-    );
+    updateDiagnostics(ws, parser, editor.document, collection);
 
-    const diagnostics = collection.get(toVsCodeUri(fileB.uri));
+    const diagnostics = collection.get(toVsCodeUri(fileB.uri))!;
     expect(diagnostics).toHaveLength(1);
 
     const resolver = new IdentifierResolver('.md');
     const actions = resolver.provideCodeActions(
-      vscode.window.activeTextEditor.document,
+      editor.document,
       diagnostics[0].range,
-      { diagnostics, only: null } as vscode.CodeActionContext,
-      null
+      {
+        diagnostics,
+        only: undefined,
+        triggerKind: vscode.CodeActionTriggerKind.Invoke,
+      },
+      new vscode.CancellationTokenSource().token
     );
 
     expect(actions).toHaveLength(1);
-    const editArgs = actions[0].command.arguments[0];
+    const editArgs = actions[0].command!.arguments![0];
 
-    await vscode.window.activeTextEditor.edit(builder => {
+    await editor.edit(builder => {
       builder.replace(editArgs.range, editArgs.value);
     });
 
-    expect(vscode.window.activeTextEditor.document.getText()).toBe(
+    expect(editor.document.getText()).toBe(
       `Link to [[${fileA.name}#^existing|My Label]]`
     );
   });
@@ -303,16 +280,11 @@ describe('Duplicate block ID diagnostics', () => {
     const parser = createMarkdownParser([]);
     const ws = new FoamWorkspace().set(parser.parse(file.uri, file.content));
 
-    await showInEditor(file.uri);
+    const { editor } = await showInEditor(file.uri);
 
     const collection = vscode.languages.createDiagnosticCollection('foam-test');
-    updateDiagnostics(
-      ws,
-      parser,
-      vscode.window.activeTextEditor.document,
-      collection
-    );
-    const items = collection.get(vscode.window.activeTextEditor.document.uri);
+    updateDiagnostics(ws, parser, editor.document, collection);
+    const items = collection.get(editor.document.uri)!;
     // Only the 2nd occurrence is flagged
     expect(items).toHaveLength(1);
     expect(items[0].severity).toEqual(vscode.DiagnosticSeverity.Warning);
@@ -325,16 +297,11 @@ describe('Duplicate block ID diagnostics', () => {
     const parser = createMarkdownParser([]);
     const ws = new FoamWorkspace().set(parser.parse(file.uri, file.content));
 
-    await showInEditor(file.uri);
+    const { editor } = await showInEditor(file.uri);
 
     const collection = vscode.languages.createDiagnosticCollection('foam-test');
-    updateDiagnostics(
-      ws,
-      parser,
-      vscode.window.activeTextEditor.document,
-      collection
-    );
-    const items = collection.get(vscode.window.activeTextEditor.document.uri);
+    updateDiagnostics(ws, parser, editor.document, collection);
+    const items = collection.get(editor.document.uri)!;
     expect(items).toHaveLength(1);
     // Duplicate is the second paragraph (line 2)
     expect(items[0].range.start.line).toBe(2);
@@ -354,16 +321,11 @@ describe('Duplicate block ID diagnostics', () => {
     const parser = createMarkdownParser([]);
     const ws = new FoamWorkspace().set(parser.parse(file.uri, file.content));
 
-    await showInEditor(file.uri);
+    const { editor } = await showInEditor(file.uri);
 
     const collection = vscode.languages.createDiagnosticCollection('foam-test');
-    updateDiagnostics(
-      ws,
-      parser,
-      vscode.window.activeTextEditor.document,
-      collection
-    );
-    const items = collection.get(vscode.window.activeTextEditor.document.uri);
+    updateDiagnostics(ws, parser, editor.document, collection);
+    const items = collection.get(editor.document.uri)!;
     // Only the 2nd occurrence should be flagged
     expect(items).toHaveLength(1);
     expect(items[0].severity).toEqual(vscode.DiagnosticSeverity.Warning);
@@ -380,31 +342,28 @@ describe('Duplicate block ID diagnostics', () => {
     const parser = createMarkdownParser([]);
     const ws = new FoamWorkspace().set(parser.parse(file.uri, file.content));
 
-    await showInEditor(file.uri);
+    const { editor } = await showInEditor(file.uri);
 
     const collection = vscode.languages.createDiagnosticCollection('foam-test');
-    updateDiagnostics(
-      ws,
-      parser,
-      vscode.window.activeTextEditor.document,
-      collection
-    );
-    const diagnostics = Array.from(
-      collection.get(vscode.window.activeTextEditor.document.uri) ?? []
-    );
+    updateDiagnostics(ws, parser, editor.document, collection);
+    const diagnostics = Array.from(collection.get(editor.document.uri) ?? []);
     expect(diagnostics).toHaveLength(1);
 
     const resolver = new IdentifierResolver('.md');
     const actions = resolver.provideCodeActions(
-      vscode.window.activeTextEditor.document,
+      editor.document,
       diagnostics[0].range,
-      { diagnostics, only: null } as unknown as vscode.CodeActionContext,
-      null
+      {
+        diagnostics,
+        only: undefined,
+        triggerKind: vscode.CodeActionTriggerKind.Invoke,
+      },
+      new vscode.CancellationTokenSource().token
     );
 
     expect(actions).toHaveLength(1);
     expect(actions[0].title).toBe('Replace with new ID');
-    expect(actions[0].command.arguments[0].value).toMatch(/^\^[a-z0-9]+$/);
+    expect(actions[0].command!.arguments![0].value).toMatch(/^\^[a-z0-9]+$/);
   });
 });
 

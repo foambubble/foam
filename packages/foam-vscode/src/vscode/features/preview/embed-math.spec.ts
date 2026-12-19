@@ -36,14 +36,14 @@ async function renderPreview(source: string): Promise<string> {
       context,
       Promise.resolve({ workspace, graph, services: { parser } } as Foam)
     );
-    let html: string;
+    let html!: string;
     await withModifiedFoamConfiguration(
       CONFIG_EMBED_NOTE_TYPE,
       'full-inline',
       () => {
         const md = preview.extendMarkdownIt(MarkdownIt({ html: true }));
         vscode.extensions
-          .getExtension('vscode.markdown-math')
+          .getExtension('vscode.markdown-math')!
           .exports.extendMarkdownIt(md);
         html = md.render(source);
       }

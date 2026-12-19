@@ -80,7 +80,7 @@ export async function openVSCode(
   });
 
   // VS Code launched with this set starts as plain Node, not as an editor
-  const env = { ...process.env };
+  const env = { ...process.env } as Record<string, string>;
   delete env.ELECTRON_RUN_AS_NODE;
   app = await electron.launch({
     executablePath: inject('vscodeExecutable'),
@@ -244,7 +244,7 @@ export class VSCodeWindow {
         const index = content.indexOf(text);
         if (index < 0) continue;
         const at = (offset: number) => {
-          const hit = [...nodes].reverse().find(n => n.start <= offset);
+          const hit = [...nodes].reverse().find(n => n.start <= offset)!;
           return [hit.node, offset - hit.start] as const;
         };
         const range = document.createRange();

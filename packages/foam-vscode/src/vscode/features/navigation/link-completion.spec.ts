@@ -31,7 +31,7 @@ import { CONVERT_WIKILINK_TO_MDLINK } from '../editing/convert-links';
 
 describe('Link Completion', () => {
   const parser = createMarkdownParser([]);
-  const root = fromVsCodeUri(vscode.workspace.workspaceFolders[0].uri);
+  const root = fromVsCodeUri(vscode.workspace.workspaceFolders![0].uri);
   const ws = createTestWorkspace();
   ws.set(
     createTestNote({
@@ -112,8 +112,8 @@ describe('Link Completion', () => {
         new vscode.Position(0, text.length)
       );
 
-      expect(links.items.length).toEqual(5);
-      expect(new Set(links.items.map(i => i.insertText))).toEqual(
+      expect(links!.items.length).toEqual(5);
+      expect(new Set(links!.items.map(i => i.insertText))).toEqual(
         new Set([
           'to/file',
           'another/file',
@@ -136,7 +136,7 @@ describe('Link Completion', () => {
       new vscode.Position(0, text.length)
     );
 
-    expect(links.items[0].range).toEqual(
+    expect(links!.items[0].range).toEqual(
       new vscode.Range(0, 2, 0, text.length)
     );
   });
@@ -162,7 +162,7 @@ describe('Link Completion', () => {
           new vscode.Position(0, 3)
         );
 
-        expect(links.items.map(i => i.label)).toEqual(['My Note Title']);
+        expect(links!.items.map(i => i.label)).toEqual(['My Note Title']);
       }
     );
 
@@ -175,7 +175,7 @@ describe('Link Completion', () => {
           new vscode.Position(0, 3)
         );
 
-        expect(links.items.map(i => i.label)).toEqual([noteUri.getBasename()]);
+        expect(links!.items.map(i => i.label)).toEqual([noteUri.getBasename()]);
       }
     );
 
@@ -188,7 +188,7 @@ describe('Link Completion', () => {
           new vscode.Position(0, 3)
         );
 
-        expect(links.items.map(i => i.label)).toEqual([
+        expect(links!.items.map(i => i.label)).toEqual([
           workspace.getIdentifier(noteUri),
         ]);
       }
@@ -219,7 +219,7 @@ describe('Link Completion', () => {
       'completion.label',
       'path',
       async () => {
-        const [item] = (await provider.provideCompletionItems(doc, position))
+        const [item] = (await provider.provideCompletionItems(doc, position))!
           .items;
 
         expect(item.label).toEqual('folder/folder-note.md');
@@ -232,7 +232,7 @@ describe('Link Completion', () => {
       'completion.label',
       'title',
       async () => {
-        const [item] = (await provider.provideCompletionItems(doc, position))
+        const [item] = (await provider.provideCompletionItems(doc, position))!
           .items;
 
         expect(matchesFromStart(item, 'Folder N')).toBe(true);
@@ -264,7 +264,7 @@ describe('Link Completion', () => {
           new vscode.Position(0, 3)
         );
 
-        expect(links.items.map(i => i.insertText)).toEqual([
+        expect(links!.items.map(i => i.insertText)).toEqual([
           workspace.getIdentifier(noteUri),
         ]);
       }
@@ -279,7 +279,7 @@ describe('Link Completion', () => {
           new vscode.Position(0, 3)
         );
 
-        expect(links.items.map(i => i.insertText)).toEqual([
+        expect(links!.items.map(i => i.insertText)).toEqual([
           `${workspace.getIdentifier(noteUri)}|My Note Title`,
         ]);
       }
@@ -301,7 +301,7 @@ describe('Link Completion', () => {
         new vscode.Position(0, text.length)
       );
 
-      expect(new Set(links.items.map(i => i.label))).toEqual(
+      expect(new Set(links!.items.map(i => i.label))).toEqual(
         new Set(['Section One', 'Section Two'])
       );
     }
@@ -318,7 +318,7 @@ describe('Link Completion', () => {
       new vscode.Position(0, text.length)
     );
 
-    expect(links.items[0].range).toEqual(
+    expect(links!.items[0].range).toEqual(
       new vscode.Range(0, 'See [[file-name#'.length, 0, text.length)
     );
   });
@@ -345,7 +345,7 @@ Content of section 2
       new vscode.Position(9, 3)
     );
 
-    expect(new Set(links.items.map(i => i.label))).toEqual(
+    expect(new Set(links!.items.map(i => i.label))).toEqual(
       new Set(['Section 1', 'Section 2'])
     );
   });
@@ -368,7 +368,7 @@ Another paragraph ^block-two
       new vscode.Position(5, 5)
     );
 
-    expect(new Set(links.items.map(i => i.label))).toEqual(
+    expect(new Set(links!.items.map(i => i.label))).toEqual(
       new Set(['^block-one', '^block-two'])
     );
   });
@@ -389,8 +389,8 @@ Another paragraph ^block-two
       new vscode.Position(0, text.length)
     );
 
-    expect(links.items.map(i => i.label)).toContain('^myblock');
-    expect(links.items.find(i => i.label === '^myblock').detail).toBe(
+    expect(links!.items.map(i => i.label)).toContain('^myblock');
+    expect(links!.items.find(i => i.label === '^myblock')!.detail).toBe(
       'paragraph'
     );
   });
@@ -407,7 +407,7 @@ Another paragraph ^block-two
     );
 
     // file-name.md has sections but no blocks
-    expect(links.items).toHaveLength(0);
+    expect(links!.items).toHaveLength(0);
   });
 
   it('should return page alias', async () => {
@@ -430,7 +430,7 @@ alias: alias-a
       new vscode.Position(4, 2)
     );
 
-    const aliasCompletionItem = links.items.find(i => i.label === 'alias-a');
+    const aliasCompletionItem = links!.items.find(i => i.label === 'alias-a')!;
     expect(aliasCompletionItem).not.toBeNull();
     expect(aliasCompletionItem.label).toBe('alias-a');
     expect(aliasCompletionItem.insertText).toBe('new-note-with-alias|alias-a');
@@ -461,8 +461,8 @@ alias: alias-a
               new vscode.Position(0, 2)
             );
 
-            expect(links.items.length).toBe(1);
-            expect(links.items[0].insertText).toBe(
+            expect(links!.items.length).toBe(1);
+            expect(links!.items[0].insertText).toBe(
               workspace.getIdentifier(noteUri)
             );
           }
@@ -497,8 +497,8 @@ alias: alias-a
           new vscode.Position(0, 2)
         );
 
-        expect(links.items.length).toBe(1);
-        const insertText = String(links.items[0].insertText);
+        expect(links!.items.length).toBe(1);
+        const insertText = String(links!.items[0].insertText);
 
         // In test environment, the command converts wikilink to markdown after insertion
         // The insertText is the wikilink format, conversion happens via command
@@ -506,11 +506,11 @@ alias: alias-a
         expect(insertText).toBe(workspace.getIdentifier(noteUri));
 
         // Commit characters should be empty when using conversion command
-        expect(links.items[0].commitCharacters).toEqual([]);
+        expect(links!.items[0].commitCharacters).toEqual([]);
 
         // Verify command is attached for conversion
-        expect(links.items[0].command).toBeDefined();
-        expect(links.items[0].command.command).toBe(
+        expect(links!.items[0].command).toBeDefined();
+        expect(links!.items[0].command!.command).toBe(
           CONVERT_WIKILINK_TO_MDLINK.command
         );
       }
@@ -544,17 +544,17 @@ alias: alias-a
               new vscode.Position(0, 2)
             );
 
-            expect(links.items.length).toBe(1);
-            const insertText = links.items[0].insertText;
+            expect(links!.items.length).toBe(1);
+            const insertText = links!.items[0].insertText;
 
             // When linkFormat is 'link', we don't use alias in insertText
             // The conversion command handles the title mapping
             expect(insertText).toBe(workspace.getIdentifier(noteUri));
-            expect(links.items[0].commitCharacters).toEqual([]);
+            expect(links!.items[0].commitCharacters).toEqual([]);
 
             // Verify command is attached for conversion
-            expect(links.items[0].command).toBeDefined();
-            expect(links.items[0].command.command).toBe(
+            expect(links!.items[0].command).toBeDefined();
+            expect(links!.items[0].command!.command).toBe(
               CONVERT_WIKILINK_TO_MDLINK.command
             );
           }
@@ -587,9 +587,9 @@ alias: test-alias
           new vscode.Position(4, 2)
         );
 
-        const aliasCompletionItem = links.items.find(
+        const aliasCompletionItem = links!.items.find(
           i => i.label === 'test-alias'
-        );
+        )!;
         expect(aliasCompletionItem).not.toBeNull();
         expect(aliasCompletionItem.label).toBe('test-alias');
 
@@ -602,7 +602,7 @@ alias: test-alias
 
         // Verify command is attached for conversion
         expect(aliasCompletionItem.command).toBeDefined();
-        expect(aliasCompletionItem.command.command).toBe(
+        expect(aliasCompletionItem.command!.command).toBe(
           CONVERT_WIKILINK_TO_MDLINK.command
         );
       }
@@ -629,7 +629,7 @@ alias: test-alias
             doc,
             new vscode.Position(0, 2)
           );
-          expect(links.items.map(i => String(i.insertText))).toContain('bar');
+          expect(links!.items.map(i => String(i.insertText))).toContain('bar');
         }
       );
     });
@@ -653,7 +653,9 @@ alias: test-alias
             doc,
             new vscode.Position(0, 2)
           );
-          expect(links.items.map(i => String(i.insertText))).toContain('index');
+          expect(links!.items.map(i => String(i.insertText))).toContain(
+            'index'
+          );
         }
       );
     });
@@ -678,7 +680,7 @@ alias: test-alias
             doc,
             new vscode.Position(0, 2)
           );
-          const insertTexts = links.items.map(i => String(i.insertText));
+          const insertTexts = links!.items.map(i => String(i.insertText));
           // bar.md gets 'bar', bar/index.md falls back to 'index' (not 'bar' again)
           expect(insertTexts.filter(t => t === 'bar')).toHaveLength(1);
           expect(insertTexts).toContain('index');
@@ -702,9 +704,9 @@ alias: test-alias
           new vscode.Position(0, 2)
         );
 
-        const placeholderItem = links.items.find(
+        const placeholderItem = links!.items.find(
           i => i.label === 'placeholder text'
-        );
+        )!;
         expect(placeholderItem).not.toBeNull();
         expect(placeholderItem.insertText).toBe('placeholder text');
       }
@@ -720,9 +722,9 @@ alias: test-alias
           new vscode.Position(0, 2)
         );
 
-        const placeholderItem = links.items.find(
+        const placeholderItem = links!.items.find(
           i => i.label === 'placeholder text'
-        );
+        )!;
         expect(placeholderItem).not.toBeNull();
         // Placeholders should remain as plain text, not converted to wikilink format
         expect(placeholderItem.insertText).toBe('placeholder text');
@@ -758,7 +760,7 @@ describe('Link completion typed without accents', () => {
       afterBrackets,
       new vscode.Position(0, 2)
     );
-    return links.items;
+    return links!.items;
   };
 
   it('finds a note typed without accents, whatever the completion label', async () => {
@@ -854,7 +856,7 @@ describe('Link completion typed without accents', () => {
     );
 
     const items = await completeWikilink(workspace);
-    const alias = items.find(i => i.label === 'Crème brûlée');
+    const alias = items.find(i => i.label === 'Crème brûlée')!;
 
     expect(foundByTyping(alias, 'creme brulee')).toBe(true);
     expect(alias.insertText).toBe('dessert|Crème brûlée');
@@ -866,7 +868,7 @@ describe('Link completion typed without accents', () => {
     );
 
     const items = await completeWikilink(workspace);
-    const placeholder = items.find(i => i.label === 'Déjà vu');
+    const placeholder = items.find(i => i.label === 'Déjà vu')!;
 
     expect(foundByTyping(placeholder, 'deja vu')).toBe(true);
     expect(placeholder.insertText).toBe('Déjà vu');
@@ -885,8 +887,8 @@ describe('Link completion typed without accents', () => {
       doc,
       new vscode.Position(0, text.length)
     );
-    const resume = sections.items.find(i => i.label === 'Résumé');
-    const skills = sections.items.find(i => i.label === 'Skills');
+    const resume = sections!.items.find(i => i.label === 'Résumé')!;
+    const skills = sections!.items.find(i => i.label === 'Skills')!;
 
     expect(foundByTyping(resume, 'resume')).toBe(true);
     expect(skills.filterText).toBeUndefined();
@@ -904,7 +906,7 @@ describe('Completion item preview resolution', () => {
   }
 
   it('reads the note content only once when resolving the same item repeatedly', async () => {
-    const root = fromVsCodeUri(vscode.workspace.workspaceFolders[0].uri);
+    const root = fromVsCodeUri(vscode.workspace.workspaceFolders![0].uri);
     const { uri } = await createFile('[[');
     const { doc } = await showInEditor(uri);
 
@@ -920,7 +922,7 @@ describe('Completion item preview resolution', () => {
       doc,
       new vscode.Position(0, 2)
     );
-    const item = links.items.find(i => i.insertText === 'target-note');
+    const item = links!.items.find(i => i.insertText === 'target-note')!;
     expect(item).not.toBeUndefined();
 
     // VS Code calls resolveCompletionItem every time an item is highlighted,
@@ -946,8 +948,8 @@ const accept = async (
   // open holds only up to the command, not after it
   expect(vscode.window.activeTextEditor).toBeUndefined();
   await vscode.commands.executeCommand(
-    item.command.command,
-    ...(item.command.arguments ?? [])
+    item.command!.command,
+    ...(item.command!.arguments ?? [])
   );
 };
 
@@ -959,7 +961,7 @@ const completeAt = async (
   const foam = await getFoamFromVSCode();
   const provider = new WikilinkCompletionProvider(foam.workspace, foam.graph);
   const links = await provider.provideCompletionItems(doc, position);
-  return links.items.find(i => i.insertText === insertText);
+  return links!.items.find(i => i.insertText === insertText)!;
 };
 
 describe('Accepting a completion when no text editor is open', () => {
@@ -1087,8 +1089,8 @@ describe('Accepting a completion with linkFormat set to link', () => {
         const afterInsert = 'See [[completion-target-in-editor'.length;
         editor.selection = new vscode.Selection(0, afterInsert, 0, afterInsert);
         await vscode.commands.executeCommand(
-          item.command.command,
-          ...(item.command.arguments ?? [])
+          item.command!.command,
+          ...(item.command!.arguments ?? [])
         );
       }
     );
@@ -1143,8 +1145,8 @@ describe('Moving the cursor after accepting a completion in a text editor', () =
     );
     await insertInEditor(editor, item);
     await vscode.commands.executeCommand(
-      item.command.command,
-      ...(item.command.arguments ?? [])
+      item.command!.command,
+      ...(item.command!.arguments ?? [])
     );
 
     expect(doc.getText()).toBe('See [[sprinkler]] here');
@@ -1173,8 +1175,8 @@ describe('Moving the cursor after accepting a completion in a text editor', () =
     await insertInEditor(editor, item);
     await typeInEditor(editor, '#');
     await vscode.commands.executeCommand(
-      item.command.command,
-      ...(item.command.arguments ?? [])
+      item.command!.command,
+      ...(item.command!.arguments ?? [])
     );
 
     expect(doc.getText()).toBe('See [[sprinkler#]] here');
@@ -1199,12 +1201,12 @@ describe('Moving the cursor after accepting a completion in a text editor', () =
       doc,
       new vscode.Position(0, 'See [[hose#Set'.length)
     );
-    const item = sections.items.find(i => i.label === 'Setup');
+    const item = sections!.items.find(i => i.label === 'Setup')!;
     await insertInEditor(editor, item);
     await typeInEditor(editor, '|');
     await vscode.commands.executeCommand(
-      item.command.command,
-      ...(item.command.arguments ?? [])
+      item.command!.command,
+      ...(item.command!.arguments ?? [])
     );
 
     expect(doc.getText()).toBe('See [[hose#Setup|]] here');

@@ -63,7 +63,7 @@ describe('escape-wikilink-pipes plugin', () => {
     // Should have exactly 3 cells in body row
     const bodyMatch = html.match(/<tbody>(.*?)<\/tbody>/s);
     expect(bodyMatch).toBeTruthy();
-    const bodyCells = (bodyMatch[0].match(/<td>/g) || []).length;
+    const bodyCells = (bodyMatch![0].match(/<td>/g) || []).length;
     expect(bodyCells).toBe(3);
   });
 
@@ -82,7 +82,7 @@ describe('escape-wikilink-pipes plugin', () => {
 
     // Should be in a single cell
     const bodyMatch = html.match(/<tbody>(.*?)<\/tbody>/s);
-    const bodyCells = (bodyMatch[0].match(/<td>/g) || []).length;
+    const bodyCells = (bodyMatch![0].match(/<td>/g) || []).length;
     expect(bodyCells).toBe(1);
   });
 
@@ -152,7 +152,7 @@ Another [[note2|alias2]] paragraph.
 
     // Should have 3 cells
     const bodyMatch = html.match(/<tbody>(.*?)<\/tbody>/s);
-    const bodyCells = (bodyMatch[0].match(/<td>/g) || []).length;
+    const bodyCells = (bodyMatch![0].match(/<td>/g) || []).length;
     expect(bodyCells).toBe(3);
   });
 
@@ -220,7 +220,7 @@ Another [[note2|alias2]] paragraph.
 
     // Should have 3 rows in tbody
     const bodyMatch = html.match(/<tbody>(.*?)<\/tbody>/s);
-    const bodyRows = (bodyMatch[0].match(/<tr>/g) || []).length;
+    const bodyRows = (bodyMatch![0].match(/<tr>/g) || []).length;
     expect(bodyRows).toBe(3);
   });
 

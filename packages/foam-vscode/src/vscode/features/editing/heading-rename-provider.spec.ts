@@ -65,7 +65,7 @@ describe('HeadingRenameProvider', () => {
         new vscode.CancellationTokenSource().token
       );
 
-      const fileBEdits = edits.get(toVsCodeUri(fileB.uri));
+      const fileBEdits = edits!.get(toVsCodeUri(fileB.uri));
       expect(fileBEdits).toHaveLength(1);
       expect(fileBEdits[0].range.start).toEqual(
         new vscode.Position(0, 'Also See '.length)
@@ -162,12 +162,12 @@ describe('HeadingRenameProvider', () => {
         new vscode.CancellationTokenSource().token
       );
 
-      const fileAEdits = edits.get(toVsCodeUri(fileA.uri));
+      const fileAEdits = edits!.get(toVsCodeUri(fileA.uri));
       expect(fileAEdits).toHaveLength(1);
       expect(fileAEdits[0].newText).toBe('New Heading');
       expect(fileAEdits[0].range).toEqual(new vscode.Range(0, 2, 0, 13));
 
-      const fileBEdits = edits.get(toVsCodeUri(fileB.uri));
+      const fileBEdits = edits!.get(toVsCodeUri(fileB.uri));
       expect(fileBEdits).toHaveLength(1);
       expect(fileBEdits[0].newText).toBe(`[[${fileA.name}#New Heading]]`);
     });
@@ -200,11 +200,11 @@ describe('HeadingRenameProvider', () => {
         new vscode.CancellationTokenSource().token
       );
 
-      const fileAEdits = edits.get(toVsCodeUri(fileA.uri));
+      const fileAEdits = edits!.get(toVsCodeUri(fileA.uri));
       expect(fileAEdits).toHaveLength(1);
       expect(fileAEdits[0].newText).toBe('New Heading');
 
-      const fileBEdits = edits.get(toVsCodeUri(fileB.uri));
+      const fileBEdits = edits!.get(toVsCodeUri(fileB.uri));
       expect(fileBEdits.map(e => e.newText)).toEqual([
         `[[${fileA.name}#New Heading]]`,
         '[text](./note-a.md#new-heading)',
@@ -229,7 +229,7 @@ describe('HeadingRenameProvider', () => {
         new vscode.CancellationTokenSource().token
       );
 
-      const fileAEdits = edits.get(toVsCodeUri(fileA.uri));
+      const fileAEdits = edits!.get(toVsCodeUri(fileA.uri));
       expect(fileAEdits).toHaveLength(1);
       expect(fileAEdits[0].range).toEqual(
         new vscode.Range(0, 3, 0, '## **Old** heading'.length)
@@ -259,12 +259,12 @@ describe('HeadingRenameProvider', () => {
       expect(edits).toBeDefined();
 
       // The heading text edit on fileA
-      const fileAEdits = edits.get(toVsCodeUri(fileA.uri));
+      const fileAEdits = edits!.get(toVsCodeUri(fileA.uri));
       expect(fileAEdits).toHaveLength(1);
       expect(fileAEdits[0].newText).toBe('New Heading');
 
       // The wikilink update edit on fileB
-      const fileBEdits = edits.get(toVsCodeUri(fileB.uri));
+      const fileBEdits = edits!.get(toVsCodeUri(fileB.uri));
       expect(fileBEdits).toHaveLength(1);
       expect(fileBEdits[0].newText).toContain('New Heading');
       expect(fileBEdits[0].newText).not.toContain('Old Heading');
@@ -289,7 +289,7 @@ describe('HeadingRenameProvider', () => {
         new vscode.CancellationTokenSource().token
       );
 
-      const fileAEdits = edits.get(toVsCodeUri(fileA.uri));
+      const fileAEdits = edits!.get(toVsCodeUri(fileA.uri));
       // One edit for the heading text, one for the self-referencing link
       expect(fileAEdits).toHaveLength(2);
       const newTexts = fileAEdits.map(e => e.newText);
@@ -320,12 +320,12 @@ describe('HeadingRenameProvider', () => {
       );
 
       // Only the heading text in fileA should be updated
-      const fileAEdits = edits.get(toVsCodeUri(fileA.uri));
+      const fileAEdits = edits!.get(toVsCodeUri(fileA.uri));
       expect(fileAEdits).toHaveLength(1);
       expect(fileAEdits[0].newText).toBe('Renamed Heading');
 
       // fileB's link points to "Another Heading", should not be changed
-      const fileBEdits = edits.get(toVsCodeUri(fileB.uri));
+      const fileBEdits = edits!.get(toVsCodeUri(fileB.uri));
       expect(fileBEdits ?? []).toHaveLength(0);
     });
 
@@ -357,7 +357,7 @@ describe('HeadingRenameProvider', () => {
         new vscode.CancellationTokenSource().token
       );
 
-      const fileBEdits = edits.get(toVsCodeUri(fileB.uri));
+      const fileBEdits = edits!.get(toVsCodeUri(fileB.uri));
       expect(fileBEdits).toBeDefined();
       expect(fileBEdits).toHaveLength(1);
       // The edit should update the definition line, not the inline text

@@ -110,8 +110,8 @@ describe('createNoteItems', () => {
     workspace.set(createTestNote({ uri: '/mango.md', title: 'Mango' }));
     workspace.set(createTestNote({ uri: '/zebra.md', title: 'Zebra' }));
     const recency = new NoteRecency();
-    recency.visit(workspace.find('mango').uri);
-    recency.visit(workspace.find('zebra').uri);
+    recency.visit(workspace.find('mango')!.uri);
+    recency.visit(workspace.find('zebra')!.uri);
 
     const items = createNoteItems(workspace, recency);
 

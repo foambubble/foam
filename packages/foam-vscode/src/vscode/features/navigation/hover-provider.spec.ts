@@ -19,7 +19,7 @@ import { FileDataStore } from '../../../test/test-datastore';
 const createWorkspace = () => {
   const dataStore = new FileDataStore(
     readFileFromFs,
-    vscode.workspace.workspaceFolders[0].uri.fsPath
+    vscode.workspace.workspaceFolders![0].uri.fsPath
   );
   const parser = createMarkdownParser();
   const resourceProvider = new MarkdownResourceProvider(dataStore, parser);
@@ -32,10 +32,7 @@ const getValue = (value: vscode.MarkdownString | vscode.MarkedString) =>
   value instanceof vscode.MarkdownString ? value.value : value;
 
 describe('Hover provider', () => {
-  const noCancelToken: vscode.CancellationToken = {
-    isCancellationRequested: false,
-    onCancellationRequested: null,
-  };
+  const noCancelToken = new vscode.CancellationTokenSource().token;
   const parser = createMarkdownParser([]);
   const hoverEnabled = () => true;
 
@@ -60,7 +57,7 @@ describe('Hover provider', () => {
 
       const doc = await vscode.workspace.openTextDocument(toVsCodeUri(uri));
       const pos = new vscode.Position(0, 0);
-      const result = await provider.provideHover(doc, pos, noCancelToken);
+      const result = (await provider.provideHover(doc, pos, noCancelToken))!;
 
       expect(result).toBeUndefined();
       ws.dispose();
@@ -78,7 +75,7 @@ describe('Hover provider', () => {
 
       const doc = await vscode.workspace.openTextDocument(toVsCodeUri(uri));
       const pos = new vscode.Position(0, 0);
-      const result = await provider.provideHover(doc, pos, noCancelToken);
+      const result = (await provider.provideHover(doc, pos, noCancelToken))!;
 
       expect(result).toBeUndefined();
       ws.dispose();
@@ -99,7 +96,7 @@ describe('Hover provider', () => {
       const { doc } = await showInEditor(noteA.uri);
       const pos = new vscode.Position(0, 11); // Set cursor position beside the wikilink.
 
-      const result = await provider.provideHover(doc, pos, noCancelToken);
+      const result = (await provider.provideHover(doc, pos, noCancelToken))!;
       expect(result).toBeUndefined();
       ws.dispose();
       graph.dispose();
@@ -117,7 +114,7 @@ describe('Hover provider', () => {
       const { doc } = await showInEditor(noteA.uri);
       const pos = new vscode.Position(0, 22); // Set cursor position on the placeholder.
 
-      const result = await provider.provideHover(doc, pos, noCancelToken);
+      const result = (await provider.provideHover(doc, pos, noCancelToken))!;
       expect(result.contents[0]).toBeNull();
       ws.dispose();
       graph.dispose();
@@ -167,7 +164,7 @@ describe('Hover provider', () => {
       const pos = new vscode.Position(0, 22); // Set cursor position on the wikilink.
 
       const provider = new HoverProvider(hoverEnabled, ws, graph, parser);
-      const result = await provider.provideHover(doc, pos, noCancelToken);
+      const result = (await provider.provideHover(doc, pos, noCancelToken))!;
 
       expect(result.contents).toHaveLength(3);
       expect(getValue(result.contents[0])).toEqual(
@@ -191,7 +188,7 @@ describe('Hover provider', () => {
       const pos = new vscode.Position(0, 22); // Set cursor position on the link.
 
       const provider = new HoverProvider(hoverEnabled, ws, graph, parser);
-      const result = await provider.provideHover(doc, pos, noCancelToken);
+      const result = (await provider.provideHover(doc, pos, noCancelToken))!;
 
       expect(result.contents).toHaveLength(3);
       expect(getValue(result.contents[0])).toEqual(
@@ -219,7 +216,7 @@ The content of file B`);
       const pos = new vscode.Position(0, 22); // Set cursor position on the link.
 
       const provider = new HoverProvider(hoverEnabled, ws, graph, parser);
-      const result = await provider.provideHover(doc, pos, noCancelToken);
+      const result = (await provider.provideHover(doc, pos, noCancelToken))!;
 
       expect(result.contents).toHaveLength(3);
       expect(getValue(result.contents[0])).toEqual(`The content of file B`);
@@ -239,7 +236,7 @@ The content of file B`);
       const pos = new vscode.Position(0, 20); // Set cursor position on the link.
 
       const provider = new HoverProvider(hoverEnabled, ws, graph, parser);
-      const result = await provider.provideHover(doc, pos, noCancelToken);
+      const result = (await provider.provideHover(doc, pos, noCancelToken))!;
 
       expect(result.contents).toHaveLength(3);
       expect(result.contents[0]).toEqual(null);
@@ -268,7 +265,7 @@ The content of file B`);
       const pos = new vscode.Position(0, 29); // Set cursor position on the link.
 
       const provider = new HoverProvider(hoverEnabled, ws, graph, parser);
-      const result = await provider.provideHover(doc, pos, noCancelToken);
+      const result = (await provider.provideHover(doc, pos, noCancelToken))!;
 
       expect(result.contents).toHaveLength(3);
       expect(getValue(result.contents[0])).toEqual(`This is some content`);
@@ -297,7 +294,7 @@ The content of file B`);
       const pos = new vscode.Position(0, 22); // Set cursor position on the link.
 
       const provider = new HoverProvider(hoverEnabled, ws, graph, parser);
-      const result = await provider.provideHover(doc, pos, noCancelToken);
+      const result = (await provider.provideHover(doc, pos, noCancelToken))!;
 
       expect(result.contents).toHaveLength(3);
       expect(getValue(result.contents[1])).toMatch(
@@ -321,7 +318,7 @@ The content of file B`);
       const pos = new vscode.Position(0, 24); // Set cursor position on the link.
 
       const provider = new HoverProvider(hoverEnabled, ws, graph, parser);
-      const result = await provider.provideHover(doc, pos, noCancelToken);
+      const result = (await provider.provideHover(doc, pos, noCancelToken))!;
 
       expect(result.contents).toHaveLength(3);
       expect(result.contents[0]).toEqual(null);

@@ -136,7 +136,7 @@ describe('VsCodeVariableProvider', () => {
       );
       const result = await resolver.resolve(new Variable('FOAM_CURRENT_DIR'));
       expect(typeof result).toBe('string');
-      expect(result.length).toBeGreaterThan(0);
+      expect(result!.length).toBeGreaterThan(0);
     });
 
     it('should resolve to current directory when editor is active', async () => {
@@ -186,7 +186,7 @@ describe('VsCodeVariableProvider', () => {
       );
       const result = await resolver.resolve(new Variable('FOAM_CURRENT_DIR'));
       expect(typeof result).toBe('string');
-      expect(result.length).toBeGreaterThan(0);
+      expect(result!.length).toBeGreaterThan(0);
       expect(result).not.toContain('\\');
       expect(result).toContain('/');
     });

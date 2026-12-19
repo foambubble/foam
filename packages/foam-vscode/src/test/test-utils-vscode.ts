@@ -30,15 +30,24 @@ export function makeFoamMock() {
 }
 
 /**
- * Deletes all files in the workspace, except for .vscode and .keep files.
+ * Deletes everything in the workspace, except for .vscode and .keep, and
+ * resolves once the Foam workspace lists none of it.
  * Optionally waits for the Foam workspace to be empty after the cleanup.
  *
  * @param timeout if > 0, wait for the Foam workspace to be empty after cleanup, with this timeout
  * @returns a promise that resolves when the cleanup (and optional wait) is complete
  */
 export const cleanWorkspace = async (timeout = 0) => {
-  const files = await vscode.workspace.findFiles('**', '{.vscode,.keep}');
-  await Promise.all(files.map(f => deleteFile(fromVsCodeUri(f))));
+  const root = vscode.workspace.workspaceFolders![0].uri;
+  // Deleted from the top: on Linux VS Code may not watch a folder created with
+  // its parent, so only the workspace folder is sure to report a delete
+  // https://github.com/parcel-bundler/watcher/issues/97
+  const entries = await vscode.workspace.fs.readDirectory(root);
+  await Promise.all(
+    entries
+      .filter(([name]) => name !== '.vscode' && name !== '.keep')
+      .map(([name]) => deleteFile(getUriInWorkspace(name)))
+  );
   if (timeout > 0) {
     await waitForEmptyFoamWorkspace(timeout);
   }

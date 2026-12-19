@@ -46,6 +46,8 @@ export interface FoamMcpServerOptions {
   telemetry?: ITelemetryReporter;
 }
 
+const MAX_CLIENT_NAME_LENGTH = 32;
+
 const READ_ONLY_INSTRUCTIONS =
   'This Foam MCP server is running in read-only mode. ' +
   'Write tools (create_resource, update_resource, delete_resource, ' +
@@ -133,7 +135,7 @@ export class FoamMcpServer {
     };
     const clientImpl = this.mcp.server.getClientVersion();
     if (clientImpl?.name) {
-      properties.client = clientImpl.name.slice(0, 32);
+      properties.client = clientImpl.name.slice(0, MAX_CLIENT_NAME_LENGTH);
     }
     this.telemetry.trackEvent('mcp.session-started', properties);
   }

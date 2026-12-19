@@ -12,6 +12,10 @@ name: Review
 # Only PRs from this flow (opened by the Claude app, branch in this repo) are
 # reviewed automatically. To review anyone else's PR, ask in a comment and
 # claude.yml handles it.
+#
+# A PR that changes this file isn't reviewed by it: the action's token
+# exchange requires the workflow to match the default branch's copy. A change
+# here shows on the first PR reviewed after it merges.
 
 on:
   pull_request:

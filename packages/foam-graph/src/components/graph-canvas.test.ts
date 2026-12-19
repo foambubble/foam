@@ -253,7 +253,9 @@ describe('label cache', () => {
 
     (canvas as any).updated(new Map([['visibleGraph', null]]));
 
-    expect((canvas as any).rs.labelByNodeId.n1).toBe('a'.repeat(24) + '...');
+    expect((canvas as any).renderState.labelByNodeId.n1).toBe(
+      'a'.repeat(24) + '...'
+    );
   });
 
   it('rebuilds labels when only the truncation length changes', () => {
@@ -264,7 +266,9 @@ describe('label cache', () => {
     canvas.labelMaxLength = 10;
     (canvas as any).updated(new Map([['labelMaxLength', null]]));
 
-    expect((canvas as any).rs.labelByNodeId.n1).toBe('a'.repeat(10) + '...');
+    expect((canvas as any).renderState.labelByNodeId.n1).toBe(
+      'a'.repeat(10) + '...'
+    );
   });
 
   it('keeps the full title in the graph model', () => {
@@ -273,7 +277,7 @@ describe('label cache', () => {
 
     (canvas as any).updated(new Map([['visibleGraph', null]]));
 
-    expect((canvas as any).rs.nodeInfo.n1.title).toBe(longTitle);
+    expect((canvas as any).renderState.nodeInfo.n1.title).toBe(longTitle);
   });
 });
 

@@ -154,7 +154,7 @@ export class GraphCanvas extends LitElement {
   @property({ type: Number }) maxFitZoom: number | null = null;
   @property({ type: Number }) minTapSize: number | null = null;
 
-  private rs = {
+  private renderState = {
     nodeInfo: {} as VisibleGraph['nodeInfo'],
     data: { nodes: [] as { id: string }[], links: [] as GraphModelLink[] },
     graphStates: null as GraphStates | null,
@@ -172,10 +172,13 @@ export class GraphCanvas extends LitElement {
 
   private _rebuildLabelCache() {
     const labels: Record<string, string> = {};
-    for (const info of Object.values(this.rs.nodeInfo)) {
-      labels[info.id] = truncateLabel(info.title, this.rs.labelMaxLength);
+    for (const info of Object.values(this.renderState.nodeInfo)) {
+      labels[info.id] = truncateLabel(
+        info.title,
+        this.renderState.labelMaxLength
+      );
     }
-    this.rs.labelByNodeId = labels;
+    this.renderState.labelByNodeId = labels;
   }
 
   private readonly getNodeLabelOpacity = scaleLinear()
@@ -202,9 +205,10 @@ export class GraphCanvas extends LitElement {
   // A link with no particles lets force-graph stop repainting once nothing
   // moves.
   private readonly particlesOnLink = (link: GraphModelLink) =>
-    this.rs.animateLinks !== 'off' &&
-    this.rs.graphStates?.linkStates.get(GraphModelLink.getKey(link)) ===
-      'highlighted'
+    this.renderState.animateLinks !== 'off' &&
+    this.renderState.graphStates?.linkStates.get(
+      GraphModelLink.getKey(link)
+    ) === 'highlighted'
       ? 1
       : 0;
 
@@ -213,27 +217,28 @@ export class GraphCanvas extends LitElement {
     ctx: CanvasRenderingContext2D,
     globalScale: number
   ) => {
-    const info = this.rs.nodeInfo[node.id];
+    const info = this.renderState.nodeInfo[node.id];
     if (!info) return;
 
     const radius = getNodeRadius(
       info,
-      this.rs.style,
-      this.rs.nodeSizeMultiplier
+      this.renderState.style,
+      this.renderState.nodeSizeMultiplier
     );
     const { shape = 'circle', outline } =
-      this.rs.style.nodeStyle[info.type] ?? {};
-    const state = this.rs.graphStates?.nodeStates.get(node.id) ?? 'regular';
+      this.renderState.style.nodeStyle[info.type] ?? {};
+    const state =
+      this.renderState.graphStates?.nodeStates.get(node.id) ?? 'regular';
     const { fill, border } = getNodeFillAndBorder(
       info,
       state,
-      this.rs.style,
-      this.rs.colorMode,
-      this.rs.groups
+      this.renderState.style,
+      this.renderState.colorMode,
+      this.renderState.groups
     );
     const fontSize = computeLabelFontSize(
-      this.rs.style.fontSize,
-      this.rs.nodeFontSizeMultiplier
+      this.renderState.style.fontSize,
+      this.renderState.nodeFontSizeMultiplier
     );
     const opacity = computeLabelOpacity(
       state,
@@ -243,7 +248,12 @@ export class GraphCanvas extends LitElement {
       this.labels
     );
 
-    const textColor = getNodeLabelColor(fill, state, opacity, this.rs.style);
+    const textColor = getNodeLabelColor(
+      fill,
+      state,
+      opacity,
+      this.renderState.style
+    );
 
     const labelPosition = graphPointToViewport(
       ctx.getTransform(),
@@ -253,7 +263,7 @@ export class GraphCanvas extends LitElement {
     );
 
     if (outline) {
-      const background = rgb(this.rs.style.background).copy({
+      const background = rgb(this.renderState.style.background).copy({
         opacity: fill.opacity,
       }) as RGBColor;
       this.painter.outlinedNode(
@@ -269,11 +279,11 @@ export class GraphCanvas extends LitElement {
       this.painter.node(node.x, node.y, radius, shape, fill, border);
     }
     this.painter.screenText(
-      this.rs.labelByNodeId[node.id] ?? info.title,
+      this.renderState.labelByNodeId[node.id] ?? info.title,
       labelPosition.x,
       labelPosition.y,
       fontSize,
-      this.rs.style.fontFamily,
+      this.renderState.style.fontFamily,
       textColor as any
     );
   };
@@ -284,14 +294,15 @@ export class GraphCanvas extends LitElement {
     ctx: CanvasRenderingContext2D,
     globalScale: number
   ) => {
-    const info = this.rs.nodeInfo[node.id];
+    const info = this.renderState.nodeInfo[node.id];
     if (!info) return;
     const radius = getNodeRadius(
       info,
-      this.rs.style,
-      this.rs.nodeSizeMultiplier
+      this.renderState.style,
+      this.renderState.nodeSizeMultiplier
     );
-    const shape = this.rs.style.nodeStyle[info.type]?.shape ?? 'circle';
+    const shape =
+      this.renderState.style.nodeStyle[info.type]?.shape ?? 'circle';
     ctx.fillStyle = color;
     ctx.beginPath();
     traceShape(ctx, shape, node.x, node.y, radius);
@@ -322,30 +333,38 @@ export class GraphCanvas extends LitElement {
     });
 
     this.graphInstance = ForceGraph()(container)
-      .graphData(this.rs.data as any)
-      .backgroundColor(this.rs.style.background || '#202020')
+      .graphData(this.renderState.data as any)
+      .backgroundColor(this.renderState.style.background || '#202020')
       .linkHoverPrecision(8)
       .d3Force('x', forceX())
       .d3Force('y', forceY())
       .d3Force(
         'collide',
-        forceCollide(4 /* default nodeRelSize */ * this.rs.forces.collide || 8)
+        forceCollide(
+          4 /* default nodeRelSize */ * this.renderState.forces.collide || 8
+        )
       )
       .d3Force(
         'charge',
-        forceManyBody().strength(-(this.rs.forces.repel || 30))
+        forceManyBody().strength(-(this.renderState.forces.repel || 30))
       )
       .d3Force(
         'link',
-        forceLink(this.rs.data.links as any).distance(this.rs.forces.link || 30)
+        forceLink(this.renderState.data.links as any).distance(
+          this.renderState.forces.link || 30
+        )
       )
-      .d3VelocityDecay(1 - (this.rs.forces.velocityDecay ?? 0.4))
-      .linkWidth(() => this.rs.style.lineWidth * this.rs.linkWidthMultiplier)
+      .d3VelocityDecay(1 - (this.renderState.forces.velocityDecay ?? 0.4))
+      .linkWidth(
+        () =>
+          this.renderState.style.lineWidth *
+          this.renderState.linkWidthMultiplier
+      )
       .linkDirectionalParticles(this.particlesOnLink as any)
       .linkDirectionalParticleSpeed(
-        this.rs.animateLinks === 'reverse' ? -0.004 : 0.004
+        this.renderState.animateLinks === 'reverse' ? -0.004 : 0.004
       )
-      .linkDirectionalParticleWidth(() => this.rs.style.particleWidth)
+      .linkDirectionalParticleWidth(() => this.renderState.style.particleWidth)
       .onEngineStop(this.onLayoutSettled)
       .nodeCanvasObject(this.paintNode)
       .onRenderFramePost((ctx: CanvasRenderingContext2D) => {
@@ -354,16 +373,17 @@ export class GraphCanvas extends LitElement {
       .linkColor((link: any) => {
         const graphLink = link as GraphModelLink;
         const key = GraphModelLink.getKey(graphLink);
-        const state = this.rs.graphStates?.linkStates.get(key) ?? 'regular';
+        const state =
+          this.renderState.graphStates?.linkStates.get(key) ?? 'regular';
         const srcInfo =
-          this.rs.nodeInfo[GraphModelLink.getNodeId(graphLink.source)];
+          this.renderState.nodeInfo[GraphModelLink.getNodeId(graphLink.source)];
         const tgtInfo =
-          this.rs.nodeInfo[GraphModelLink.getNodeId(graphLink.target)];
+          this.renderState.nodeInfo[GraphModelLink.getNodeId(graphLink.target)];
         return getLinkColor(
           state,
           srcInfo?.type ?? 'note',
           tgtInfo?.type ?? 'note',
-          this.rs.style
+          this.renderState.style
         );
       })
       .nodePointerAreaPaint(this.paintHitArea)
@@ -404,17 +424,17 @@ export class GraphCanvas extends LitElement {
 
   updated(changed: Map<string, unknown>) {
     if (changed.has('style')) {
-      this.rs.style = this.style;
-      this.rs.colorMode = this.style.colorMode;
+      this.renderState.style = this.style;
+      this.renderState.colorMode = this.style.colorMode;
       this.graphInstance?.backgroundColor(this.style.background);
     }
 
     if (changed.has('graphStates')) {
-      this.rs.graphStates = this.graphStates;
+      this.renderState.graphStates = this.graphStates;
     }
 
     if (changed.has('forces')) {
-      this.rs.forces = this.forces;
+      this.renderState.forces = this.forces;
       if (this.graphInstance) {
         (this.graphInstance.d3Force('collide') as any)?.radius(
           this.graphInstance.nodeRelSize() * this.forces.collide
@@ -430,7 +450,7 @@ export class GraphCanvas extends LitElement {
     }
 
     if (changed.has('groups')) {
-      this.rs.groups = this.groups;
+      this.renderState.groups = this.groups;
     }
 
     if (changed.has('labels')) {
@@ -441,26 +461,28 @@ export class GraphCanvas extends LitElement {
     }
 
     if (changed.has('nodeFontSizeMultiplier')) {
-      this.rs.nodeFontSizeMultiplier = this.nodeFontSizeMultiplier;
+      this.renderState.nodeFontSizeMultiplier = this.nodeFontSizeMultiplier;
     }
 
     if (changed.has('nodeSizeMultiplier')) {
-      this.rs.nodeSizeMultiplier = this.nodeSizeMultiplier;
+      this.renderState.nodeSizeMultiplier = this.nodeSizeMultiplier;
     }
 
     if (changed.has('linkWidthMultiplier')) {
-      this.rs.linkWidthMultiplier = this.linkWidthMultiplier;
+      this.renderState.linkWidthMultiplier = this.linkWidthMultiplier;
       this.graphInstance?.linkWidth(
-        () => this.rs.style.lineWidth * this.rs.linkWidthMultiplier
+        () =>
+          this.renderState.style.lineWidth *
+          this.renderState.linkWidthMultiplier
       );
     }
 
     if (changed.has('labelMaxLength')) {
-      this.rs.labelMaxLength = this.labelMaxLength;
+      this.renderState.labelMaxLength = this.labelMaxLength;
     }
 
     if (changed.has('animateLinks')) {
-      this.rs.animateLinks = this.animateLinks;
+      this.renderState.animateLinks = this.animateLinks;
       this.graphInstance?.linkDirectionalParticleSpeed(
         this.animateLinks === 'reverse' ? -0.004 : 0.004
       );
@@ -472,7 +494,7 @@ export class GraphCanvas extends LitElement {
         nodes: [],
         links: [],
       };
-      this.rs.nodeInfo = nextGraph.nodeInfo;
+      this.renderState.nodeInfo = nextGraph.nodeInfo;
       this._updateGraphData(nextGraph);
     }
 
@@ -567,7 +589,7 @@ export class GraphCanvas extends LitElement {
     const nodeIdsToAdd = new Set(visibleGraph.nodes.map(node => node.id));
     const nodeIdsToRemove = new Set<string>();
 
-    for (const node of this.rs.data.nodes) {
+    for (const node of this.renderState.data.nodes) {
       if (nodeIdsToAdd.has(node.id)) {
         nodeIdsToAdd.delete(node.id);
       } else {
@@ -576,15 +598,15 @@ export class GraphCanvas extends LitElement {
     }
 
     for (const id of nodeIdsToRemove) {
-      const idx = this.rs.data.nodes.findIndex(node => node.id === id);
-      if (idx !== -1) this.rs.data.nodes.splice(idx, 1);
+      const idx = this.renderState.data.nodes.findIndex(node => node.id === id);
+      if (idx !== -1) this.renderState.data.nodes.splice(idx, 1);
     }
     for (const id of nodeIdsToAdd) {
-      this.rs.data.nodes.push({ id });
+      this.renderState.data.nodes.push({ id });
     }
 
-    this.rs.data.links = visibleGraph.links.map(link => ({ ...link }));
-    this.graphInstance.graphData(this.rs.data as any);
+    this.renderState.data.links = visibleGraph.links.map(link => ({ ...link }));
+    this.graphInstance.graphData(this.renderState.data as any);
   }
 
   private _emit(eventName: string, detail: unknown) {

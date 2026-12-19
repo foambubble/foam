@@ -42,7 +42,7 @@
     "@types/jexl": "^2.3.4",
     "@types/picomatch": "^4.0.3",
     "esbuild": "^0.28.1",
-    "oxlint": "^1.57.0",
+    "oxlint": "^1.98.0",
     "rimraf": "^3.0.2",
     "typescript": "^5.8.0",
     "vitest": "^3.2.6",

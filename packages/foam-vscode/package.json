@@ -1058,7 +1058,7 @@
     "markdown-it": "^14.3.0",
     "micromatch": "^4.0.8",
     "nodemon": "^3.1.14",
-    "oxlint": "^1.57.0",
+    "oxlint": "^1.98.0",
     "playwright-core": "^1.65.1",
     "rimraf": "^3.0.2",
     "tslib": "^2.8.1",

@@ -1,4 +1,5 @@
-import { mkdirSync, writeFileSync } from 'fs';
+import { mkdirSync, mkdtempSync, writeFileSync } from 'fs';
+import os from 'os';
 import path from 'path';
 import type { Frame, Locator, Page } from 'playwright-core';
 
@@ -30,13 +31,17 @@ export interface VSCodeSandbox {
 }
 
 /**
- * Lays out a sandbox in `dir` and writes its user settings, `settings` over
- * the harness's own. The workspace folder is left for the caller to fill.
+ * Lays out a sandbox in a new temp dir named after `prefix`, and writes its
+ * user settings, `settings` over the harness's own. The workspace folder is
+ * left for the caller to fill.
  */
 export function createSandbox(
-  dir: string,
+  prefix: string,
   settings: Record<string, unknown> = {}
 ): VSCodeSandbox {
+  // A short base path: VS Code's IPC socket lives in the user-data dir on
+  // macOS, and a socket path over 104 characters fails with ENOTSOCK.
+  const dir = mkdtempSync(path.join(os.tmpdir(), prefix));
   const userDataDir = path.join(dir, 'user-data');
   const settingsFile = path.join(userDataDir, 'User', 'settings.json');
   const allSettings = { ...BASE_SETTINGS, ...settings };

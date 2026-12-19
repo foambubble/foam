@@ -1,13 +1,5 @@
 import { execFileSync, spawnSync } from 'child_process';
-import {
-  cpSync,
-  existsSync,
-  mkdtempSync,
-  readFileSync,
-  statSync,
-  writeFileSync,
-} from 'fs';
-import os from 'os';
+import { cpSync, existsSync, readFileSync, statSync, writeFileSync } from 'fs';
 import path from 'path';
 import { parseArgs } from 'util';
 import type { Frame, Page } from 'playwright-core';
@@ -67,8 +59,8 @@ interface Action {
   usage: string;
   /** How many positional arguments it takes. */
   positionals: number;
-  /** Whether it takes `--role`, `--name` and `--webview`. */
-  target?: boolean;
+  /** Whether it takes `--role`, `--name` and `--webview`, and needs `--role`. */
+  target?: 'optional' | 'required';
   run(step: StepContext): Promise<void>;
 }
 
@@ -99,9 +91,8 @@ const ACTIONS: Record<string, Action> = {
     usage:
       'click --role R --name N [--webview SEL]   click an element, found by role and accessible name',
     positionals: 0,
-    target: true,
+    target: 'required',
     run: async ({ window, target }) => {
-      if (!target.role) throw new UsageError('click needs --role');
       const root = await targetRoot(window, target);
       await root.getByRole(target.role as Role, { name: target.name }).click();
     },
@@ -110,9 +101,8 @@ const ACTIONS: Record<string, Action> = {
     usage:
       'wait --role R --name N [--webview SEL]    wait until an element is shown, up to 10 s',
     positionals: 0,
-    target: true,
+    target: 'required',
     run: async ({ window, target }) => {
-      if (!target.role) throw new UsageError('wait needs --role');
       const root = await targetRoot(window, target);
       await root
         .getByRole(target.role as Role, { name: target.name })
@@ -147,7 +137,7 @@ const ACTIONS: Record<string, Action> = {
     usage:
       'snapshot <name> [--role R --name N] [--webview SEL]   save the accessibility tree of the window, an element or a webview',
     positionals: 1,
-    target: true,
+    target: 'optional',
     run: async ({ window, positionals, target, capture }) => {
       const root = await targetRoot(window, target);
       const element = target.role
@@ -216,7 +206,10 @@ async function main(argv: string[]): Promise<number> {
           }
         : {},
     });
-    if (positionals.length !== spec.positionals) {
+    if (
+      positionals.length !== spec.positionals ||
+      (spec.target === 'required' && !values.role)
+    ) {
       throw new UsageError(`Usage: yarn verify-foam ${spec.usage}`);
     }
     return await runStep(requireSession(), argv, (window, capture) =>
@@ -251,11 +244,7 @@ async function open(args: string[]): Promise<number> {
     return 1;
   }
 
-  // A short base path: VS Code's IPC socket lives in the user-data dir on
-  // macOS, and a socket path over 104 characters fails with ENOTSOCK.
-  const sandbox = createSandbox(
-    mkdtempSync(path.join(os.tmpdir(), 'foam-verify-'))
-  );
+  const sandbox = createSandbox('foam-verify-');
   cpSync(source, sandbox.workspace, { recursive: true });
   const now = localTime(new Date());
   const evidenceDir = createRunDir(

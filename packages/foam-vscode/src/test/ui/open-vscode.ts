@@ -1,5 +1,4 @@
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'fs';
-import os from 'os';
+import { mkdirSync, rmSync, writeFileSync } from 'fs';
 import path from 'path';
 import {
   _electron as electron,
@@ -34,12 +33,7 @@ export interface OpenVSCodeOptions {
 export async function openVSCode(
   options: OpenVSCodeOptions
 ): Promise<VSCodeWindow> {
-  // A short base path: VS Code's IPC socket lives in the user-data dir on
-  // macOS, and a socket path over 104 characters fails with ENOTSOCK.
-  const sandbox = createSandbox(
-    mkdtempSync(path.join(os.tmpdir(), 'foam-ui-')),
-    options.settings
-  );
+  const sandbox = createSandbox('foam-ui-', options.settings);
   const screenshotDir = currentTestScreenshotDir();
   // a test's screenshots replace those of its last run, and no other test's
   if (!clearedScreenshotDirs.has(screenshotDir)) {

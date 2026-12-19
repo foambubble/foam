@@ -110,29 +110,27 @@ export async function connect(
  */
 export async function close(session: Session) {
   if (isRunning(session.pid)) {
-    try {
-      const { browser } = await connect(session, { timeout: 5_000 });
-      const cdp = await browser.newBrowserCDPSession();
-      await cdp.send('Browser.close').catch(() => undefined);
-    } catch {
-      // not responding: it is killed below
-    }
+    await connect(session, { timeout: 5_000 })
+      .then(({ browser }) => browser.newBrowserCDPSession())
+      .then(cdp => cdp.send('Browser.close'))
+      .catch(() => undefined);
     const deadline = Date.now() + 10_000;
     while (isRunning(session.pid) && Date.now() < deadline) await sleep(100);
   }
-  try {
-    // VS Code's helpers share the group of the process `launch` spawned
-    process.kill(-session.pid, 'SIGKILL');
-  } catch {
-    // the whole group has exited
-  }
+  // VS Code's helpers share the group of the process `launch` spawned
+  signal(-session.pid, 'SIGKILL');
   rmSync(session.sandbox.dir, { recursive: true, force: true, maxRetries: 3 });
   rmSync(SESSION_FILE, { force: true });
 }
 
 export function isRunning(pid: number): boolean {
+  return signal(pid, 0);
+}
+
+/** Sends `name` to `pid`; false when there is no such process. */
+function signal(pid: number, name: NodeJS.Signals | 0): boolean {
   try {
-    process.kill(pid, 0);
+    process.kill(pid, name);
     return true;
   } catch {
     return false;

@@ -1222,6 +1222,36 @@
   dependencies:
     "@octokit/openapi-types" "^24.2.0"
 
+"@oxlint-tsgolint/darwin-arm64@7.1.2000":
+  version "7.1.2000"
+  resolved "https://registry.yarnpkg.com/@oxlint-tsgolint/darwin-arm64/-/darwin-arm64-7.1.2000.tgz#2fe5c4cbcb1ec8850b6ed33cdf20c452a511b83c"
+  integrity sha512-9HsBJhnfuM/om/Dv6Slh1YQI0zNQ5JWEMqyD3/FhhefyCJRgY6UM1mYy1yRU27nE14ZGtkEN3dA8aRSRjYcikw==
+
+"@oxlint-tsgolint/darwin-x64@7.1.2000":
+  version "7.1.2000"
+  resolved "https://registry.yarnpkg.com/@oxlint-tsgolint/darwin-x64/-/darwin-x64-7.1.2000.tgz#e1a984600ee6327a6fd0221a023e4f7b08578e4d"
+  integrity sha512-58476Lr32QKcKsp1RfkpGaph+O0j71U6N4eyyzc+KaaZmIE5sXIoxbXvSPAACwzbGCiTop8BMWB0rLGUNruQZQ==
+
+"@oxlint-tsgolint/linux-arm64@7.1.2000":
+  version "7.1.2000"
+  resolved "https://registry.yarnpkg.com/@oxlint-tsgolint/linux-arm64/-/linux-arm64-7.1.2000.tgz#194d649aaffa1aba79c8d444f366befe41bd6008"
+  integrity sha512-JD1BQfmd3ENjR941i+C++xlpESnqh8XbIG1xODNrFapvuoH7ve4RR0xd07S5msWEiVZ9Y+mFtpGqxDhxWlky5A==
+
+"@oxlint-tsgolint/linux-x64@7.1.2000":
+  version "7.1.2000"
+  resolved "https://registry.yarnpkg.com/@oxlint-tsgolint/linux-x64/-/linux-x64-7.1.2000.tgz#ba5602c7be6b08e8565e021ff7b187f95051907d"
+  integrity sha512-9UkgNpSSmm4QxRWagynzpqqpsECyG7o2JzyR6185rXmaOZgDIRr4/TIM9s2K1mcmWut4YWJso/fnQibK1XHQKw==
+
+"@oxlint-tsgolint/win32-arm64@7.1.2000":
+  version "7.1.2000"
+  resolved "https://registry.yarnpkg.com/@oxlint-tsgolint/win32-arm64/-/win32-arm64-7.1.2000.tgz#5c863d4691422f2ff493b070534519184c858fbe"
+  integrity sha512-H/lFX0I2LQCD1iZpiaInQb6PYwKa/Lk3S5BooIsKXPoSPXKMrFR1C5skVmkuuM9IHRTpQQoFuYFaUzhW2a/2RQ==
+
+"@oxlint-tsgolint/win32-x64@7.1.2000":
+  version "7.1.2000"
+  resolved "https://registry.yarnpkg.com/@oxlint-tsgolint/win32-x64/-/win32-x64-7.1.2000.tgz#116c529947eeba17b310627e28a2bc20db62af47"
+  integrity sha512-r2LT/VkIZfahOqWRxQUg1/Lfx0qtGDE4Ea05GaXSIcNuBOBgTVNeRd7c1agiUOLE5ej3sVMdL6jbbaIu503CLw==
+
 "@oxlint/binding-android-arm-eabi@1.98.0":
   version "1.98.0"
   resolved "https://registry.yarnpkg.com/@oxlint/binding-android-arm-eabi/-/binding-android-arm-eabi-1.98.0.tgz#b93990014d7203906e4c6fbee374530267c2d8d5"
@@ -6244,6 +6274,18 @@ outdent@^0.5.0:
   version "0.5.0"
   resolved "https://registry.yarnpkg.com/outdent/-/outdent-0.5.0.tgz#9e10982fdc41492bb473ad13840d22f9655be2ff"
   integrity sha512-/jHxFIzoMXdqPzTaCpFzAAWhpkSjZPF4Vsn6jAfNpmbH/ymsmd7Qc6VE9BGn0L6YMj6uwpQLxCECpus4ukKS9Q==
+
+oxlint-tsgolint@^7.1.2000:
+  version "7.1.2000"
+  resolved "https://registry.yarnpkg.com/oxlint-tsgolint/-/oxlint-tsgolint-7.1.2000.tgz#017bdf32930b49afc6e78b9c833ede526ad4a6c9"
+  integrity sha512-68l34ESlIXFn0JtCinOxbQbGQLBUW26FNXMzyNFjNdpRdHcKGuWF9hbalDC5qaZyc9X1O4Uo3pIQj76GUJIHaA==
+  optionalDependencies:
+    "@oxlint-tsgolint/darwin-arm64" "7.1.2000"
+    "@oxlint-tsgolint/darwin-x64" "7.1.2000"
+    "@oxlint-tsgolint/linux-arm64" "7.1.2000"
+    "@oxlint-tsgolint/linux-x64" "7.1.2000"
+    "@oxlint-tsgolint/win32-arm64" "7.1.2000"
+    "@oxlint-tsgolint/win32-x64" "7.1.2000"
 
 oxlint@^1.98.0:
   version "1.98.0"

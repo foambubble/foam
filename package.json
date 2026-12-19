@@ -38,6 +38,7 @@
     "husky": "^9.1.7",
     "lerna": "^8.2.2",
     "oxlint": "^1.98.0",
+    "oxlint-tsgolint": "^7.1.2000",
     "prettier": "^3.10.3",
     "vite-tsconfig-paths": "^6.1.1"
   },

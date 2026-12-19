@@ -2,6 +2,7 @@
   "$schema": "./node_modules/oxlint/configuration_schema.json",
   "plugins": ["eslint", "typescript", "unicorn", "oxc", "jest"],
   "jsPlugins": ["./scripts/oxlint/foam-plugin.mjs"],
+  "options": { "typeAware": true },
   "categories": {
     "correctness": "error"
   },
@@ -25,6 +26,11 @@
     "typescript/explicit-function-return-type": "off",
     "typescript/no-require-imports": "off",
     "typescript/no-unsafe-declaration-merging": "off",
+    "typescript/no-misused-spread": "off",
+    "typescript/no-base-to-string": "off",
+    "typescript/restrict-template-expressions": "off",
+    "typescript/unbound-method": "off",
+    "typescript/no-redundant-type-constituents": "off",
     "unicorn/no-new-array": "off",
     "jest/no-focused-tests": "error",
     "unicorn/no-abusive-eslint-disable": "error",

@@ -131,7 +131,9 @@ Facts a plan will need:
 - **AC-8**: Given `.claude/skills/verify-foam/`, then an agent reading it cold,
   with any shell, can build, open, drive, capture and close. The skill says:
   - when the `foam` CLI alone is enough;
-  - when a check should become a `*.ui.ts` instead;
+  - that a run is handed over with the test that keeps checking each thing it
+    shows, written at the cheapest level that can see it if there is none:
+    a `*.ui.ts` only for what the window alone shows;
   - the proof standards: take the user's path, capture before and after the
     action, check side effects on disk.
 

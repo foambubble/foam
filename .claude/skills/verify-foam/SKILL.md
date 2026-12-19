@@ -1,6 +1,6 @@
 ---
 name: verify-foam
-description: Check a change in a real VS Code window running this checkout's Foam, and leave evidence a reviewer can look at instead of reading the code — screenshots, accessibility snapshots, editor text, foam CLI output. Use after changing user-facing behaviour, before calling it done, or when asked to show a feature working.
+description: Check a change in a real VS Code window running this checkout's Foam, and leave evidence a reviewer can look at instead of reading the code — screenshots, accessibility snapshots, editor text, foam CLI output. Use after changing user-facing behavior, before calling it done, or when asked to show a feature working.
 ---
 
 # Verify a change in a real Foam
@@ -9,10 +9,9 @@ description: Check a change in a real VS Code window running this checkout's Foa
 extension. Each call does one action. Every step lands in a report that a
 reviewer reads top to bottom: the command that ran it, then what it saved.
 
-Tests prove a behaviour and keep proving it. This shows a person a behaviour,
-once. When a check you make here should keep holding, it belongs in a test:
-a `*.ui.ts` for something only the window shows
-(`docs/dev/testing-conventions.md`), a unit or e2e test otherwise.
+Tests prove a behavior and keep proving it. This shows a person a behavior,
+once. So a run isn't done until each thing it shows has a test that keeps
+checking it: see [Handing over](#handing-over).
 
 When the change is in core and the `foam` CLI exposes it, no window is
 needed. Run the CLI on a copy of the fixture, and quote the command and its
@@ -56,20 +55,20 @@ yarn verify-foam close                                     # always; the evidenc
 
 `yarn verify-foam help` lists them.
 
-| Action                                                | Does                                                                                |
-| ----------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| `command <title>`                                     | runs a palette command by its title                                                 |
-| `open-file <path>`                                    | opens a workspace file through Quick Open                                           |
+| Action                                                | Does                                                                                               |
+| ----------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| `command <title>`                                     | runs a palette command by its title                                                                |
+| `open-file <path>`                                    | opens a workspace file through Quick Open                                                          |
 | `type <text>`, `press <key>`                          | keys to whatever has focus. Key names are Playwright's: `Enter`, `Escape`, `F2`, `ControlOrMeta+S` |
-| `click --role R --name N [--webview SEL]`             | clicks an element                                                                   |
-| `click-text <text>`                                   | clicks text in the focused editor, putting the cursor there                         |
-| `hover <text>`                                        | moves the mouse over text in the focused editor                                     |
-| `wait --role R --name N [--webview SEL]`              | waits up to 10 s for an element                                                     |
-| `reload`                                              | reloads the window                                                                  |
-| `screenshot <name>`                                   | saves the window as a PNG                                                           |
-| `snapshot <name> [--role R --name N] [--webview SEL]` | saves the accessibility tree of the window, one element, or a webview, and prints it |
-| `lines <name>`                                        | saves the lines drawn in the focused editor, and prints them                        |
-| `foam <args>`                                         | runs the `foam` CLI on the window's workspace copy                                  |
+| `click --role R --name N [--webview SEL]`             | clicks an element                                                                                  |
+| `click-text <text>`                                   | clicks text in the focused editor, putting the cursor there                                        |
+| `hover <text>`                                        | moves the mouse over text in the focused editor                                                    |
+| `wait --role R --name N [--webview SEL]`              | waits up to 10 s for an element                                                                    |
+| `reload`                                              | reloads the window                                                                                 |
+| `screenshot <name>`                                   | saves the window as a PNG                                                                          |
+| `snapshot <name> [--role R --name N] [--webview SEL]` | saves the accessibility tree of the window, one element, or a webview, and prints it               |
+| `lines <name>`                                        | saves the lines drawn in the focused editor, and prints them                                       |
+| `foam <args>`                                         | runs the `foam` CLI on the window's workspace copy                                                 |
 
 A step that fails exits 1, prints what it was looking for, and saves a
 screenshot of the window as it was. Look at that screenshot before you
@@ -105,9 +104,34 @@ retry.
 - **A failing step is a finding.** Don't change the journey until it passes.
   Report the step, its message and its screenshot.
 
-When you hand the work over, give the report's path and say which steps show
-the change. The evidence stays on this machine until the contributor decides
-to share it.
+## Handing over
+
+A run shows the change once. Before you hand it over, list what the report
+shows and the test that keeps checking each thing. For the rename entry:
+
+| The report shows                                                     | Kept by                                                                                             |
+| -------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| F2 on `[[watering]]` offers `watering`                               | `note-rename-provider.spec.ts`: should return the target of a wikilink and its name as placeholder  |
+| the note moves, and `garden` and `tomatoes` link to `[[irrigation]]` | `rename-dispatch.spec.ts`: should give a note rename started on a wikilink to Foam, moving the file |
+
+Search the tests for each claim. Where none checks it, write one, at the
+cheapest level that can see it (`docs/dev/testing-conventions.md`):
+
+- a `*.test.ts` for what Foam decides: which links, which edits, which text;
+- a `*.spec.ts` for what the VS Code API can see: a command's result, what a
+  provider answers through VS Code (`vscode.executeDocumentRenameProvider`
+  and the like go through the same registry as F2), a file on disk;
+- a `*.ui.ts` only for what the window alone shows: a webview's content,
+  editor widgets such as completion and hover, theme colours, what survives a
+  reload. Write it from the run: the roles, names and waits it found are the
+  test's locators.
+
+A bug fix already started with a failing test, so its row names that test. A
+claim you judge not worth a test stays in the table, with why.
+
+Then give the contributor the report's path, the steps that show the change,
+and the table. The evidence stays on this machine until the contributor
+decides to share it.
 
 ## Feature map
 

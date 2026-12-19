@@ -184,8 +184,6 @@ When you write `select:` as a block sequence (each field on its own line, prefix
 
 Section labels are matched **case-sensitively** — `section[Question]` will not match a heading written `## question`.
 
-> `body`, `content`, and `section[...]` aren't supported in VS Code Web — you'll see an inline warning in their place. Everything else works.
-
 ### Customising table column headers
 
 By default the table header shows the field expression. For `section[Decision]` and `properties.Status` the wrapper is stripped automatically so you see `Decision` and `Status`. To set an explicit label, use the object form for that entry:

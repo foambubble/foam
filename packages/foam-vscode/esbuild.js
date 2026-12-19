@@ -77,30 +77,6 @@ const config = {
           },
         },
         {
-          name: 'wikilink-embed',
-          setup(build) {
-            build.onResolve({ filter: /wikilink-embed/ }, args => {
-              return {
-                path: require.resolve(
-                  args.resolveDir + '/wikilink-embed-web-extension.ts'
-                ),
-              };
-            });
-          },
-        },
-        {
-          name: 'foam-query-renderer',
-          setup(build) {
-            build.onResolve({ filter: /foam-query-renderer/ }, args => {
-              return {
-                path: require.resolve(
-                  args.resolveDir + '/foam-query-renderer-web-extension.ts'
-                ),
-              };
-            });
-          },
-        },
-        {
           name: 'untrusted-write',
           setup(build) {
             build.onResolve({ filter: /untrusted-write/ }, args => {

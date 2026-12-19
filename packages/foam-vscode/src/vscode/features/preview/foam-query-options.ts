@@ -6,10 +6,6 @@ import { SourceReader } from '@foam/core';
 import { RenderContext } from '@foam/core';
 import { FoamQueryRenderEvent, ToHref } from '@foam/core';
 
-/**
- * The web-extension `markdownItFoamQuery` ignores `readSource`, `parser` and
- * `createInnerMd`.
- */
 export interface FoamQueryOptions {
   isTrusted: () => boolean;
   /**

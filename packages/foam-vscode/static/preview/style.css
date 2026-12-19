@@ -23,13 +23,6 @@
   color: var(--vscode-editorWarning-foreground);
 }
 
-.foam-embed-not-supported-warning {
-  border: 1px solid var(--vscode-editorWarning-foreground);
-  background-color: var(--vscode-editorError-background);
-  color: var(--vscode-editorWarning-foreground);
-  padding: 0.5em;
-}
-
 .embed-container-note {
   padding: 0.75em 1em;
   margin: 1.5em 0;

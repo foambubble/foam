@@ -983,8 +983,7 @@ html[data-theme="dark"] .report-theme-toggle__moon { display: block; }
 }
 .report-note__body .embed-container-note > :first-child { margin-top: 0; }
 .report-note__body .embed-container-note > :last-child { margin-bottom: 0; }
-.report-note__body .foam-cyclic-link-warning,
-.report-note__body .foam-embed-not-supported-warning {
+.report-note__body .foam-cyclic-link-warning {
   background: var(--report-surface-2);
   border-left: 3px solid var(--report-rule-strong);
   padding: 0.75rem 1rem;

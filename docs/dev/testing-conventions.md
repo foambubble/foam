@@ -55,6 +55,19 @@ This dual-environment capability allows us to:
 - **`yarn test`**: Runs both unit and e2e test suites sequentially
 - **`yarn workspace foam-vscode test:ui [files]`**: Runs `.ui.ts` files in a real VS Code window — see [UI tests](#ui-tests)
 
+### An editor appears that no test opened
+
+VS Code opens every dirty text file that has no editor, about 800 ms after the first one turns dirty, and as the only editor in its group it becomes `window.activeTextEditor`. A batch started by an earlier spec can land inside the next one. So an e2e spec that edits a document opened with `openTextDocument` and then expects no active editor is flaky: check that premise right before the step that needs it, not at the end of the test.
+
+## Benchmarks
+
+`*.bench.ts` files measure performance-sensitive paths (`yarn bench`). A run writes `out/perf/perf-current.json`, and `src/perf-regression.test.ts` checks it two ways:
+
+- against a baseline CI keeps in its cache: more than 2x slower fails. After a deliberate change, bump `PERF_CACHE_VERSION` in `ci.yml` to accept the new numbers;
+- for a group tagged `[linear]` or `[flat]`, against the growth that tag allows, within the one run (`scripts/perf/gate.mjs`).
+
+The regression test runs in `test:unit` and reads the file the last bench run wrote. If that run was disturbed (a busy machine), `test:unit` keeps failing on its numbers until you run `yarn bench` again.
+
 ## Mock Environment Migration
 
 We're gradually enabling `.spec.ts` files to run in our fast mock environment while maintaining their ability to run in real VS Code.

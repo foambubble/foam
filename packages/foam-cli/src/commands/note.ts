@@ -28,9 +28,6 @@ import {
 import type { CliLogger, Format } from '../support/types';
 import { bold, dim, path as pathColor } from '../support/colors';
 
-export { noteShowData, noteIdData, noteMove, noteDelete } from '@foam/core';
-export { noteCreate } from '@foam/core/scripting';
-
 export const NOTE_HELP = `Usage: foam note <subcommand> [options]
 
 Subcommands:

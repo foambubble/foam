@@ -1,4 +1,14 @@
-import { ConsoleLogger, FoamGraph, FoamTags, Logger } from '@foam/core';
+import {
+  ConsoleLogger,
+  FoamGraph,
+  FoamTags,
+  Logger,
+  listNotes,
+  listTags,
+  listOrphans,
+  listDeadends,
+  listPlaceholders,
+} from '@foam/core';
 import { setColorsEnabled } from '../support/colors';
 
 setColorsEnabled(false);
@@ -8,15 +18,7 @@ import {
   withTmpWorkspace,
   TestLogger,
 } from '../test/test-utils';
-import {
-  listNotes,
-  listTags,
-  listOrphans,
-  listDeadends,
-  listPlaceholders,
-  listTemplates,
-  runListCommand,
-} from './list';
+import { listTemplates, runListCommand } from './list';
 
 // ─── listNotes ────────────────────────────────────────────────────────────────
 

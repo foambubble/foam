@@ -17,8 +17,6 @@ import {
 import type { CliLogger, Format } from '../support/types';
 import { bold, dim, path as pathColor } from '../support/colors';
 
-export { linksData } from '@foam/core';
-
 export const LINKS_HELP = `Usage: foam links <identifier> [options]
 
 Show links to/from a note. Alias: foam connections

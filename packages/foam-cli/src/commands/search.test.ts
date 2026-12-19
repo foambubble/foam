@@ -1,9 +1,5 @@
-import {
-  searchWorkspace,
-  formatSearchText,
-  runSearchCommand,
-  type PropertyFilter,
-} from './search';
+import { searchWorkspace, type PropertyFilter } from '@foam/core';
+import { formatSearchText, runSearchCommand } from './search';
 import {
   createInMemoryWorkspace,
   createTestNote,

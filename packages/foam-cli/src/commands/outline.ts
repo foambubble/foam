@@ -11,8 +11,6 @@ import {
 import type { CliLogger, Format } from '../support/types';
 import { dim } from '../support/colors';
 
-export { outlineData } from '@foam/core';
-
 export const OUTLINE_HELP = `Usage: foam outline <identifier> [options]
 
 Show the heading structure of a note.

@@ -1,11 +1,11 @@
-import { resolveNote } from '@foam/core';
+import { outlineData, resolveNote } from '@foam/core';
 import {
   createNoteFromMarkdown,
   createInMemoryWorkspace,
   withTmpWorkspace,
   TestLogger,
 } from '../test/test-utils';
-import { outlineData, runOutlineCommand } from './outline';
+import { runOutlineCommand } from './outline';
 import { setColorsEnabled } from '../support/colors';
 
 setColorsEnabled(false);

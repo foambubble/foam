@@ -1,4 +1,4 @@
-import { FoamTags } from '@foam/core';
+import { FoamTags, renameTag } from '@foam/core';
 import { loadWorkspaceFromDirectory } from '../support/filesystem';
 import {
   parseArgs,
@@ -8,7 +8,6 @@ import {
 } from '../support/args';
 import type { CliLogger, Format } from '../support/types';
 import { runListCommand } from './list';
-import { renameTag } from './rename';
 import { runSearchCommand } from './search';
 import { dim, path as pathColor, success } from '../support/colors';
 

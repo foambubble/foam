@@ -1,6 +1,15 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { FoamGraph, URI, resolveNote } from '@foam/core';
+import {
+  FoamGraph,
+  URI,
+  resolveNote,
+  noteShowData,
+  noteIdData,
+  noteMove,
+  noteDelete,
+} from '@foam/core';
+import { noteCreate } from '@foam/core/scripting';
 import { setColorsEnabled } from '../support/colors';
 
 setColorsEnabled(false);
@@ -10,14 +19,7 @@ import {
   withTmpWorkspace,
   TestLogger,
 } from '../test/test-utils';
-import {
-  noteShowData,
-  noteIdData,
-  noteCreate,
-  noteMove,
-  noteDelete,
-  runNoteCommand,
-} from './note';
+import { runNoteCommand } from './note';
 import { runListCommand } from './list';
 
 // ─── resolveNote ──────────────────────────────────────────────────────────────

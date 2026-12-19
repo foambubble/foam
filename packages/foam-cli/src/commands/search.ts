@@ -13,17 +13,9 @@ import {
   uriToWorkspacePath,
   type PropertyFilter,
   type SearchMatch,
-  type SearchOptions,
 } from '@foam/core';
 import { serializeSearchMatch } from '../support/serializers';
 import { dim, path as pathColor } from '../support/colors';
-
-export {
-  searchWorkspace,
-  type PropertyFilter,
-  type SearchMatch,
-  type SearchOptions,
-} from '@foam/core';
 
 export const SEARCH_HELP = `Usage: foam search [<query>] [options]
 
@@ -65,12 +57,9 @@ export async function runSearchCommand(
   argv: string[],
   logger: CliLogger
 ): Promise<number> {
-  if (argv.length === 0 || argv[0] === '--help' || argv[0] === '-h') {
-    if (argv.length === 0) {
-    } else {
-      logger.info(SEARCH_HELP);
-      return 0;
-    }
+  if (argv[0] === '--help' || argv[0] === '-h') {
+    logger.info(SEARCH_HELP);
+    return 0;
   }
 
   const [first, ...rest] = argv;

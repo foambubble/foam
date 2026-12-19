@@ -30,14 +30,6 @@ import {
   serializePlaceholder,
 } from '../support/serializers';
 
-export {
-  listNotes,
-  listTags,
-  listOrphans,
-  listDeadends,
-  listPlaceholders,
-} from '@foam/core';
-
 export const LIST_HELP = `Usage: foam list <what> [options]
 
 <what>: notes | tags | orphans | deadends | placeholders | templates
@@ -111,7 +103,7 @@ function formatNotesText(
 
 function formatTagsText(tags: ReturnType<typeof listTags>): string {
   if (tags.length === 0) return dim('(no tags found)');
-  const maxTag = Math.max(...tags.map(t => t.tag.length + 1));
+  const maxTag = Math.max(...tags.map(t => `#${t.tag}`.length));
   return tags
     .map(t => {
       const tagText = `#${t.tag}`;

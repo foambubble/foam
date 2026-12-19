@@ -22,8 +22,6 @@ import {
 import type { CliLogger, Format } from '../support/types';
 import { dim, path as pathColor, success } from '../support/colors';
 
-export { renameNote, renameTag, renameSection, renameBlock } from '@foam/core';
-
 export const RENAME_HELP = `Usage: foam rename <subcommand> [options]
 
 Subcommands:

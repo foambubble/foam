@@ -187,8 +187,7 @@ export async function runLintCommand(
     }
 
     if (results.length === 0) {
-      if (format === 'text') {
-      } else {
+      if (format !== 'text') {
         logger.info(JSON.stringify([], null, 2));
       }
       return 0;

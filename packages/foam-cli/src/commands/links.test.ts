@@ -1,11 +1,11 @@
-import { FoamGraph, resolveNote } from '@foam/core';
+import { FoamGraph, linksData, resolveNote } from '@foam/core';
 import {
   createTestNote,
   createInMemoryWorkspace,
   withTmpWorkspace,
   TestLogger,
 } from '../test/test-utils';
-import { linksData, runLinksCommand } from './links';
+import { runLinksCommand } from './links';
 import { setColorsEnabled } from '../support/colors';
 
 setColorsEnabled(false);

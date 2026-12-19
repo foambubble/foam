@@ -34,7 +34,7 @@ Guidance for coding agents working in this repository — Claude Code, Codex, Cu
 
 **Nothing leaves the machine unless the contributor says so.** No pushes, PRs, issues, comments, or releases unless explicitly asked for in that same exchange. Cut branches from `origin/main` (fetch first — a local `main` may carry unpushed work) and commit locally. Reading GitHub with `gh` is fine.
 
-**Close a piece of work with its state.** Show the change working, as above. Say where it sits (branch, commit, pushed or not), what was verified and what wasn't (e2e, UI tests), and any judgment call you made, then give a ready-to-paste PR title and description.
+**Close a piece of work with its state.** Next to the text, put the change working where the contributor sees it without going to look for it: the image, page or before-and-after that "Show, don't explain" lists for it, not a path to a file. Then say where it sits (branch, commit, pushed or not), what was verified and what wasn't (e2e, UI tests), and any judgment call you made, then give a ready-to-paste PR title and description.
 
 **Land work on `main` by rebasing, not merging.** Asked to commit a branch on `main`, rebase the branch onto local `main`, then fast-forward `main` to it — no cherry-picks, no merge commits. `git fetch . <branch>:main` does the fast-forward when no worktree has `main` checked out, and refuses anything else. Landing on local `main` is not a push.
 

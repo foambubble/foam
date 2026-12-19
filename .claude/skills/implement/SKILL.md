@@ -36,8 +36,8 @@ order of work.
    for internals the criteria don't reach, and keep those separate from the
    ones that stand for a criterion, so the map stays readable.
 
-   Run the suite and confirm each new test fails *for the reason its criterion
-   describes* — a test failing on a typo proves nothing.
+   Run the suite and confirm each new test fails _for the reason its criterion
+   describes_ — a test failing on a typo proves nothing.
 
    A `human` criterion that is a mechanical fact about the window — something
    a test could read off it, like a webview's content, what completion draws,
@@ -83,8 +83,10 @@ order of work.
 
 7. **Commit and push to the branch, then comment on the PR** so the work is
    reviewable without reading the diff cold. The comment carries: what you
-   built, the test output, which tests stand for which criteria, anything in
-   the spec you could not satisfy and why, and this block verbatim:
+   built, the change shown as AGENTS.md's "Show, don't explain" lists it for
+   that kind of change, the test output, which tests stand for which
+   criteria, anything in the spec you could not satisfy and why, and this
+   block verbatim:
 
    > **Next:** review the diff, or reply here with changes.
 
@@ -93,4 +95,5 @@ order of work.
    done, and it triggers the review. If you could not satisfy a criterion,
    leave it as a draft and say what is missing instead.
 
-   Locally, stop after the commit and say the branch is ready to push.
+   Locally, stop after the commit, show the change as that comment would,
+   and say the branch is ready to push.

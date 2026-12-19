@@ -23,6 +23,16 @@ Defined in `.claude/skills/`:
 
 `.github/workflows/spec.yml` runs the write-spec skill unattended when an issue is labelled `agent:spec` — there, and only there, it pushes the branch, opens a draft PR, and removes the label.
 
+## Showing finished work
+
+The change working, which AGENTS.md asks for when you close a piece of work, goes into the conversation itself:
+
+- a screenshot or GIF: send it with `SendUserFile` (`display: "render"`);
+- several screenshots, before and after side by side, or anything to click: an artifact;
+- output, logs or caller code before and after, or a docs diff: code blocks in the reply.
+
+In a session without those tools, give the paths and say what each one shows.
+
 ## Permissions
 
 Bash calls are matched against the contributor's allowlist in `.claude/settings.local.json` (untracked). Simple single-purpose commands match; compound ones prompt — that's why AGENTS.md asks for simple commands. Introducing a new command shape (`cd && python`, `cd && cargo`)? Add it to the allowlist first.

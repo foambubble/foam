@@ -36,9 +36,9 @@ export async function createPlaceholderMatcher(): Promise<IMatcher> {
     getPlaceholdersConfig().exclude
   );
   return new PlaceholderMatcher(
-    vscode.workspace.workspaceFolders.map(folder => ({
+    vscode.workspace.workspaceFolders!.map(folder => ({
       uri: fromVsCodeUri(folder.uri),
-      exclude: excludePatterns.get(folder.name),
+      exclude: excludePatterns.get(folder.name)!,
     }))
   );
 }

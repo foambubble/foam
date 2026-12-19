@@ -73,7 +73,7 @@ export const markdownItWikilinkEmbed = (
     replace: (wikilinkItem: string) => {
       try {
         const [, noteEmbedModifier, wikilink, parametersString] =
-          wikilinkItem.match(WIKILINK_EMBED_REGEX_GROUPS);
+          wikilinkItem.match(WIKILINK_EMBED_REGEX_GROUPS)!;
 
         if (isVirtualWorkspace()) {
           return `
@@ -244,7 +244,7 @@ export function withLinksRelativeToWorkspaceRoot(
         target: resource.uri.path,
       });
     })
-    .filter(linkEdits => !isNone(linkEdits))
+    .filter(isSome)
     .sort((a, b) => Position.compareTo(b.range.start, a.range.start));
   const text = edits.reduce(
     (text, edit) => TextEdit.apply(text, edit),

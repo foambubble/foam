@@ -42,10 +42,10 @@ For a full list of features see [the VS Code snippets page](https://code.visuals
 
 /** The templates folder of the first workspace root. */
 export const getTemplatesDir = () =>
-  getTemplatesDirIn(fromVsCodeUri(workspace.workspaceFolders[0].uri));
+  getTemplatesDirIn(fromVsCodeUri(workspace.workspaceFolders![0].uri));
 
 const getAllTemplatesDirs = () =>
-  workspace.workspaceFolders.map(folder =>
+  workspace.workspaceFolders!.map(folder =>
     getTemplatesDirIn(fromVsCodeUri(folder.uri))
   );
 
@@ -95,17 +95,18 @@ export async function askUserForTemplate() {
     await Promise.all(
       templates.map(async templateUri => {
         const metadata = await getTemplateMetadata(templateUri);
-        metadata.set('templatePath', templateUri.getBasename());
-        const folder = workspace.workspaceFolders.find(candidate =>
+        const templatePath = templateUri.getBasename();
+        metadata.set('templatePath', templatePath);
+        const folder = workspace.workspaceFolders?.find(candidate =>
           isPathWithin(templateUri.path, fromVsCodeUri(candidate.uri).path)
         )?.name;
-        const label = metadata.get('name') || metadata.get('templatePath');
+        const label = metadata.get('name') || templatePath;
         return { templateUri, metadata, folder, label };
       })
     )
   ).sort((t1, t2) => sortTemplatesMetadata(t1.metadata, t2.metadata));
 
-  const foldersByLabel = new Map<string, Set<string>>();
+  const foldersByLabel = new Map<string, Set<string | undefined>>();
   for (const { label, folder } of templatesMetadata) {
     foldersByLabel.set(
       label,
@@ -117,22 +118,19 @@ export async function askUserForTemplate() {
     templatesMetadata.map(({ templateUri, metadata, folder, label }) => {
       const description = [
         metadata.get('name') ? metadata.get('templatePath') : undefined,
-        foldersByLabel.get(label).size > 1 ? folder : undefined,
+        foldersByLabel.get(label)!.size > 1 ? folder : undefined,
       ]
         .filter(Boolean)
         .join(' · ');
       const detail = metadata.get('description');
-      const item = {
-        label: label,
-        description: description,
-        detail: detail,
-      };
-      Object.keys(item).forEach(key => {
-        if (!item[key]) {
-          delete item[key];
-        }
-      });
-      return { ...item, templateUri };
+      const item: QuickPickItem & { templateUri: URI } = { label, templateUri };
+      if (description) {
+        item.description = description;
+      }
+      if (detail) {
+        item.detail = detail;
+      }
+      return item;
     })
   );
 
@@ -158,22 +156,24 @@ function sortTemplatesMetadata(
   t1: Map<string, string>,
   t2: Map<string, string>
 ) {
-  if (t1.get('name') === undefined && t2.get('name') !== undefined) {
+  const name1 = t1.get('name');
+  const name2 = t2.get('name');
+  if (name1 === undefined && name2 !== undefined) {
     return 1;
   }
-  if (t1.get('name') !== undefined && t2.get('name') === undefined) {
+  if (name1 !== undefined && name2 === undefined) {
     return -1;
   }
 
   const pathSortOrder = t1
-    .get('templatePath')
-    .localeCompare(t2.get('templatePath'));
+    .get('templatePath')!
+    .localeCompare(t2.get('templatePath')!);
 
-  if (t1.get('name') === undefined && t2.get('name') === undefined) {
+  if (name1 === undefined || name2 === undefined) {
     return pathSortOrder;
   }
 
-  const nameSortOrder = t1.get('name').localeCompare(t2.get('name'));
+  const nameSortOrder = name1.localeCompare(name2);
   return nameSortOrder || pathSortOrder;
 }
 

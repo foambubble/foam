@@ -52,7 +52,7 @@ export default async function activate(
   );
 
   const attachPanelListeners = (p: vscode.WebviewPanel, foam: Foam) => {
-    const onFoamChanged = _ => {
+    const onFoamChanged = () => {
       updateGraph(p, foam);
     };
     const noteUpdatedListener = foam.graph.onDidUpdate(onFoamChanged);

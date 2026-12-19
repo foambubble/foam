@@ -49,7 +49,7 @@ export class TagCompletionProvider implements vscode.CompletionItemProvider<vsco
   }
 
   private createCompletionTagItems(): vscode.CompletionItem[] {
-    const completionTags = [];
+    const completionTags: vscode.CompletionItem[] = [];
     [...this.foamTags.tags].forEach(([tag]) => {
       const item = new vscode.CompletionItem(
         tag,

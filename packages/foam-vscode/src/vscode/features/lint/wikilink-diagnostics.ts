@@ -53,7 +53,7 @@ interface ReplaceTextCommandArgs {
 const REPLACE_TEXT_COMMAND: FoamCommand<ReplaceTextCommandArgs> = {
   name: 'foam:replace-text',
   execute: async ({ range, value }) => {
-    await vscode.window.activeTextEditor.edit(builder => {
+    await vscode.window.activeTextEditor?.edit(builder => {
       builder.replace(range, value);
     });
   },
@@ -153,11 +153,10 @@ export class IdentifierResolver implements vscode.CodeActionProvider {
     token: vscode.CancellationToken
   ): vscode.CodeAction[] {
     return context.diagnostics.reduce((acc, diagnostic) => {
+      const relatedInformation = diagnostic.relatedInformation ?? [];
       if (diagnostic.code === AMBIGUOUS_IDENTIFIER_CODE) {
-        const uris = diagnostic.relatedInformation.map(
-          info => info.location.uri
-        );
-        const res = diagnostic.relatedInformation.map(item =>
+        const uris = relatedInformation.map(info => info.location.uri);
+        const res = relatedInformation.map(item =>
           createFindIdentifierCommand(
             diagnostic,
             item.location.uri,
@@ -168,13 +167,13 @@ export class IdentifierResolver implements vscode.CodeActionProvider {
         return [...acc, ...res];
       }
       if (diagnostic.code === UNKNOWN_SECTION_CODE) {
-        const res = diagnostic.relatedInformation.map(info =>
+        const res = relatedInformation.map(info =>
           createReplaceSectionCommand(diagnostic, info.message)
         );
         return [...acc, ...res];
       }
       if (diagnostic.code === UNKNOWN_BLOCK_CODE) {
-        const res = diagnostic.relatedInformation.map(info =>
+        const res = relatedInformation.map(info =>
           createReplaceBlockCommand(diagnostic, info.message)
         );
         return [...acc, ...res];

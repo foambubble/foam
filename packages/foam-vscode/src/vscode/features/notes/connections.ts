@@ -139,9 +139,7 @@ export class ConnectionsTreeDataProvider extends BaseTreeProvider<vscode.TreeIte
             this.graph,
             uri,
             (connection: Connection) => {
-              const isBacklink = connection.target
-                .asPlain()
-                .isEqual(this.target);
+              const isBacklink = connection.target.asPlain().isEqual(uri);
 
               if (this.include.get() === 'notes-only') {
                 const otherEnd = isBacklink
@@ -174,7 +172,7 @@ export class ConnectionsTreeDataProvider extends BaseTreeProvider<vscode.TreeIte
     const byResource = new Map<string, ResourceRangeTreeItem[]>();
     for (const item of this.connectionItems) {
       const connection = item.value as Connection;
-      const isBacklink = connection.target.asPlain().isEqual(this.target);
+      const isBacklink = connection.target.asPlain().isEqual(this.target!);
       const uri = isBacklink ? connection.source : connection.target;
       const key = uri.toString();
       const group = byResource.get(key);
@@ -205,7 +203,9 @@ export class ConnectionsTreeDataProvider extends BaseTreeProvider<vscode.TreeIte
       item.description = `(${items.length}) ${item.description}`;
       resourceItems.push(item);
     }
-    resourceItems.sort((a, b) => a.label.localeCompare(b.label));
+    resourceItems.sort((a, b) =>
+      a.label!.toString().localeCompare(b.label!.toString())
+    );
     return resourceItems;
   }
 }

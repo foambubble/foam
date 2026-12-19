@@ -7,7 +7,7 @@ function getFoamLoggerLevel(): LogLevel {
 }
 
 export interface VsCodeLogger extends ILogger, IDisposable {
-  show();
+  show(): void;
 }
 
 export class VsCodeOutputLogger extends BaseLogger implements VsCodeLogger {
@@ -51,10 +51,12 @@ export const exposeLogger = (
       const level = await window.showQuickPick(
         items.map(item => ({
           label: item,
-          description: item === logger.getLevel() && 'Current',
+          description: item === logger.getLevel() ? 'Current' : undefined,
         }))
       );
-      logger.setLevel(level.label);
+      if (level) {
+        logger.setLevel(level.label);
+      }
     })
   );
 };

@@ -46,7 +46,7 @@ export default async function activate(
         if (
           item &&
           !treeView.selection.find(
-            i => i.resourceUri?.path === item.resourceUri.path
+            i => i.resourceUri?.path === item.resourceUri!.path
           )
         ) {
           treeView.reveal(item);
@@ -146,13 +146,13 @@ export default async function activate(
   );
 }
 
-export function findTreeItemByUri<I, T>(
+export function findTreeItemByUri<I extends vscode.TreeItem, T>(
   provider: FolderTreeProvider<I, T>,
   target: vscode.Uri
 ) {
   const path = vscode.workspace.asRelativePath(
     target,
-    vscode.workspace.workspaceFolders.length > 1
+    vscode.workspace.workspaceFolders!.length > 1
   );
   return provider.findTreeItemByPath(path.split('/'));
 }
@@ -227,15 +227,15 @@ export class NotesProvider extends FolderTreeProvider<
         .filter(filterFn)
         .map(v => this.createValueTreeItem(v, undefined))
         .sort((a, b) =>
-          (a as ResourceTreeItem).label
-            .toString()
-            .localeCompare((b as ResourceTreeItem).label.toString())
+          (a as ResourceTreeItem)
+            .label!.toString()
+            .localeCompare((b as ResourceTreeItem).label!.toString())
         ) as NotesTreeItems[];
     }
     return super.getChildren(item);
   }
 
-  findTreeItemByPath(path: string[]): Promise<NotesTreeItems> {
+  findTreeItemByPath(path: string[]): Promise<NotesTreeItems | undefined> {
     if (this.viewMode.get() === 'flat') {
       const fullPath = path.join('/');
       const filterFn = this.getFilterFn();
@@ -243,14 +243,14 @@ export class NotesProvider extends FolderTreeProvider<
         if (!filterFn(v)) return false;
         const relPath = vscode.workspace.asRelativePath(
           v.uri.path,
-          vscode.workspace.workspaceFolders.length > 1
+          vscode.workspace.workspaceFolders!.length > 1
         );
         return relPath === fullPath;
       });
       return Promise.resolve(
         value
           ? (this.createValueTreeItem(value, undefined) as NotesTreeItems)
-          : null
+          : undefined
       );
     }
     return super.findTreeItemByPath(path);
@@ -283,7 +283,7 @@ export class NotesProvider extends FolderTreeProvider<
   valueToPath(value: Resource) {
     const path = vscode.workspace.asRelativePath(
       value.uri.path,
-      vscode.workspace.workspaceFolders.length > 1
+      vscode.workspace.workspaceFolders!.length > 1
     );
     const parts = path.split('/');
     return parts;
@@ -291,7 +291,7 @@ export class NotesProvider extends FolderTreeProvider<
 
   createValueTreeItem(
     value: Resource,
-    parent: FolderTreeItem<Resource>
+    parent: FolderTreeItem<Resource> | undefined
   ): NotesTreeItems {
     const connectionsVisible = this.showConnections.get() === 'show';
     const item = new ResourceTreeItem(value, this.workspace, {

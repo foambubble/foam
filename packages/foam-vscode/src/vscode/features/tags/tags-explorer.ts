@@ -113,7 +113,7 @@ export class TagsProvider extends FolderTreeProvider<TagTreeItem, string> {
     'folder'
   );
 
-  private tags: CoreTagItem[];
+  private tags!: CoreTagItem[];
 
   constructor(
     private foamTags: FoamTags,
@@ -231,7 +231,7 @@ export class TagsProvider extends FolderTreeProvider<TagTreeItem, string> {
     const resources = (
       await groupRangesByResource(this.workspace, resourceTags)
     ).map(item => {
-      item.id = element.tag + ' / ' + item.uri.toString();
+      item.id = element!.tag + ' / ' + item.uri.toString();
       return item;
     });
 

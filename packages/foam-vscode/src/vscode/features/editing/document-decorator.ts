@@ -3,7 +3,6 @@ import * as vscode from 'vscode';
 import { ResourceParser } from '@foam/core';
 import { FoamWorkspace } from '@foam/core';
 import { Foam } from '@foam/core';
-import { Range } from '@foam/core';
 import { fromVsCodeUri, toVsCodeRange } from '../../utils/vsc-utils';
 import { monitorFoamVsCodeConfig } from '../../config';
 import { CONFIG_FOOTNOTES_ENABLE } from '../navigation/navigation-provider';
@@ -32,7 +31,7 @@ const updateDecorations =
     workspace: FoamWorkspace,
     isFootnotesEnabled: () => boolean
   ) =>
-  (editor: vscode.TextEditor) => {
+  (editor: vscode.TextEditor | undefined) => {
     if (!editor || editor.document.languageId !== 'markdown') {
       return;
     }
@@ -40,12 +39,12 @@ const updateDecorations =
       fromVsCodeUri(editor.document.uri),
       editor.document.getText()
     );
-    const placeholderRanges = [];
+    const placeholderRanges: vscode.Range[] = [];
     note.links.forEach(link => {
       const linkUri = workspace.resolveLink(note, link);
       if (linkUri.isPlaceholder()) {
         placeholderRanges.push(
-          Range.create(
+          new vscode.Range(
             link.range.start.line,
             link.range.start.character + (link.type === 'wikilink' ? 2 : 0),
             link.range.end.line,

@@ -132,19 +132,17 @@ export class FoamEmbeddings implements IDisposable {
       const text = this.prepareTextForEmbedding(resource.title, content);
       const textChecksum = hash(text);
 
-      if (this.cache && this.cache.has(uri)) {
-        const cached = this.cache.get(uri);
-        if (cached.checksum === textChecksum) {
-          Logger.debug(
-            `Skipping embedding for ${uri.toFsPath()} - content unchanged`
-          );
-          const embedding: Embedding = {
-            vector: cached.embedding,
-            createdAt: Date.now(),
-          };
-          this.embeddings.set(uri.path, { ...embedding, uri: resource.uri });
-          return embedding;
-        }
+      const cached = this.cache?.get(uri);
+      if (cached && cached.checksum === textChecksum) {
+        Logger.debug(
+          `Skipping embedding for ${uri.toFsPath()} - content unchanged`
+        );
+        const embedding: Embedding = {
+          vector: cached.embedding,
+          createdAt: Date.now(),
+        };
+        this.embeddings.set(uri.path, { ...embedding, uri: resource.uri });
+        return embedding;
       }
 
       const vector = await this.provider.embed(text);
@@ -215,23 +213,21 @@ export class FoamEmbeddings implements IDisposable {
         const text = this.prepareTextForEmbedding(resource.title, content);
         const textChecksum = hash(text);
 
-        if (this.cache && this.cache.has(resource.uri)) {
-          const cached = this.cache.get(resource.uri);
-          if (cached.checksum === textChecksum) {
-            const existing = this.embeddings.get(resource.uri.path);
-            if (existing) {
-              reused++;
-              continue;
-            }
-
-            this.embeddings.set(resource.uri.path, {
-              uri: resource.uri,
-              vector: cached.embedding,
-              createdAt: Date.now(),
-            });
-            skipped++;
+        const cached = this.cache?.get(resource.uri);
+        if (cached && cached.checksum === textChecksum) {
+          const existing = this.embeddings.get(resource.uri.path);
+          if (existing) {
+            reused++;
             continue;
           }
+
+          this.embeddings.set(resource.uri.path, {
+            uri: resource.uri,
+            vector: cached.embedding,
+            createdAt: Date.now(),
+          });
+          skipped++;
+          continue;
         }
 
         const vector = await this.provider.embed(text);
@@ -266,7 +262,10 @@ export class FoamEmbeddings implements IDisposable {
     this.onDidUpdateEmitter.fire();
   }
 
-  private prepareTextForEmbedding(title: string, content: string): string {
+  private prepareTextForEmbedding(
+    title: string,
+    content: string | null
+  ): string {
     const parts: string[] = [];
 
     if (title) {

@@ -77,8 +77,8 @@ export async function activate(context: ExtensionContext) {
     Logger.info('Loading from directories:');
     for (const folder of workspace.workspaceFolders) {
       Logger.info('- ' + folder.uri.fsPath);
-      Logger.info('  Include: ' + includePatterns.get(folder.name).join(','));
-      Logger.info('  Exclude: ' + excludePatterns.get(folder.name).join(','));
+      Logger.info('  Include: ' + includePatterns.get(folder.name)!.join(','));
+      Logger.info('  Exclude: ' + excludePatterns.get(folder.name)!.join(','));
     }
 
     const notesExtensions = Config.getNotesExtensions();
@@ -246,7 +246,7 @@ export async function activate(context: ExtensionContext) {
   } catch (e) {
     Logger.error('An error occurred while bootstrapping Foam', e);
     window.showErrorMessage(
-      `An error occurred while bootstrapping Foam. ${e.stack}`
+      `An error occurred while bootstrapping Foam. ${e instanceof Error ? e.stack : String(e)}`
     );
   }
 }

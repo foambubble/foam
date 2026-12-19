@@ -36,7 +36,7 @@ export class UriTreeItem extends BaseTreeItem {
     super(options?.title ?? uri.getName(), options.collapsibleState);
     this.parent = options.parent;
     this.description = uri.path.replace(
-      vscode.workspace.getWorkspaceFolder(toVsCodeUri(uri))?.uri.path,
+      vscode.workspace.getWorkspaceFolder(toVsCodeUri(uri))?.uri.path ?? '',
       ''
     );
     this.iconPath = new vscode.ThemeIcon('link');
@@ -258,7 +258,7 @@ export async function expandNode<T>(
   }
 
   const children = await provider.getChildren(element);
-  for (const child of children) {
+  for (const child of children ?? []) {
     await expandNode(treeView, provider, child, when);
   }
 }
@@ -269,7 +269,7 @@ export async function expandAll<T>(
   when: (element: T) => boolean = () => true
 ) {
   const elements = await provider.getChildren(undefined);
-  for (const element of elements) {
+  for (const element of elements ?? []) {
     await expandNode(treeView, provider, element, when);
   }
 }

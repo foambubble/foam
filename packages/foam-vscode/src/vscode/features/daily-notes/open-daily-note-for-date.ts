@@ -32,7 +32,7 @@ export default async function activate(
 class DateItem implements QuickPickItem {
   public label: string;
   public detail: string;
-  public description: string;
+  public description?: string;
   public alwaysShow?: boolean;
   constructor(
     public date: Date,

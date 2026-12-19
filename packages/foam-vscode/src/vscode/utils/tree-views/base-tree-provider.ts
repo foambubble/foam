@@ -1,7 +1,7 @@
 import * as vscode from 'vscode';
 import { IDisposable } from '@foam/core';
 
-export abstract class BaseTreeProvider<T>
+export abstract class BaseTreeProvider<T extends vscode.TreeItem>
   implements vscode.TreeDataProvider<T>, IDisposable
 {
   protected disposables: vscode.Disposable[] = [];

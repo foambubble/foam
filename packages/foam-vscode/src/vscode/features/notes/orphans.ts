@@ -13,6 +13,7 @@ import {
 import { IMatcher } from '@foam/core';
 import { FoamWorkspace } from '@foam/core';
 import { FoamGraph } from '@foam/core';
+import { URI } from '@foam/core';
 import { instrumentTreeView } from '../../services/telemetry';
 export default async function activate(
   context: vscode.ExtensionContext,
@@ -67,10 +68,10 @@ export class OrphanTreeView extends GroupedResourcesTreeDataProvider {
     super('orphans', state, matcher);
   }
 
-  createValueTreeItem = uri => {
+  createValueTreeItem = (uri: URI) => {
     return uri.isPlaceholder()
       ? new UriTreeItem(uri)
-      : new ResourceTreeItem(this.workspace.find(uri), this.workspace);
+      : new ResourceTreeItem(this.workspace.find(uri)!, this.workspace);
   };
 
   getUris = () =>

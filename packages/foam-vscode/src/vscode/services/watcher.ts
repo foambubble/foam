@@ -49,7 +49,7 @@ export class VsCodeWatcher implements IWatcher, IDisposable {
 
     for (const w of folderWatch?.watchers ?? []) {
       w.onDidCreate(async uri => {
-        for (const file of await folderWatch.listFilesInFolder(uri)) {
+        for (const file of await folderWatch!.listFilesInFolder(uri)) {
           this.onDidCreateEmitter.fire(fromVsCodeUri(file));
         }
       });

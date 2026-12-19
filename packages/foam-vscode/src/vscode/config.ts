@@ -182,7 +182,7 @@ export interface ConfigurationMonitor<T> extends Disposable {
 }
 
 export const getFoamVsCodeConfig = <T>(key: string, defaultValue?: T): T =>
-  workspace.getConfiguration('foam').get(key, defaultValue);
+  workspace.getConfiguration('foam').get(key, defaultValue)!;
 
 export const updateFoamVsCodeConfig = <T>(key: string, value: T) =>
   workspace.getConfiguration().update('foam.' + key, value);

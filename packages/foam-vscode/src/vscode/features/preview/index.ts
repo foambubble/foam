@@ -90,7 +90,8 @@ function withoutSourceMap(md: markdownit): markdownit {
   inner.render = (src: string, env: any = {}) => {
     const tokens = md.parse(src, env);
     for (const token of tokens) {
-      token.attrs = token.attrs?.filter(([name]) => name !== 'data-line');
+      token.attrs =
+        token.attrs?.filter(([name]) => name !== 'data-line') ?? null;
       const classes = token
         .attrGet('class')
         ?.split(' ')
@@ -98,7 +99,7 @@ function withoutSourceMap(md: markdownit): markdownit {
       if (classes?.length) {
         token.attrSet('class', classes.join(' '));
       } else if (classes) {
-        token.attrs = token.attrs.filter(([name]) => name !== 'class');
+        token.attrs = token.attrs!.filter(([name]) => name !== 'class');
       }
     }
     return md.renderer.render(tokens, md.options, env);

@@ -31,8 +31,9 @@ export class VsCodeVariableProvider implements VariableProvider {
     try {
       return getCurrentEditorDirectory().path;
     } catch {
-      if (workspace.workspaceFolders?.length > 0) {
-        return workspace.workspaceFolders[0].uri.path;
+      const firstFolder = workspace.workspaceFolders?.[0];
+      if (firstFolder) {
+        return firstFolder.uri.path;
       }
       throw new Error('No workspace is open');
     }

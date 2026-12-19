@@ -26,7 +26,7 @@ export default async function activate(
         } catch (error) {
           Logger.error('Error executing rename tag command:', error);
           vscode.window.showErrorMessage(
-            `Failed to rename tag: ${error.message}`
+            `Failed to rename tag: ${error instanceof Error ? error.message : String(error)}`
           );
         }
       }

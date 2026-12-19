@@ -56,9 +56,9 @@ export class HoverProvider implements vscode.HoverProvider {
     document: vscode.TextDocument,
     position: vscode.Position,
     token: vscode.CancellationToken
-  ): Promise<vscode.Hover> {
+  ): Promise<vscode.Hover | undefined> {
     if (!this.isHoverEnabled()) {
-      return;
+      return undefined;
     }
 
     const startResource = this.parser.parse(
@@ -74,7 +74,7 @@ export class HoverProvider implements vscode.HoverProvider {
         })
     );
     if (!targetLink) {
-      return;
+      return undefined;
     }
 
     const documentUri = fromVsCodeUri(document.uri);
@@ -103,9 +103,9 @@ export class HoverProvider implements vscode.HoverProvider {
 
     let mdContent = null;
     if (!targetUri.isPlaceholder()) {
-      const content: string = await getContentCacheFor(
-        this.workspace
-      ).readAsMarkdown(targetUri);
+      const content = await getContentCacheFor(this.workspace).readAsMarkdown(
+        targetUri
+      );
 
       mdContent = isSome(content)
         ? getNoteTooltip(content)
@@ -134,7 +134,7 @@ export class HoverProvider implements vscode.HoverProvider {
         mdContent,
         sources.length > 0 ? references : null,
         targetUri.isPlaceholder() ? newNoteFromTemplate : null,
-      ],
+      ] as vscode.MarkdownString[],
       range: toVsCodeRange(targetLink.range),
     };
     return hover;

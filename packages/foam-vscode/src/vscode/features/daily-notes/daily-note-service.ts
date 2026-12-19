@@ -22,7 +22,10 @@ export async function getDailyNoteLinks(dates: Date[]): Promise<string[]> {
   const templateUri = await getDailyNoteTemplateUri();
   const template =
     templateUri && !templateUri.path.endsWith('.js')
-      ? await new TemplateLoader(readFile, false).loadTemplate(templateUri)
+      ? await new TemplateLoader(
+          async uri => (await readFile(uri)) ?? '',
+          false
+        ).loadTemplate(templateUri)
       : undefined;
   return Promise.all(
     dates.map(
@@ -33,7 +36,7 @@ export async function getDailyNoteLinks(dates: Date[]): Promise<string[]> {
 }
 
 /** Creates the note if it doesn't exist; does nothing without `date`. */
-export async function openDailyNoteFor(date?: Date, foam?: Foam) {
+export async function openDailyNoteFor(date: Date | undefined, foam: Foam) {
   if (date == null) {
     return;
   }
@@ -51,7 +54,10 @@ export const OPEN_DAILY_NOTE_TEMPLATE_RESPONSE = 'Open daily note template';
  */
 export async function createDailyNoteIfNotExists(targetDate: Date, foam: Foam) {
   const templateUri = await getDailyNoteTemplateUri();
-  const loader = new TemplateLoader(readFile, workspace.isTrusted);
+  const loader = new TemplateLoader(
+    async uri => (await readFile(uri)) ?? '',
+    workspace.isTrusted
+  );
   let template = templateUri && (await loader.loadTemplate(templateUri));
 
   const notice = ignoredDailyNoteSettingsNotice(

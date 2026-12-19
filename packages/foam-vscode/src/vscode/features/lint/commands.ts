@@ -69,8 +69,8 @@ async function lint(foam: Foam) {
   } catch (e) {
     window.showErrorMessage(
       `Foam Lint attempted to clean your workspace but ran into an error. Please check that we didn't break anything before committing any changes to version control, and pass the following error message to the Foam team on GitHub issues:
-    ${e.message}
-    ${e.stack}`
+    ${e instanceof Error ? e.message : String(e)}
+    ${e instanceof Error ? e.stack : ''}`
     );
   }
 }
@@ -101,12 +101,14 @@ async function runLint(foam: Foam): Promise<LintResult> {
     allIssues.entries
       .filter(({ uri }) => !dirtyFsPaths.has(uri.toFsPath()))
       .map(async ({ uri, issues }) => {
+        const noteText = await foam.workspace.readAsMarkdown(uri);
+        if (noteText == null) return;
+
         if (issues.some(i => i.code === 'missing-heading'))
           updatedHeadingCount += 1;
         if (issues.some(i => i.code === 'stale-definitions'))
           updatedDefinitionListCount += 1;
 
-        const noteText = await foam.workspace.readAsMarkdown(uri);
         const edits = issues.flatMap(i => i.fix?.map(f => f.edit) ?? []);
         const updatedText = TextEdit.apply(noteText, edits);
         await workspace.fs.writeFile(

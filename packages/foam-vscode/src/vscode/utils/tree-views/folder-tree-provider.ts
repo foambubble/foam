@@ -23,8 +23,11 @@ export class FolderTreeItem<T> extends vscode.TreeItem {
   }
 }
 
-export abstract class FolderTreeProvider<I, T> extends BaseTreeProvider<I> {
-  protected root: Folder<T>;
+export abstract class FolderTreeProvider<
+  I extends vscode.TreeItem,
+  T,
+> extends BaseTreeProvider<I> {
+  protected root: Folder<T> = { children: {}, path: [] };
   public nValues = 0;
 
   refresh(): void {
@@ -149,13 +152,10 @@ export abstract class FolderTreeProvider<I, T> extends BaseTreeProvider<I> {
     return treeItemsHierarchy;
   }
 
-  findTreeItemByPath(path: string[]): Promise<I> {
-    const hierarchy = this.getTreeItemsHierarchy(path);
-    return (
-      hierarchy.length > 0
-        ? Promise.resolve(hierarchy.pop())
-        : Promise.resolve(null)
-    ) as Promise<I>;
+  findTreeItemByPath(path: string[]): Promise<I | undefined> {
+    return Promise.resolve(
+      this.getTreeItemsHierarchy(path).pop() as I | undefined
+    );
   }
 
   /** Hides the values it rejects, but not their folders. */
@@ -163,13 +163,13 @@ export abstract class FolderTreeProvider<I, T> extends BaseTreeProvider<I> {
     return () => true;
   }
 
-  abstract valueToPath(value: T);
+  abstract valueToPath(value: T): string[];
 
   abstract getValues(): T[];
 
   abstract createValueTreeItem(
     value: T,
-    parent: FolderTreeItem<T>,
+    parent: FolderTreeItem<T> | undefined,
     node: Folder<T>
   ): I;
 }
@@ -207,7 +207,7 @@ export function pruneEmptyFolders<T>(node: Folder<T>): boolean {
 
 function sortFolderTreeItems(a: vscode.TreeItem, b: vscode.TreeItem): number {
   if (a instanceof FolderTreeItem && b instanceof FolderTreeItem) {
-    return a.label.toString().localeCompare(b.label.toString());
+    return a.label!.toString().localeCompare(b.label!.toString());
   }
 
   if (a instanceof FolderTreeItem) {
@@ -218,5 +218,5 @@ function sortFolderTreeItems(a: vscode.TreeItem, b: vscode.TreeItem): number {
     return 1;
   }
 
-  return a.label.toString().localeCompare(b.label.toString());
+  return a.label!.toString().localeCompare(b.label!.toString());
 }

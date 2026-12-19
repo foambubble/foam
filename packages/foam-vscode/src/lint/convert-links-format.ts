@@ -19,6 +19,11 @@ export function convertLinkFormat(
   if (link.type === 'external') {
     return { newText: link.rawText, range: link.range };
   }
+  if (isNone(resource)) {
+    throw new Error(
+      `Unexpected state: note "${note.toString()}" is not in the workspace`
+    );
+  }
   const targetUri = workspace.resolveLink(resource, link);
   if (link.type === targetFormat || targetUri.scheme === 'placeholder') {
     return {
@@ -38,7 +43,7 @@ export function convertLinkFormat(
     );
   }
 
-  const targetRes = workspace.find(targetUri);
+  const targetRes = workspace.find(targetUri)!;
   const relativeUri = targetRes.uri.relativeTo(resource.uri.getDirectory());
 
   if (targetFormat === 'wikilink') {

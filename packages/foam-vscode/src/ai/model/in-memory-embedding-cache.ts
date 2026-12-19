@@ -4,7 +4,7 @@ import { EmbeddingCache, EmbeddingCacheEntry } from './embedding-cache';
 export class InMemoryEmbeddingCache implements EmbeddingCache {
   private cache: Map<string, EmbeddingCacheEntry> = new Map();
 
-  get(uri: URI): EmbeddingCacheEntry {
+  get(uri: URI): EmbeddingCacheEntry | undefined {
     return this.cache.get(uri.toString());
   }
 

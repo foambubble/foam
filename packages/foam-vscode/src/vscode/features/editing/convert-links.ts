@@ -123,7 +123,7 @@ async function convertWikilinkToMarkdown(
   } catch (error) {
     Logger.error('Failed to convert wikilink to markdown link', error);
     vscode.window.showErrorMessage(
-      `Failed to convert wikilink to markdown link: ${error.message}`
+      `Failed to convert wikilink to markdown link: ${error instanceof Error ? error.message : String(error)}`
     );
   }
 }
@@ -197,7 +197,7 @@ async function convertMarkdownToWikilink(foam: Foam): Promise<void> {
   } catch (error) {
     Logger.error('Failed to convert markdown link to wikilink', error);
     vscode.window.showErrorMessage(
-      `Failed to convert markdown link to wikilink: ${error.message}`
+      `Failed to convert markdown link to wikilink: ${error instanceof Error ? error.message : String(error)}`
     );
   }
 }

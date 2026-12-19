@@ -69,7 +69,7 @@ export class ContentCache implements IDisposable {
     if (pending !== undefined) {
       return pending;
     }
-    const promise = (async () => {
+    const load = async (): Promise<CacheEntry | null> => {
       try {
         const content = await this.workspace.readAsMarkdown(uri);
         if (content === null) {
@@ -85,7 +85,8 @@ export class ContentCache implements IDisposable {
           this.inFlight.delete(key);
         }
       }
-    })();
+    };
+    const promise = load();
     this.inFlight.set(key, promise);
     return promise;
   }

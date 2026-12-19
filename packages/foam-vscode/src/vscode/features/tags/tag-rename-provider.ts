@@ -125,7 +125,9 @@ export class TagRenameProvider implements vscode.RenameProvider {
       return workspaceEdit;
     } catch (error) {
       Logger.error('Error during tag rename operation:', error);
-      throw new Error(`Failed to rename tag: ${error.message}`);
+      throw new Error(
+        `Failed to rename tag: ${error instanceof Error ? error.message : String(error)}`
+      );
     }
   }
 }

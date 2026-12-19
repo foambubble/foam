@@ -173,7 +173,7 @@ export function isMdDocument(document: TextDocument): boolean {
 }
 
 export function isVirtualWorkspace(): boolean {
-  return workspace.workspaceFolders.some(folder => {
+  return workspace.workspaceFolders!.some(folder => {
     const scheme = folder.uri.scheme;
     return scheme === 'vscode-remote' || scheme === 'vscode-vfs';
   });
@@ -356,20 +356,22 @@ export async function createMatcherAndDataStore(
   includePatterns: Map<string, string[]>;
   excludePatterns: Map<string, string[]>;
 }> {
+  const folders = workspace.workspaceFolders;
+  if (folders === undefined) {
+    throw new Error('An open folder or workspace is required');
+  }
   const includePatterns = new Map<string, string[]>();
   const excludePatterns = new Map<string, string[]>();
-  workspace.workspaceFolders.forEach(f => {
+  folders.forEach(f => {
     includePatterns.set(f.name, []);
     excludePatterns.set(f.name, []);
   });
 
   for (const include of includes) {
     const tokens = include.split('/');
-    const matchesFolder = workspace.workspaceFolders.find(
-      f => f.name === tokens[0]
-    );
+    const matchesFolder = folders.find(f => f.name === tokens[0]);
     if (matchesFolder) {
-      includePatterns.get(tokens[0]).push(tokens.slice(1).join('/'));
+      includePatterns.get(tokens[0])!.push(tokens.slice(1).join('/'));
     } else {
       for (const [, value] of includePatterns.entries()) {
         value.push(include);
@@ -379,11 +381,9 @@ export async function createMatcherAndDataStore(
 
   for (const exclude of excludes) {
     const tokens = exclude.split('/');
-    const matchesFolder = workspace.workspaceFolders.find(
-      f => f.name === tokens[0]
-    );
+    const matchesFolder = folders.find(f => f.name === tokens[0]);
     if (matchesFolder) {
-      excludePatterns.get(tokens[0]).push(tokens.slice(1).join('/'));
+      excludePatterns.get(tokens[0])!.push(tokens.slice(1).join('/'));
     } else {
       for (const [, value] of excludePatterns.entries()) {
         value.push(exclude);
@@ -395,9 +395,9 @@ export async function createMatcherAndDataStore(
     // Not `push(...uris)`: V8 overflows the call stack spreading ~125k arguments.
     const allFiles: Uri[] = [];
 
-    for (const folder of workspace.workspaceFolders) {
-      const folderIncludes = includePatterns.get(folder.name);
-      const folderExcludes = excludePatterns.get(folder.name);
+    for (const folder of folders) {
+      const folderIncludes = includePatterns.get(folder.name)!;
+      const folderExcludes = excludePatterns.get(folder.name)!;
       const excludePattern =
         folderExcludes.length > 0
           ? new RelativePattern(folder.uri, `{${folderExcludes.join(',')}}`)
@@ -473,10 +473,10 @@ export async function createMatcherAndDataStore(
     fileExists
   );
   const matcher = new GlobMatcher(
-    workspace.workspaceFolders.map(folder => ({
+    folders.map(folder => ({
       uri: fromVsCodeUri(folder.uri),
-      include: includePatterns.get(folder.name),
-      exclude: excludePatterns.get(folder.name),
+      include: includePatterns.get(folder.name)!,
+      exclude: excludePatterns.get(folder.name)!,
     }))
   );
 

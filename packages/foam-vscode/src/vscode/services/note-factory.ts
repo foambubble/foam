@@ -74,13 +74,15 @@ const createFnForOnRelativePathStrategy =
       default: {
         const newProposedPath =
           await askUserForFilepathConfirmation(existingFile);
-        return newProposedPath && existingFile.forPath(newProposedPath);
+        return newProposedPath
+          ? existingFile.forPath(newProposedPath)
+          : undefined;
       }
     }
   };
 
 const createFnForOnFileExistsStrategy =
-  (onFileExists: OnFileExistStrategy) =>
+  (onFileExists: OnFileExistStrategy | undefined) =>
   async (existingFile: URI, intent: NoteTargetIntent) => {
     if (typeof onFileExists === 'function') {
       return onFileExists(existingFile, intent);
@@ -112,7 +114,7 @@ const createFnForOnFileExistsStrategy =
 
 async function askForAnotherPath(existingFile: URI): Promise<URI | undefined> {
   const newProposedPath = await askUserForFilepathConfirmation(existingFile);
-  return newProposedPath && existingFile.forPath(newProposedPath);
+  return newProposedPath ? existingFile.forPath(newProposedPath) : undefined;
 }
 
 async function askUserForFilepathConfirmation(

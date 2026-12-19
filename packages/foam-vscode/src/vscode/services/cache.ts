@@ -85,7 +85,7 @@ export default class VsCodeBasedParserCache implements ParserCache {
   }
 
   private bucketUri(index: number): URI {
-    return this._cacheDir.joinPath(
+    return this._cacheDir!.joinPath(
       `bucket-${index.toString(16).padStart(2, '0')}.json`
     );
   }
@@ -128,7 +128,7 @@ export default class VsCodeBasedParserCache implements ParserCache {
     }
   }
 
-  get(uri: URI): ParserCacheEntry {
+  get(uri: URI): ParserCacheEntry | undefined {
     const result = this._cache.get(uri.toString());
     if (result) {
       return {

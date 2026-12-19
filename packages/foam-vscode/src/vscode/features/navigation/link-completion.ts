@@ -140,7 +140,9 @@ export class SectionCompletionProvider implements vscode.CompletionItemProvider<
       return getContentCacheFor(this.ws)
         .readAsMarkdown(item.resourceUri)
         .then(text => {
-          item.documentation = getNoteTooltip(text);
+          if (text !== null) {
+            item.documentation = getNoteTooltip(text);
+          }
           return item;
         });
     }
@@ -305,7 +307,9 @@ export class WikilinkCompletionProvider implements vscode.CompletionItemProvider
       return getContentCacheFor(this.ws)
         .readAsMarkdown(item.resourceUri)
         .then(text => {
-          item.documentation = getNoteTooltip(text);
+          if (text !== null) {
+            item.documentation = getNoteTooltip(text);
+          }
           return item;
         });
     }

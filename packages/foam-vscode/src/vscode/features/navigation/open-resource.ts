@@ -48,7 +48,7 @@ async function openResource(
 ) {
   args = args ?? {};
 
-  let item: { uri: URI } | null = null;
+  let item: { uri: URI } | null | undefined = null;
 
   if (args.uri) {
     const path = typeof args.uri === 'string' ? args.uri : args.uri.path;

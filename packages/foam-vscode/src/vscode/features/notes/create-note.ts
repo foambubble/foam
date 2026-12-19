@@ -86,7 +86,7 @@ export async function createNote(args: CreateNoteArgs, foam: Foam) {
       )
     : TriggerFactory.createCommandTrigger('foam-vscode.create-note');
 
-  let templateUri: URI;
+  let templateUri: URI | undefined;
   if (args.askForTemplate) {
     const selectedTemplate = await askUserForTemplate();
     if (selectedTemplate) {
@@ -100,7 +100,10 @@ export async function createNote(args: CreateNoteArgs, foam: Foam) {
       : await getDefaultTemplateUri();
   }
 
-  const templateLoader = new TemplateLoader(readFile, workspace.isTrusted);
+  const templateLoader = new TemplateLoader(
+    async uri => (await readFile(uri)) ?? '',
+    workspace.isTrusted
+  );
   let template: Template | undefined;
 
   try {
@@ -115,7 +118,7 @@ export async function createNote(args: CreateNoteArgs, foam: Foam) {
     }
   } catch (error) {
     throw new Error(
-      `Failed to load template (${templateUri}): ${error.message}`
+      `Failed to load template (${templateUri}): ${error instanceof Error ? error.message : String(error)}`
     );
   }
 
@@ -128,7 +131,7 @@ export async function createNote(args: CreateNoteArgs, foam: Foam) {
       ? undefined
       : typeof args.notePath !== 'string'
         ? args.notePath
-        : !notePathUri.isAbsolute()
+        : !notePathUri!.isAbsolute()
           ? notePathUri
           : args.sourceLink
             ? foam.workspace.resolveUri(args.notePath)

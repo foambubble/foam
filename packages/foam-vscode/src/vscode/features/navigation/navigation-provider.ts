@@ -23,6 +23,7 @@ import { commandAsURI } from '../../utils/commands';
 import { Location } from '@foam/core';
 import { fileExists, getFoamDocSelectors } from '../../services/editor';
 import { FoamTags } from '@foam/core';
+import { isSome } from '@foam/core';
 import { monitorFoamVsCodeConfig } from '../../config';
 
 export const CONFIG_FOOTNOTES_ENABLE = 'footnotes.enable';
@@ -136,7 +137,7 @@ export class NavigationProvider
   public async provideDefinition(
     document: vscode.TextDocument,
     position: vscode.Position
-  ): Promise<vscode.LocationLink[]> {
+  ): Promise<vscode.LocationLink[] | undefined> {
     const resource = this.parser.parse(
       fromVsCodeUri(document.uri),
       document.getText()
@@ -146,7 +147,7 @@ export class NavigationProvider
     );
     if (!targetLink) {
       if (!this.isFootnotesEnabled()) {
-        return;
+        return undefined;
       }
       const footnote = Footnote.findByPosition(resource, position);
       if (footnote?.definitionRange) {
@@ -163,17 +164,17 @@ export class NavigationProvider
           },
         ];
       }
-      return;
+      return undefined;
     }
 
     // VS Code's Markdown extension already defines a reference link; a second
     // definition would open a picker.
     if (ResourceLink.isResolvedReference(targetLink)) {
-      return;
+      return undefined;
     }
     const uri = this.workspace.resolveLink(resource, targetLink);
     if (targetLink.type === 'external') {
-      return;
+      return undefined;
     }
     if (uri.isPlaceholder()) {
       if (targetLink.type === 'link') {
@@ -194,7 +195,7 @@ export class NavigationProvider
           ];
         }
       }
-      return;
+      return undefined;
     }
 
     const targetResource = this.workspace.get(uri);
@@ -203,7 +204,7 @@ export class NavigationProvider
       targetResource?.type === 'attachment' ||
       targetResource?.type === 'image'
     ) {
-      return;
+      return undefined;
     }
 
     const fragmentRange = resolveFragmentRange(targetResource, uri.fragment);
@@ -358,7 +359,7 @@ export class NavigationProvider
           return documentLink;
         })
       )
-    ).filter(Boolean);
+    ).filter(isSome);
 
     const tags: vscode.DocumentLink[] = resource.tags.map(tag => {
       const command = {

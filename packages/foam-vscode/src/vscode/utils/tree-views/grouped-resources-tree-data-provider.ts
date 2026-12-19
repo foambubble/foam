@@ -60,7 +60,7 @@ export abstract class GroupedResourcesTreeDataProvider extends FolderTreeProvide
   valueToPath(value: URI) {
     const p = vscode.workspace.asRelativePath(
       value.path,
-      vscode.workspace.workspaceFolders.length > 1
+      vscode.workspace.workspaceFolders!.length > 1
     );
     if (this.groupBy.get() === 'folder') {
       const { dir, base } = path.parse(p);

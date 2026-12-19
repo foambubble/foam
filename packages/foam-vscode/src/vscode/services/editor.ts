@@ -40,9 +40,9 @@ export const FOAM_TOOLTIP_TRUSTED_COMMANDS = [
   'foam-vscode.create-note',
 ];
 
-export function getNoteTooltip(content: string): string {
+export function getNoteTooltip(content: string): MarkdownString {
   const strippedContent = stripFrontMatter(stripImages(content));
-  return formatMarkdownTooltip(strippedContent) as any;
+  return formatMarkdownTooltip(strippedContent);
 }
 
 export function formatMarkdownTooltip(content: string): MarkdownString {

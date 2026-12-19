@@ -50,9 +50,11 @@ export default async function activate(context: ExtensionContext) {
   const title = parseWhatsNewTitle(content);
   const message = title ? `What's new in Foam: ${title}` : "What's new in Foam";
 
-  window.showInformationMessage(message, 'Show me', 'Dismiss').then(choice => {
-    if (choice === 'Show me') {
-      showWhatsNew(context.extensionUri);
-    }
-  });
+  void window
+    .showInformationMessage(message, 'Show me', 'Dismiss')
+    .then(choice => {
+      if (choice === 'Show me') {
+        showWhatsNew(context.extensionUri);
+      }
+    });
 }

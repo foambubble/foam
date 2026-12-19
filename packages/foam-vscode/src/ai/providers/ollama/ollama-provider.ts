@@ -17,6 +17,8 @@ export const DEFAULT_OLLAMA_CONFIG: OllamaConfig = {
   timeout: 30000,
 };
 
+const MAX_INPUT_CHARS = 6000;
+
 export class OllamaEmbeddingProvider implements EmbeddingProvider {
   private config: OllamaConfig;
 
@@ -25,7 +27,7 @@ export class OllamaEmbeddingProvider implements EmbeddingProvider {
   }
 
   async embed(text: string): Promise<number[]> {
-    const input = text.substring(0, 6000).normalize();
+    const input = text.substring(0, MAX_INPUT_CHARS).normalize();
 
     try {
       const controller = new AbortController();

@@ -128,3 +128,19 @@ What keeps working, because the editor edits the same `TextDocument`: indexing,
 the graph, the Connections and Tags panels, backlinks, linting, link syncing on
 rename. The user docs describe the split: write and follow links in the text
 editor, read in the Markdown Editor.
+
+### From VS Code 1.142
+
+The finding above no longer holds in full. From 1.142 the Markdown Editor
+calls extension completion, rename and diagnostics. Hover, document links,
+definition on click and code actions still don't reach it, and
+`window.activeTextEditor` is still `undefined` there. Foam 0.48.0 adjusted
+completion for it: the follow-up cursor command no longer needs a text editor,
+and with `path` labels a note item carries a `filterText` that the editor's
+prefix filter matches. Neither has been tried in a real Markdown Editor, nor
+whether `]]` closes automatically there.
+
+Link clicks, in the editor and in the preview: VS Code looks up
+`[t](<note.md#My Section>)` by slug and opens the note at the top, while a slug
+link (`note.md#my-section`) reaches the heading. That is a VS Code bug; Foam
+writes the angle-bracket form when it converts a wikilink to a Markdown link.

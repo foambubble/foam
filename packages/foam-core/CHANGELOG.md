@@ -1,5 +1,16 @@
 # Change Log
 
+## 0.55.0
+
+### Minor Changes
+
+- `executeQuery`, `QueryResult` and `RenderDqlQueryOptions` no longer take a `trusted` option, which nothing read. `renderJsQuery` keeps it.
+
+### Patch Changes
+
+- A JavaScript template that throws something other than an `Error` now reports what it threw, instead of "undefined".
+- A query that filters on `$current` now shows no results when there is no current note, instead of every note.
+
 ## 0.54.0
 
 ### Minor Changes

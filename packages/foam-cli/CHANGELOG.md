@@ -1,5 +1,13 @@
 # Change Log
 
+## 0.49.1
+
+### Patch Changes
+
+- `foam query` is now counted in usage telemetry, like the other commands.
+- A JavaScript template that throws something other than an `Error` now reports what it threw, instead of "undefined".
+- A query that filters on `$current` now shows no results when there is no current note, instead of every note.
+
 ## 0.49.0
 
 ### Minor Changes

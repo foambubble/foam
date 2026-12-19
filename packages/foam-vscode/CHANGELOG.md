@@ -1,5 +1,16 @@
 # Change Log
 
+## 0.53.0
+
+### Minor Changes
+
+- Note embeds and the `body`, `content` and `section[...]` fields of Foam queries now work in VS Code Web and other virtual workspaces, where they used to show a "not supported" warning or come out empty. An embed shows "Loading…" until its note has been read.
+
+### Patch Changes
+
+- A JavaScript template that throws something other than an `Error` now reports what it threw, instead of "undefined".
+- A query that filters on `$current` now shows no results when there is no current note, instead of every note.
+
 ## 0.52.0
 
 ### Minor Changes

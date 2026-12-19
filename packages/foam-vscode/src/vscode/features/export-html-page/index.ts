@@ -87,7 +87,6 @@ async function runExportHtmlPage(foam: Foam): Promise<void> {
             return null;
           }
         },
-        readNote: uri => foam.services.dataStore.read(uri),
         onEmit: async (html: string) => {
           await fs.writeFile(savePath.toFsPath(), html, 'utf8');
         },

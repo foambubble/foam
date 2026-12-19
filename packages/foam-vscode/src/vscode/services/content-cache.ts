@@ -32,6 +32,14 @@ export class ContentCache implements IDisposable {
     ];
   }
 
+  /**
+   * The content `readAsMarkdown` cached for `uri`, without reading: `undefined`
+   * until a read has finished, and again once the workspace reports a change.
+   */
+  peek(uri: URI): string | undefined {
+    return this.cache.get(uri.toString())?.content;
+  }
+
   /** `null` when the resource can't be read. */
   readAsMarkdown(uri: URI): Promise<string | null> {
     if (uri.fragment) {

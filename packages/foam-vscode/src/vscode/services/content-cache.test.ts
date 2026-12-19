@@ -69,6 +69,27 @@ describe('ContentCache', () => {
     expect(lines).toEqual(['updated content']);
   });
 
+  it('peeks at the content of a resource only once it has been read', async () => {
+    const { dataStore, workspace, note } = createWorkspaceWithNote('line one');
+    const cache = new ContentCache(workspace);
+
+    expect(cache.peek(note.uri)).toBeUndefined();
+    await cache.readAsMarkdown(note.uri);
+
+    expect(cache.peek(note.uri)).toEqual('line one');
+    expect(dataStore.readCount).toEqual(1);
+  });
+
+  it('peeks at nothing once the resource is updated in the workspace', async () => {
+    const { workspace, note } = createWorkspaceWithNote('line one');
+    const cache = new ContentCache(workspace);
+    await cache.readAsMarkdown(note.uri);
+
+    workspace.set(createNoteFromMarkdown('/note-a.md', 'line two'));
+
+    expect(cache.peek(note.uri)).toBeUndefined();
+  });
+
   it('only reads from the workspace once for repeated reads', async () => {
     const { dataStore, workspace, note } = createWorkspaceWithNote();
     const cache = new ContentCache(workspace);

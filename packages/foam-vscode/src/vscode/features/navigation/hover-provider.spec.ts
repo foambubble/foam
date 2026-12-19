@@ -1,32 +1,15 @@
 import * as vscode from 'vscode';
 import { createMarkdownParser } from '@foam/core';
-import { MarkdownResourceProvider } from '@foam/core';
 import { FoamGraph } from '@foam/core';
-import { FoamWorkspace } from '@foam/core';
 import {
   cleanWorkspace,
   closeEditors,
   createFile,
+  createFileWorkspace,
   showInEditor,
 } from '../../../test/test-utils-vscode';
 import { toVsCodeUri } from '../../utils/vsc-utils';
 import { HoverProvider } from './hover-provider';
-import { readFileFromFs } from '../../../test/test-utils';
-import { FileDataStore } from '../../../test/test-datastore';
-
-// We can't use createTestWorkspace from /packages/foam-vscode/src/test/test-utils.ts
-// because we need a MarkdownResourceProvider with a real instance of FileDataStore.
-const createWorkspace = () => {
-  const dataStore = new FileDataStore(
-    readFileFromFs,
-    vscode.workspace.workspaceFolders![0].uri.fsPath
-  );
-  const parser = createMarkdownParser();
-  const resourceProvider = new MarkdownResourceProvider(dataStore, parser);
-  const workspace = new FoamWorkspace();
-  workspace.registerProvider(resourceProvider);
-  return workspace;
-};
 
 const getValue = (value: vscode.MarkdownString | vscode.MarkedString) =>
   value instanceof vscode.MarkdownString ? value.value : value;
@@ -51,7 +34,7 @@ describe('Hover provider', () => {
   describe('not returning hovers', () => {
     it('should not return hover content for empty documents', async () => {
       const { uri, content } = await createFile('');
-      const ws = createWorkspace().set(parser.parse(uri, content));
+      const ws = createFileWorkspace().set(parser.parse(uri, content));
       const graph = FoamGraph.fromWorkspace(ws);
       const provider = new HoverProvider(hoverEnabled, ws, graph, parser);
 
@@ -68,7 +51,7 @@ describe('Hover provider', () => {
       const { uri, content } = await createFile(
         'This is some content without links'
       );
-      const ws = createWorkspace().set(parser.parse(uri, content));
+      const ws = createFileWorkspace().set(parser.parse(uri, content));
       const graph = FoamGraph.fromWorkspace(ws);
 
       const provider = new HoverProvider(hoverEnabled, ws, graph, parser);
@@ -89,7 +72,7 @@ describe('Hover provider', () => {
       );
       const noteA = parser.parse(fileA.uri, fileA.content);
       const noteB = parser.parse(fileB.uri, fileB.content);
-      const ws = createWorkspace().set(noteA).set(noteB);
+      const ws = createFileWorkspace().set(noteA).set(noteB);
       const graph = FoamGraph.fromWorkspace(ws);
 
       const provider = new HoverProvider(hoverEnabled, ws, graph, parser);
@@ -107,7 +90,7 @@ describe('Hover provider', () => {
         `this is a link to [[a placeholder]] end of the line.`
       );
       const noteA = parser.parse(fileA.uri, fileA.content);
-      const ws = createWorkspace().set(noteA);
+      const ws = createFileWorkspace().set(noteA);
       const graph = FoamGraph.fromWorkspace(ws);
 
       const provider = new HoverProvider(hoverEnabled, ws, graph, parser);
@@ -128,7 +111,7 @@ describe('Hover provider', () => {
       const noteA = parser.parse(fileA.uri, fileA.content);
       const noteB = parser.parse(fileB.uri, fileB.content);
 
-      const ws = createWorkspace().set(noteA).set(noteB);
+      const ws = createFileWorkspace().set(noteA).set(noteB);
       const graph = FoamGraph.fromWorkspace(ws);
 
       const { doc } = await showInEditor(noteA.uri);
@@ -157,7 +140,7 @@ describe('Hover provider', () => {
       const noteA = parser.parse(fileA.uri, fileA.content);
       const noteB = parser.parse(fileB.uri, fileB.content);
 
-      const ws = createWorkspace().set(noteA).set(noteB);
+      const ws = createFileWorkspace().set(noteA).set(noteB);
       const graph = FoamGraph.fromWorkspace(ws);
 
       const { doc } = await showInEditor(noteA.uri);
@@ -181,7 +164,7 @@ describe('Hover provider', () => {
       );
       const noteA = parser.parse(fileA.uri, fileA.content);
       const noteB = parser.parse(fileB.uri, fileB.content);
-      const ws = createWorkspace().set(noteA).set(noteB);
+      const ws = createFileWorkspace().set(noteA).set(noteB);
       const graph = FoamGraph.fromWorkspace(ws);
 
       const { doc } = await showInEditor(noteA.uri);
@@ -209,7 +192,7 @@ The content of file B`);
       );
       const noteA = parser.parse(fileA.uri, fileA.content);
       const noteB = parser.parse(fileB.uri, fileB.content);
-      const ws = createWorkspace().set(noteA).set(noteB);
+      const ws = createFileWorkspace().set(noteA).set(noteB);
       const graph = FoamGraph.fromWorkspace(ws);
 
       const { doc } = await showInEditor(noteA.uri);
@@ -229,7 +212,9 @@ The content of file B`);
     it('should not include references if there are none', async () => {
       const fileA = await createFile(`This is some [[wikilink]]`);
 
-      const ws = createWorkspace().set(parser.parse(fileA.uri, fileA.content));
+      const ws = createFileWorkspace().set(
+        parser.parse(fileA.uri, fileA.content)
+      );
       const graph = FoamGraph.fromWorkspace(ws);
 
       const { doc } = await showInEditor(fileA.uri);
@@ -255,7 +240,7 @@ The content of file B`);
       );
       const fileC = await createFile(`Here is a wikilink to [[${fileA.name}]]`);
 
-      const ws = createWorkspace()
+      const ws = createFileWorkspace()
         .set(parser.parse(fileA.uri, fileA.content))
         .set(parser.parse(fileB.uri, fileB.content))
         .set(parser.parse(fileC.uri, fileC.content));
@@ -284,7 +269,7 @@ The content of file B`);
         `This note is linked to [[${fileA.name}]] twice, here is the second: [[${fileA.name}]]`
       );
 
-      const ws = createWorkspace()
+      const ws = createFileWorkspace()
         .set(parser.parse(fileA.uri, fileA.content))
         .set(parser.parse(fileB.uri, fileB.content))
         .set(parser.parse(fileC.uri, fileC.content));
@@ -308,7 +293,7 @@ The content of file B`);
       const fileB = await createFile(`More content to a [[placeholder]]`);
       const fileC = await createFile(`Yet more content to a [[placeholder]]`);
 
-      const ws = createWorkspace()
+      const ws = createFileWorkspace()
         .set(parser.parse(fileA.uri, fileA.content))
         .set(parser.parse(fileB.uri, fileB.content))
         .set(parser.parse(fileC.uri, fileC.content));

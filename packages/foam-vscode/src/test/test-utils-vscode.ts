@@ -13,6 +13,8 @@ import { Resource } from '@foam/core';
 import { randomString, wait } from './test-utils';
 import { Foam } from '@foam/core';
 import { FoamWorkspace } from '@foam/core';
+import { MarkdownResourceProvider, createMarkdownParser } from '@foam/core';
+import { FileDataStore } from './test-datastore';
 
 Logger.setLevel('error');
 
@@ -195,6 +197,24 @@ const decoder = new TextDecoder('utf-8');
 export const readFile = async (uri: URI) => {
   const content = await vscode.workspace.fs.readFile(toVsCodeUri(uri));
   return decoder.decode(content);
+};
+
+/**
+ * A workspace that reads its notes from the files of the VS Code test
+ * workspace, as Foam's own workspace does. Starts with no notes.
+ */
+export const createFileWorkspace = (roots: URI[] = []) => {
+  const workspace = new FoamWorkspace(roots);
+  workspace.registerProvider(
+    new MarkdownResourceProvider(
+      new FileDataStore(
+        readFile,
+        vscode.workspace.workspaceFolders![0].uri.fsPath
+      ),
+      createMarkdownParser()
+    )
+  );
+  return workspace;
 };
 
 export const createNote = (r: Resource) => {

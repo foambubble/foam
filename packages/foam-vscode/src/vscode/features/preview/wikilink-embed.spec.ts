@@ -7,7 +7,8 @@ import { createRenderContext } from '@foam/core';
 import {
   createFile,
   deleteFile,
-  readFile,
+  createFileWorkspace,
+  getUriInWorkspace,
   withModifiedFoamConfiguration,
 } from '../../../test/test-utils-vscode';
 import { readSourceFromFs, waitForExpect } from '../../../test/test-utils';
@@ -765,7 +766,7 @@ async function extendAsPreview(
   md: MarkdownIt,
   notes: { uri: URI; content: string }[]
 ): Promise<{ workspace: FoamWorkspace; dispose: () => void }> {
-  const workspace = new FoamWorkspace([notes[0].uri.getDirectory()]);
+  const workspace = createFileWorkspace([notes[0].uri.getDirectory()]);
   for (const note of notes) {
     workspace.set(parser.parse(note.uri, note.content));
   }
@@ -776,7 +777,7 @@ async function extendAsPreview(
     Promise.resolve({
       workspace,
       graph,
-      services: { parser, dataStore: { read: readFile } },
+      services: { parser },
     } as Foam)
   );
   preview.extendMarkdownIt(md);
@@ -1002,6 +1003,36 @@ describe('Embedded notes in the VS Code preview', () => {
     } finally {
       dispose();
       await deleteFile(note);
+    }
+  });
+
+  it('reads an embedded note it could not read again once the workspace updates it', async () => {
+    const uri = getUriInWorkspace('preview-engine', 'late.md');
+    const md = MarkdownIt({ html: true });
+    const { workspace, dispose } = await extendAsPreview(md, [
+      { uri, content: 'Late text' },
+    ]);
+    try {
+      await withModifiedFoamConfiguration(
+        CONFIG_EMBED_NOTE_TYPE,
+        'full-inline',
+        async () => {
+          await waitForExpect(() => {
+            expect(md.render('Before ![[late]]')).toBe('<p>Before </p>\n');
+          });
+          const note = await createFile('Late text', [
+            'preview-engine',
+            'late.md',
+          ]);
+          workspace.set(parser.parse(note.uri, note.content));
+          await waitForExpect(() => {
+            expect(md.render('![[late]]')).toContain('Late text');
+          });
+        }
+      );
+    } finally {
+      dispose();
+      await deleteFile(uri);
     }
   });
 });

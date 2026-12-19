@@ -1,18 +1,13 @@
 /* @unit-ready */
 import * as vscode from 'vscode';
 import MarkdownIt from 'markdown-it';
-import {
-  Foam,
-  FoamGraph,
-  FoamWorkspace,
-  createMarkdownParser,
-} from '@foam/core';
+import { Foam, FoamGraph, createMarkdownParser } from '@foam/core';
 import activate from './index';
 import { CONFIG_EMBED_NOTE_TYPE } from './wikilink-embed';
 import {
   createFile,
   deleteFile,
-  readFile,
+  createFileWorkspace,
   withModifiedFoamConfiguration,
 } from '../../../test/test-utils-vscode';
 import { waitForExpect } from '../../../test/test-utils';
@@ -31,7 +26,7 @@ async function expectPreview(
   expectations: (html: string) => void
 ): Promise<void> {
   const note = await createFile(MATH_NOTE, ['embed-math', 'formulas.md']);
-  const workspace = new FoamWorkspace().set(
+  const workspace = createFileWorkspace().set(
     parser.parse(note.uri, note.content)
   );
   const graph = FoamGraph.fromWorkspace(workspace);
@@ -42,7 +37,7 @@ async function expectPreview(
       Promise.resolve({
         workspace,
         graph,
-        services: { parser, dataStore: { read: readFile } },
+        services: { parser },
       } as Foam)
     );
     await withModifiedFoamConfiguration(

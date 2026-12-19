@@ -13,6 +13,7 @@ import {
 } from '@foam/core';
 import { createFoamMarkdownIt } from '../preview/foam-markdown-it';
 import { SourceCache } from '../preview/source-cache';
+import { getContentCacheFor } from '../../services/content-cache';
 import { createHtmlPageLinkResolver } from './link-resolver';
 import { collectInReportBacklinks } from './backlinks';
 import { commonPathBase, slugForUri } from './slug';
@@ -25,9 +26,6 @@ import { installTableWrapping } from './wrap-tables';
 
 /** Returns `null` when the attachment can't be read; it is then not inlined. */
 export type AttachmentReader = (uri: URI) => Promise<Buffer | null>;
-
-/** Returns `null` when the note can't be read. */
-export type NoteReader = (uri: URI) => Promise<string | null>;
 
 /**
  * How a markdown link to a workspace attachment renders:
@@ -51,8 +49,6 @@ export interface RenderReportOptions {
   generatedAt: Date;
   /** Resolves an attachment URI to bytes; returns null to leave the src alone. */
   readAttachment: AttachmentReader;
-  /** Reads the notes that embeds and foam-query source fields show. */
-  readNote: NoteReader;
   /** How markdown links to attachments render. Defaults to `'ignore'`. */
   attachmentLinks?: AttachmentLinkMode;
 }
@@ -78,7 +74,6 @@ export async function renderReport(
     title,
     generatedAt,
     readAttachment,
-    readNote,
     attachmentLinks = 'ignore',
   } = options;
 
@@ -114,7 +109,7 @@ export async function renderReport(
 
   const renderContext = createRenderContext();
   const attachmentHref = buildAttachmentHrefResolver(attachmentLinks);
-  const sources = new SourceCache(readNote);
+  const sources = new SourceCache(getContentCacheFor(workspace));
   const md = createFoamMarkdownIt({
     workspace,
     graph,
@@ -150,30 +145,25 @@ export async function renderReport(
     ],
   });
 
-  const renderNotes = (): RenderedNote[] => {
-    const rendered: RenderedNote[] = [];
-    for (const uri of noteUris) {
-      const resource = workspace.find(uri);
-      if (!resource) continue;
-      currentResource = resource;
-      const markdown = noteContent.get(uri.toString()) ?? '';
-      const bodyHtml = md.render(markdown);
-      const previewHtml = bodyHtml;
-      rendered.push({
-        uri,
-        resource,
-        slug: slugFor(uri),
-        bodyHtml,
-        previewHtml,
-      });
+  const rendered: RenderedNote[] = [];
+  for (const uri of noteUris) {
+    const resource = workspace.find(uri);
+    if (!resource) continue;
+    currentResource = resource;
+    const markdown = noteContent.get(uri.toString()) ?? '';
+    let bodyHtml = md.render(markdown);
+    while (sources.isLoading) {
+      await sources.loaded();
+      bodyHtml = md.render(markdown);
     }
-    return rendered;
-  };
-
-  let rendered = renderNotes();
-  while (sources.isLoading) {
-    await sources.loaded();
-    rendered = renderNotes();
+    const previewHtml = bodyHtml;
+    rendered.push({
+      uri,
+      resource,
+      slug: slugFor(uri),
+      bodyHtml,
+      previewHtml,
+    });
   }
 
   const tocHtml = renderToc(rendered);

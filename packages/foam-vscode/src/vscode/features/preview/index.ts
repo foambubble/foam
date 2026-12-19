@@ -8,6 +8,7 @@ import { createVsCodeLinkResolver } from './link-resolvers';
 import { getFoamVsCodeConfig } from '../../config';
 import { CONFIG_EMBED_NOTE_TYPE } from './wikilink-embed';
 import { SourceCache } from './source-cache';
+import { getContentCacheFor } from '../../services/content-cache';
 import { CONFIG_FOOTNOTES_ENABLE } from '../navigation/navigation-provider';
 
 export default async function activate(
@@ -15,7 +16,7 @@ export default async function activate(
   foamPromise: Promise<Foam>
 ) {
   const foam = await foamPromise;
-  const sources = new SourceCache(uri => foam.services.dataStore.read(uri));
+  const sources = new SourceCache(getContentCacheFor(foam.workspace));
   const refresh = () =>
     vscode.commands.executeCommand('markdown.preview.refresh');
 
@@ -24,11 +25,11 @@ export default async function activate(
     sources.onDidLoad(refresh),
     foam.workspace.onDidAdd(refresh),
     foam.workspace.onDidUpdate(({ old }) => {
-      sources.delete(old.uri);
+      sources.forget(old.uri);
       return refresh();
     }),
     foam.workspace.onDidDelete(resource => {
-      sources.delete(resource.uri);
+      sources.forget(resource.uri);
       return refresh();
     })
   );

@@ -1,11 +1,33 @@
-import { URI } from '@foam/core';
+import { URI, createMarkdownParser } from '@foam/core';
+import {
+  createTestWorkspace,
+  InMemoryDataStore,
+} from '../../../test/test-utils';
+import { ContentCache } from '../../services/content-cache';
 import { SourceCache } from './source-cache';
 
 describe('SourceCache', () => {
-  const a = URI.parse('vscode-vfs://github/foambubble/notes/a.md', null);
-  const b = URI.parse('vscode-vfs://github/foambubble/notes/b.md', null);
+  const root = URI.parse('vscode-vfs://github/foambubble/notes', null);
+  const a = root.joinPath('a.md');
+  const b = root.joinPath('b.md');
+  const parser = createMarkdownParser();
 
   const settle = () => new Promise(resolve => setTimeout(resolve));
+
+  const sourcesReading = (read: (uri: URI) => Promise<string | null>) => {
+    class ReadingDataStore extends InMemoryDataStore {
+      read(uri: URI) {
+        return read(uri);
+      }
+    }
+    const workspace = createTestWorkspace([root], new ReadingDataStore())
+      .set(parser.parse(a, ''))
+      .set(parser.parse(b, ''));
+    return {
+      workspace,
+      sources: new SourceCache(new ContentCache(workspace)),
+    };
+  };
 
   const manualReads = () => {
     const pending: ((text: string | null) => void)[] = [];
@@ -15,47 +37,47 @@ describe('SourceCache', () => {
   };
 
   it('returns undefined until the text is read, then the text', async () => {
-    const cache = new SourceCache(async uri => `text of ${uri.path}`);
+    const { sources } = sourcesReading(async uri => `text of ${uri.path}`);
 
-    expect(cache.read(a)).toBeUndefined();
-    expect(cache.isLoading).toBe(true);
-    await cache.loaded();
+    expect(sources.read(a)).toBeUndefined();
+    expect(sources.isLoading).toBe(true);
+    await sources.loaded();
 
-    expect(cache.isLoading).toBe(false);
-    expect(cache.read(a)).toBe('text of /foambubble/notes/a.md');
+    expect(sources.isLoading).toBe(false);
+    expect(sources.read(a)).toBe('text of /foambubble/notes/a.md');
   });
 
   it('reads each note once', async () => {
     const read = vi.fn(async () => 'text');
-    const cache = new SourceCache(read);
+    const { sources } = sourcesReading(read);
 
-    cache.read(a);
-    cache.read(a);
-    await cache.loaded();
-    cache.read(a);
+    sources.read(a);
+    sources.read(a);
+    await sources.loaded();
+    sources.read(a);
 
     expect(read).toHaveBeenCalledTimes(1);
   });
 
   it('remembers a failed read as null', async () => {
     const read = vi.fn(async () => null);
-    const cache = new SourceCache(read);
+    const { sources } = sourcesReading(read);
 
-    cache.read(a);
-    await cache.loaded();
+    sources.read(a);
+    await sources.loaded();
 
-    expect(cache.read(a)).toBeNull();
+    expect(sources.read(a)).toBeNull();
     expect(read).toHaveBeenCalledTimes(1);
   });
 
   it('fires onDidLoad once, when no read is left in flight', async () => {
     const { pending, read } = manualReads();
-    const cache = new SourceCache(read);
+    const { sources } = sourcesReading(read);
     const onDidLoad = vi.fn();
-    cache.onDidLoad(onDidLoad);
+    sources.onDidLoad(onDidLoad);
 
-    cache.read(a);
-    cache.read(b);
+    sources.read(a);
+    sources.read(b);
     pending[0]('a');
     await settle();
     expect(onDidLoad).not.toHaveBeenCalled();
@@ -65,30 +87,45 @@ describe('SourceCache', () => {
     expect(onDidLoad).toHaveBeenCalledTimes(1);
   });
 
-  it('reads a note again after it is deleted', async () => {
+  it('reads a note again once the workspace updates it', async () => {
     let version = 0;
-    const cache = new SourceCache(async () => `version ${++version}`);
+    const { workspace, sources } = sourcesReading(
+      async () => `version ${++version}`
+    );
 
-    cache.read(a);
-    await cache.loaded();
-    cache.delete(a);
+    sources.read(a);
+    await sources.loaded();
+    workspace.set(parser.parse(a, 'changed'));
 
-    expect(cache.read(a)).toBeUndefined();
-    await cache.loaded();
-    expect(cache.read(a)).toBe('version 2');
+    expect(sources.read(a)).toBeUndefined();
+    await sources.loaded();
+    expect(sources.read(a)).toBe('version 2');
   });
 
-  it('drops a read that finishes after its note was deleted', async () => {
-    const { pending, read } = manualReads();
-    const cache = new SourceCache(read);
+  it('reads a note again once its failed read is forgotten', async () => {
+    const read = vi.fn(async () => null);
+    const { sources } = sourcesReading(read);
 
-    cache.read(a);
-    cache.delete(a);
-    cache.read(a);
+    sources.read(a);
+    await sources.loaded();
+    sources.forget(a);
+
+    expect(sources.read(a)).toBeUndefined();
+    expect(read).toHaveBeenCalledTimes(2);
+  });
+
+  it('drops a read that finishes after its note changed', async () => {
+    const { pending, read } = manualReads();
+    const { workspace, sources } = sourcesReading(read);
+
+    sources.read(a);
+    workspace.set(parser.parse(a, 'changed'));
+    sources.forget(a);
+    sources.read(a);
     pending[1]('new');
     pending[0]('old');
     await settle();
 
-    expect(cache.read(a)).toBe('new');
+    expect(sources.read(a)).toBe('new');
   });
 });

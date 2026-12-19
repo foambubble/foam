@@ -65,12 +65,6 @@ describe('note text in embeds and source fields', () => {
     );
     expect(html).toContain('Text of a note on a remote file system');
   });
-
-  it('leaves the embed empty while the text is not available yet', () => {
-    const html = build(() => undefined).render('Before\n\n![[child]]');
-    expect(html).toContain('Before');
-    expect(html).not.toContain('Child');
-  });
 });
 
 describe('heading text seen by the VS Code outline', () => {

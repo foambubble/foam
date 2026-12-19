@@ -11,6 +11,7 @@ import {
 } from './wikilink-embed';
 import {
   FoamWorkspace,
+  SourceReader,
   URI,
   createMarkdownParser,
   createRenderContext,
@@ -561,7 +562,11 @@ describe('Wikilink Note Embedding', () => {
   // Renders `input` through the embed plugin, with `source` as the text of
   // `Child.md`. The default embed type is content-inline; an explicit
   // modifier in `input` (e.g. `full-inline![[Child]]`) overrides it.
-  function renderChildEmbed(source: string, input: string): string {
+  function renderChildEmbed(
+    source: string,
+    input: string,
+    readSource: SourceReader = () => source
+  ): string {
     const uri = URI.file('/notes/Child.md');
     const parser = createMarkdownParser();
     const ws = new FoamWorkspace([URI.file('/notes')]).set(
@@ -569,11 +574,48 @@ describe('Wikilink Note Embedding', () => {
     );
     const md = markdownItWikilinkEmbed(MarkdownIt({ html: true }), ws, parser, {
       renderContext: createRenderContext(),
-      readSource: () => source,
+      readSource,
       getEmbedNoteType: () => 'content-inline',
     });
     return md.render(input);
   }
+
+  describe('an embedded note whose text is not read yet', () => {
+    const notReadYet = () => undefined;
+
+    it('shows a loading placeholder in the card', () => {
+      const html = renderChildEmbed(
+        '# Child\n\nBody',
+        'full-card![[Child]]',
+        notReadYet
+      );
+      expect(html).toContain('embed-container-note');
+      expect(html).toContain('foam-embed-loading');
+      expect(html).toContain('Loading…');
+      expect(html).not.toContain('Body');
+    });
+
+    it('shows a loading placeholder inline', () => {
+      const html = renderChildEmbed(
+        '# Child\n\nBody',
+        'full-inline![[Child]]',
+        notReadYet
+      );
+      expect(html).not.toContain('embed-container-note');
+      expect(html).toContain('Loading…');
+    });
+
+    it('embeds as nothing once the read has failed', () => {
+      const html = renderChildEmbed(
+        '# Child\n\nBody',
+        'Before\n\nfull-card![[Child]]',
+        () => null
+      );
+      expect(html).toContain('Before');
+      expect(html).not.toContain('embed-container-note');
+      expect(html).not.toContain('Loading…');
+    });
+  });
 
   describe('frontmatter in embedded notes', () => {
     it('is hidden when embedding the whole note', () => {

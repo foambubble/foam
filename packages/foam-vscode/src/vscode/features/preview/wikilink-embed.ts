@@ -19,6 +19,7 @@ export const WIKILINK_EMBED_REGEX =
 export const WIKILINK_EMBED_REGEX_GROUPS =
   /((?:\w+)|(?:(?:\w+)-(?:\w+)))?!\[\[([^|[\]]+?)(\|[^[\]]+?)?\]\]/;
 export const CONFIG_EMBED_NOTE_TYPE = 'preview.embedNoteType';
+const LOADING_PLACEHOLDER = '<span class="foam-embed-loading">Loading…</span>';
 
 /**
  * Pass the same `renderContext` into `markdownItFoamQuery`, or embed↔query
@@ -32,8 +33,9 @@ export interface WikilinkEmbedOptions {
   createInnerMd?: () => markdownit;
   renderContext: RenderContext;
   /**
-   * Returns the text of an embedded note. A note without text, including one
-   * not available yet, embeds as nothing.
+   * Returns the text of an embedded note: `undefined` while it isn't available
+   * yet, which embeds a loading placeholder, and `null` for a note without
+   * text, which embeds as nothing.
    */
   readSource: SourceReader;
   /**
@@ -176,7 +178,7 @@ function getNoteContent(
   switch (includedNote.type) {
     case 'note': {
       const noteText = readSource(includedNote.uri.asPlain());
-      if (isNone(noteText)) {
+      if (noteText === null) {
         return null;
       }
       const { noteScope, noteStyle } = retrieveNoteConfig(
@@ -191,12 +193,15 @@ function getNoteContent(
             ? inlineFormatter
             : cardFormatter;
 
-      content = withLinksRelativeToWorkspaceRoot(
-        includedNote.uri,
-        extractNoteText(includedNote, noteText, noteScope === 'content'),
-        parser,
-        workspace
-      );
+      content =
+        noteText === undefined
+          ? LOADING_PLACEHOLDER
+          : withLinksRelativeToWorkspaceRoot(
+              includedNote.uri,
+              extractNoteText(includedNote, noteText, noteScope === 'content'),
+              parser,
+              workspace
+            );
       toRender = formatter(content, md);
       break;
     }

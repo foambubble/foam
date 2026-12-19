@@ -44,6 +44,11 @@
   font-size: var(--markdown-font-size, 14px);
 }
 
+.foam-embed-loading {
+  color: var(--vscode-descriptionForeground);
+  font-style: italic;
+}
+
 .embed-container-attachment {
   padding: 0.25em;
   margin: 1.5em 0;

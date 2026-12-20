@@ -159,6 +159,12 @@ function reviewRules(specDir: string): string[] {
     `and documentation that explains the implementation rather than showing`,
     `someone how to use the feature.`,
     ``,
+    `Report a closed set of values (enum members, words a user may write,`,
+    `setting or command names) written out by hand in help text, a schema,`,
+    `a message or a picker, even when it agrees with its definition today.`,
+    `Where a copy can't import the definition (package.json, docs), a test`,
+    `should tie the two, as settings-defaults.test.ts does.`,
+    ``,
     `Tier each finding. Reserve ${BLOCKING_TIER} for broken behaviour, a missing`,
     `or weakened test for an acceptance criterion, a leak, or a breach of the`,
     `repo's conventions. Everything else is SHOULD or NIT. An empty list is a`,
@@ -222,5 +228,8 @@ export function coldBrief({ specDir }: { specDir: string }): string {
     `go to the maintainer, not to the author.`,
     ``,
     ...reviewRules(specDir),
+    ``,
+    `Put the clients side by side (CLI, MCP, VS Code): report what each`,
+    `builds for itself that another also builds.`,
   ].join('\n');
 }

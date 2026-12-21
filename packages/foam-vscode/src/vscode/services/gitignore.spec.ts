@@ -45,6 +45,8 @@ describe('gitignored files in the workspace', () => {
     const visible = await createFile('# Visible\n\n[[hidden]]\n', [
       'visible.md',
     ]);
+    const hiddenAttachment = await createFile('', ['generated', 'hidden.pdf']);
+    const visibleAttachment = await createFile('', ['visible.pdf']);
     try {
       await withModifiedConfiguration(
         'explorer.excludeGitIgnore',
@@ -54,6 +56,8 @@ describe('gitignored files in the workspace', () => {
           try {
             expect(foam.workspace.find(hidden.uri)).toBeNull();
             expect(foam.workspace.find(visible.uri)).not.toBeNull();
+            expect(foam.workspace.find(hiddenAttachment.uri)).toBeNull();
+            expect(foam.workspace.find(visibleAttachment.uri)).not.toBeNull();
             expect(
               foam.graph
                 .getLinks(visible.uri)

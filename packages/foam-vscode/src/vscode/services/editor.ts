@@ -17,7 +17,7 @@ import {
 import { getExcerpt, stripFrontMatter, stripImages } from '@foam/core';
 import { isSome } from '@foam/core';
 import { fromVsCodeUri, toVsCodeUri } from '../utils/vsc-utils';
-import { asAbsoluteUri, FoamWorkspace, URI } from '@foam/core';
+import { asAbsoluteUri, Config, FoamWorkspace, URI } from '@foam/core';
 import { getFoamVsCodeConfig } from '../config';
 import { readGitignoreFiles } from './gitignore';
 import {
@@ -485,4 +485,17 @@ export async function createMatcherAndDataStore(
   );
 
   return { matcher, dataStore, includePatterns, excludePatterns };
+}
+
+/**
+ * The matcher and data store for the files Foam loads: what
+ * `foam.files.include` and `foam.files.exclude` select, less what `.gitignore`
+ * files ignore while `explorer.excludeGitIgnore` is on.
+ */
+export function createMatcherAndDataStoreFromSettings() {
+  return createMatcherAndDataStore(
+    Config.getFilesInclude(),
+    Config.getFilesExclude(),
+    Config.getExcludeGitIgnore()
+  );
 }

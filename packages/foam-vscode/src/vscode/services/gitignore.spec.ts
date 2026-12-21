@@ -12,17 +12,13 @@ import {
 } from '../../test/test-utils-vscode';
 import { fromVsCodeUri, toVsCodeUri } from '../utils/vsc-utils';
 import { WikilinkCompletionProvider } from '../features/navigation/link-completion';
-import { createMatcherAndDataStore } from './editor';
-import { promptReloadOnGitignoreChange } from './gitignore';
+import { createMatcherAndDataStoreFromSettings } from './editor';
 
-const askedToReload = expect.stringMatching(/Reload the window/);
+const askedToReloadForGitignore = expect.stringMatching(/updated \.gitignore/);
+const askedToReloadForSettings = expect.stringMatching(/updated settings/);
 
-async function loadFoam(excludeGitIgnore: boolean): Promise<Foam> {
-  const { matcher, dataStore } = await createMatcherAndDataStore(
-    ['**/*'],
-    [],
-    excludeGitIgnore
-  );
+async function loadFoam(): Promise<Foam> {
+  const { matcher, dataStore } = await createMatcherAndDataStoreFromSettings();
   return bootstrap({
     roots: vscode.workspace.workspaceFolders!.map(f => fromVsCodeUri(f.uri)),
     matcher,
@@ -49,18 +45,33 @@ describe('gitignored files in the workspace', () => {
     const visible = await createFile('# Visible\n\n[[hidden]]\n', [
       'visible.md',
     ]);
-    const foam = await loadFoam(true);
     try {
-      expect(foam.workspace.find(hidden.uri)).toBeNull();
-      expect(foam.workspace.find(visible.uri)).not.toBeNull();
-      expect(
-        foam.graph.getLinks(visible.uri).map(l => l.target.isPlaceholder())
-      ).toEqual([true]);
-      const notes = await notesOfferedAfterBrackets(foam);
-      expect(notes.some(item => foundByTyping(item, 'visible'))).toBe(true);
-      expect(notes.some(item => foundByTyping(item, 'hidden'))).toBe(false);
+      await withModifiedConfiguration(
+        'explorer.excludeGitIgnore',
+        true,
+        async () => {
+          const foam = await loadFoam();
+          try {
+            expect(foam.workspace.find(hidden.uri)).toBeNull();
+            expect(foam.workspace.find(visible.uri)).not.toBeNull();
+            expect(
+              foam.graph
+                .getLinks(visible.uri)
+                .map(l => l.target.isPlaceholder())
+            ).toEqual([true]);
+            const notes = await notesOfferedAfterBrackets(foam);
+            expect(notes.some(item => foundByTyping(item, 'visible'))).toBe(
+              true
+            );
+            expect(notes.some(item => foundByTyping(item, 'hidden'))).toBe(
+              false
+            );
+          } finally {
+            foam.dispose();
+          }
+        }
+      );
     } finally {
-      foam.dispose();
       await closeEditors();
       await cleanWorkspace();
     }
@@ -69,7 +80,7 @@ describe('gitignored files in the workspace', () => {
   it('keeps them when explorer.excludeGitIgnore is off', async () => {
     await createFile('generated/\n', ['.gitignore']);
     const hidden = await createFile('# Hidden', ['generated', 'hidden.md']);
-    const foam = await loadFoam(false);
+    const foam = await loadFoam();
     try {
       expect(foam.workspace.find(hidden.uri)).not.toBeNull();
       const notes = await notesOfferedAfterBrackets(foam);
@@ -84,34 +95,67 @@ describe('gitignored files in the workspace', () => {
 
 describe('reloading after a gitignore change', () => {
   it('asks to reload the window when a .gitignore is created, changed or deleted', async () => {
-    const info = vi.spyOn(vscode.window, 'showInformationMessage');
-    const watcher = promptReloadOnGitignoreChange();
+    await getFoamFromVSCode();
     try {
-      const gitignore = await createFile('a.md\n', ['.gitignore']);
-      await waitForExpect(
-        () => expect(info).toHaveBeenCalledWith(askedToReload),
-        5000
-      );
+      await withModifiedConfiguration(
+        'explorer.excludeGitIgnore',
+        true,
+        async () => {
+          const info = vi.spyOn(vscode.window, 'showInformationMessage');
+          try {
+            const gitignore = await createFile('a.md\n', ['.gitignore']);
+            await waitForExpect(
+              () =>
+                expect(info).toHaveBeenCalledWith(askedToReloadForGitignore),
+              5000
+            );
 
-      info.mockClear();
-      await vscode.workspace.fs.writeFile(
-        toVsCodeUri(gitignore.uri),
-        new TextEncoder().encode('b.md\n')
-      );
-      await waitForExpect(
-        () => expect(info).toHaveBeenCalledWith(askedToReload),
-        5000
-      );
+            info.mockClear();
+            await vscode.workspace.fs.writeFile(
+              toVsCodeUri(gitignore.uri),
+              new TextEncoder().encode('b.md\n')
+            );
+            await waitForExpect(
+              () =>
+                expect(info).toHaveBeenCalledWith(askedToReloadForGitignore),
+              5000
+            );
 
-      info.mockClear();
-      await vscode.workspace.fs.delete(toVsCodeUri(gitignore.uri));
-      await waitForExpect(
-        () => expect(info).toHaveBeenCalledWith(askedToReload),
-        5000
+            info.mockClear();
+            await vscode.workspace.fs.delete(toVsCodeUri(gitignore.uri));
+            await waitForExpect(
+              () =>
+                expect(info).toHaveBeenCalledWith(askedToReloadForGitignore),
+              5000
+            );
+          } finally {
+            info.mockRestore();
+          }
+        }
       );
     } finally {
-      watcher.dispose();
-      info.mockRestore();
+      await cleanWorkspace();
+    }
+  });
+
+  it('says nothing about a .gitignore in a folder foam.files.exclude leaves out', async () => {
+    await getFoamFromVSCode();
+    try {
+      await withModifiedConfiguration(
+        'explorer.excludeGitIgnore',
+        true,
+        async () => {
+          const info = vi.spyOn(vscode.window, 'showInformationMessage');
+          try {
+            await createFile('*\n', ['node_modules', 'pkg', '.gitignore']);
+            await wait(1500);
+            expect(info).not.toHaveBeenCalledWith(askedToReloadForGitignore);
+          } finally {
+            info.mockRestore();
+          }
+        }
+      );
+    } finally {
       await cleanWorkspace();
     }
   });
@@ -125,14 +169,14 @@ describe('reloading after a gitignore change', () => {
         true,
         async () => {
           await waitForExpect(
-            () => expect(info).toHaveBeenCalledWith(askedToReload),
+            () => expect(info).toHaveBeenCalledWith(askedToReloadForSettings),
             5000
           );
           info.mockClear();
         }
       );
       await waitForExpect(
-        () => expect(info).toHaveBeenCalledWith(askedToReload),
+        () => expect(info).toHaveBeenCalledWith(askedToReloadForSettings),
         5000
       );
     } finally {
@@ -146,7 +190,7 @@ describe('reloading after a gitignore change', () => {
     try {
       await createFile('a.md\n', ['.gitignore']);
       await wait(1500);
-      expect(info).not.toHaveBeenCalledWith(askedToReload);
+      expect(info).not.toHaveBeenCalledWith(askedToReloadForGitignore);
     } finally {
       info.mockRestore();
       await cleanWorkspace();

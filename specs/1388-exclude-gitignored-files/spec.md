@@ -97,6 +97,12 @@ is not part of Foam's workspace, and a link to it is a placeholder.
   applied live today. This follows them.
 - **Asking to reload when `files.exclude` changes.** Foam doesn't do this
   today either, and it is unrelated to `.gitignore`.
+- **Telling `TODO.md` from `todo.md` on a case-sensitive file system.** Foam
+  matches `foam.files.include` and `foam.files.exclude` without regard to
+  case on every platform, and `.gitignore` patterns follow them. Git does the
+  same on Windows and macOS, but on Linux it would keep `todo.md` when the
+  `.gitignore` says `TODO.md`. Matching case where the file system does is a
+  change for all three.
 
 ## Open questions
 

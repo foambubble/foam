@@ -13,10 +13,60 @@ interface Rule {
 }
 
 /**
- * `nocase`: git ignores case where the file system does, its default on
- * Windows and macOS.
+ * `nocase`, as GlobMatcher matches include and exclude globs: git ignores case
+ * where the file system does, by default on Windows and macOS.
  */
 const MATCH_OPTIONS: picomatch.PicomatchOptions = { dot: true, nocase: true };
+
+// Syntax to picomatch (braces, extglobs, regex groups), literal to git.
+const LITERAL_TO_GIT = /[(){}|+@!$^\]]/;
+
+function setEnd(pattern: string, start: number): number {
+  let i = start + 1;
+  if (pattern[i] === '!' || pattern[i] === '^') {
+    i++;
+  }
+  if (pattern[i] === ']') {
+    i++;
+  }
+  for (; i < pattern.length; i++) {
+    if (pattern[i] === '\\') {
+      i++;
+    } else if (pattern.startsWith('[:', i)) {
+      const classEnd = pattern.indexOf(':]', i + 2);
+      if (classEnd !== -1) {
+        i = classEnd + 1;
+      }
+    } else if (pattern[i] === ']') {
+      return i;
+    }
+  }
+  return -1;
+}
+
+function toGlob(pattern: string): string | undefined {
+  let glob = '';
+  for (let i = 0; i < pattern.length; i++) {
+    const c = pattern[i];
+    if (c === '\\') {
+      glob += pattern.slice(i, i + 2);
+      i++;
+    } else if (c === '[') {
+      const end = setEnd(pattern, i);
+      if (end === -1) {
+        // git matches nothing with a pattern whose `[` never closes.
+        return undefined;
+      }
+      // picomatch negates a set with `[^...]` only; git also accepts `[!...]`.
+      glob += '[' + pattern.slice(i + 1, end).replace(/^!/, '^') + ']';
+      i = end;
+    } else {
+      glob += LITERAL_TO_GIT.test(c) ? '\\' + c : c;
+    }
+  }
+  // picomatch's `dir/**` also matches `dir` itself; git's matches only what is inside.
+  return glob.replace(/\/\*\*$/, '/**/*');
+}
 
 function parseRule(line: string): Rule | undefined {
   let pattern = line.replace(/\r$/, '').replace(/(?<!\\) +$/, '');
@@ -32,13 +82,12 @@ function parseRule(line: string): Rule | undefined {
     pattern = pattern.slice(0, -1);
   }
   const anchored = pattern.includes('/');
-  pattern = pattern.replace(/^\//, '');
-  // picomatch's `dir/**` also matches `dir` itself; git's matches only what is inside.
-  pattern = pattern.replace(/\/\*\*$/, '/**/*');
-  // picomatch negates a set with `[^...]` only; git also accepts `[!...]`.
-  pattern = pattern.replace(/(?<!\\)\[!/g, '[^');
+  const glob = toGlob(pattern.replace(/^\//, ''));
+  if (glob === undefined) {
+    return undefined;
+  }
   return {
-    matches: picomatch(anchored ? pattern : `**/${pattern}`, MATCH_OPTIONS),
+    matches: picomatch(anchored ? glob : `**/${glob}`, MATCH_OPTIONS),
     negated,
     directoryOnly,
   };
@@ -46,6 +95,7 @@ function parseRule(line: string): Rule | undefined {
 
 function parseRules(content: string): Rule[] {
   return content
+    .replace(/^\uFEFF/, '')
     .split('\n')
     .map(parseRule)
     .filter((rule): rule is Rule => rule !== undefined);

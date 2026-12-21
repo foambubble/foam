@@ -168,6 +168,83 @@ const patternCases: Case[] = [
     files: ['draft.md', 'build/a.md'],
     ignored: ['build/a.md', 'draft.md'],
   },
+  {
+    name: 'a byte order mark before the first pattern',
+    gitignore: { '.gitignore': '\uFEFFdraft.md\nother.md\n' },
+    files: ['draft.md', 'other.md'],
+    ignored: ['draft.md', 'other.md'],
+  },
+  {
+    name: 'braces are literal characters, not alternatives',
+    gitignore: { '.gitignore': '*.{md,txt}\n{draft,wip}.md\n' },
+    files: [
+      'a.md',
+      'b.txt',
+      'c.{md,txt}',
+      'draft.md',
+      'wip.md',
+      '{draft,wip}.md',
+    ],
+    ignored: ['c.{md,txt}', '{draft,wip}.md'],
+  },
+  {
+    name: 'parentheses, +, @, |, $ and ^ are literal characters',
+    gitignore: {
+      '.gitignore':
+        'copy (1).md\n+(a).md\n@(b).md\n*(c).md\n?(d).md\na|b.md\nprice$.md\n^top.md\n',
+    },
+    files: [
+      'copy (1).md',
+      'copy 1.md',
+      'a.md',
+      'aa.md',
+      '+(a).md',
+      'b.md',
+      '@(b).md',
+      'c.md',
+      'x(c).md',
+      'd.md',
+      'x(d).md',
+      '.md',
+      'price$.md',
+      'price.md',
+      '^top.md',
+      'top.md',
+    ],
+    ignored: [
+      'copy (1).md',
+      '+(a).md',
+      '@(b).md',
+      'x(c).md',
+      'x(d).md',
+      'price$.md',
+      '^top.md',
+    ],
+  },
+  {
+    name: '! after the first character is literal',
+    gitignore: { '.gitignore': '*.md\n!(keep).md\n' },
+    files: ['keep.md', '(keep).md', 'a.md'],
+    ignored: ['a.md', 'keep.md'],
+  },
+  {
+    name: '[...] takes POSIX classes',
+    gitignore: { '.gitignore': 'draft[[:digit:]].md\n' },
+    files: ['draft1.md', 'drafta.md'],
+    ignored: ['draft1.md'],
+  },
+  {
+    name: 'a [ with no closing ] matches nothing',
+    gitignore: { '.gitignore': 'a[b.md\n' },
+    files: ['a[b.md', 'ab.md'],
+    ignored: [],
+  },
+  {
+    name: 'a ] right after [ or [! is part of the set',
+    gitignore: { '.gitignore': 'a[]x].md\nb[!]].md\n' },
+    files: ['a].md', 'ax.md', 'ay.md', 'b].md', 'by.md'],
+    ignored: ['a].md', 'ax.md', 'by.md'],
+  },
 ];
 
 const nestedCases: Case[] = [

@@ -28,7 +28,7 @@ import { AttachmentResourceProvider } from '@foam/core';
 import { VsCodeWatcher } from './vscode/services/watcher';
 import { createMarkdownParser } from '@foam/core';
 import VsCodeBasedParserCache from './vscode/services/cache';
-import { createMatcherAndDataStore } from './vscode/services/editor';
+import { createMatcherAndDataStoreFromSettings } from './vscode/services/editor';
 import { promptReloadOnGitignoreChange } from './vscode/services/gitignore';
 import { buildWorkspaceWatchGlob } from './vscode/utils/watch-glob';
 import { OllamaEmbeddingProvider } from './ai/providers/ollama/ollama-provider';
@@ -66,15 +66,12 @@ export async function activate(context: ExtensionContext) {
       })
     );
 
-    const includes = Config.getFilesInclude();
-    const excludes = Config.getFilesExclude();
-    const excludeGitIgnore = Config.getExcludeGitIgnore();
     const {
       matcher,
       dataStore: rawDataStore,
       includePatterns,
       excludePatterns,
-    } = await createMatcherAndDataStore(includes, excludes, excludeGitIgnore);
+    } = await createMatcherAndDataStoreFromSettings();
 
     Logger.info('Loading from directories:');
     for (const folder of workspace.workspaceFolders) {
@@ -82,12 +79,12 @@ export async function activate(context: ExtensionContext) {
       Logger.info('  Include: ' + includePatterns.get(folder.name)!.join(','));
       Logger.info('  Exclude: ' + excludePatterns.get(folder.name)!.join(','));
     }
-    if (excludeGitIgnore) {
+    if (Config.getExcludeGitIgnore()) {
       Logger.info(
         'Also excluding what .gitignore files ignore (explorer.excludeGitIgnore)'
       );
-      context.subscriptions.push(promptReloadOnGitignoreChange());
     }
+    context.subscriptions.push(promptReloadOnGitignoreChange(excludePatterns));
 
     const notesExtensions = Config.getNotesExtensions();
     const defaultExtension = Config.getDefaultNoteExtension();

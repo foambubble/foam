@@ -228,6 +228,12 @@ const patternCases: Case[] = [
     ignored: ['a.md', 'keep.md'],
   },
   {
+    name: 'a backslash before a letter or digit stands for that character',
+    gitignore: { '.gitignore': '\\d.md\nnotes\\drafts\ns[\\d].md\n' },
+    files: ['d.md', '1.md', 'notesdrafts', 'notes1rafts', 'sd.md', 's1.md'],
+    ignored: ['d.md', 'notesdrafts', 'sd.md'],
+  },
+  {
     name: '[...] takes POSIX classes',
     gitignore: { '.gitignore': 'draft[[:digit:]].md\n' },
     files: ['draft1.md', 'drafta.md'],

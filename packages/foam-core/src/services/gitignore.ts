@@ -21,6 +21,10 @@ const MATCH_OPTIONS: picomatch.PicomatchOptions = { dot: true, nocase: true };
 // Syntax to picomatch (braces, extglobs, regex groups), literal to git.
 const LITERAL_TO_GIT = /[(){}|+@!$^\]]/;
 
+// picomatch reads `\d`, `\w` and the like as regex classes; git reads the letter.
+const unescapeWord = (pair: string) =>
+  /^\\[a-z0-9]$/i.test(pair) ? pair[1] : pair;
+
 function setEnd(pattern: string, start: number): number {
   let i = start + 1;
   if (pattern[i] === '!' || pattern[i] === '^') {
@@ -49,7 +53,7 @@ function toGlob(pattern: string): string | undefined {
   for (let i = 0; i < pattern.length; i++) {
     const c = pattern[i];
     if (c === '\\') {
-      glob += pattern.slice(i, i + 2);
+      glob += unescapeWord(pattern.slice(i, i + 2));
       i++;
     } else if (c === '[') {
       const end = setEnd(pattern, i);
@@ -58,7 +62,11 @@ function toGlob(pattern: string): string | undefined {
         return undefined;
       }
       // picomatch negates a set with `[^...]` only; git also accepts `[!...]`.
-      glob += '[' + pattern.slice(i + 1, end).replace(/^!/, '^') + ']';
+      const set = pattern
+        .slice(i + 1, end)
+        .replace(/\\./g, unescapeWord)
+        .replace(/^!/, '^');
+      glob += '[' + set + ']';
       i = end;
     } else {
       glob += LITERAL_TO_GIT.test(c) ? '\\' + c : c;

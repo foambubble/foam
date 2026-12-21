@@ -1,6 +1,6 @@
 import * as vscode from 'vscode';
 import { bootstrap, Foam } from '@foam/core';
-import { wait, waitForExpect } from '../../test/test-utils';
+import { waitForExpect } from '../../test/test-utils';
 import {
   cleanWorkspace,
   closeEditors,
@@ -10,7 +10,7 @@ import {
   showInEditor,
   withModifiedConfiguration,
 } from '../../test/test-utils-vscode';
-import { fromVsCodeUri, toVsCodeUri } from '../utils/vsc-utils';
+import { fromVsCodeUri } from '../utils/vsc-utils';
 import { WikilinkCompletionProvider } from '../features/navigation/link-completion';
 import { createMatcherAndDataStoreFromSettings } from './editor';
 
@@ -93,41 +93,77 @@ describe('gitignored files in the workspace', () => {
   });
 });
 
+type GitignoreEvent = 'onDidCreate' | 'onDidChange' | 'onDidDelete';
+
+/**
+ * Resolves once file watchers have been told of `event` on `uri`. VS Code
+ * hands each event to the extension host's watchers in the order they were
+ * created, so by then the activated extension's watcher has handled it and
+ * everything before it.
+ */
+function watchersSee(event: GitignoreEvent, uri: vscode.Uri): Promise<void> {
+  const watcher = vscode.workspace.createFileSystemWatcher('**/.gitignore');
+  return new Promise(resolve =>
+    watcher[event](seen => {
+      if (seen.toString() === uri.toString()) {
+        watcher.dispose();
+        resolve();
+      }
+    })
+  );
+}
+
+/**
+ * Waits for the creation to reach the watchers before deleting: VS Code drops
+ * both events when a create and a delete of one file arrive together.
+ */
+async function createThenDelete(path: string[]): Promise<void> {
+  const uri = vscode.Uri.joinPath(
+    vscode.workspace.workspaceFolders![0].uri,
+    ...path
+  );
+  const created = watchersSee('onDidCreate', uri);
+  await createFile('*\n', path);
+  await created;
+  const deleted = watchersSee('onDidDelete', uri);
+  await vscode.workspace.fs.delete(uri);
+  await deleted;
+}
+
 describe('reloading after a gitignore change', () => {
   it('asks to reload the window when a .gitignore is created, changed or deleted', async () => {
     await getFoamFromVSCode();
+    const gitignore = vscode.Uri.joinPath(
+      vscode.workspace.workspaceFolders![0].uri,
+      '.gitignore'
+    );
     try {
       await withModifiedConfiguration(
         'explorer.excludeGitIgnore',
         true,
         async () => {
+          await createThenDelete(['earlier', '.gitignore']);
           const info = vi.spyOn(vscode.window, 'showInformationMessage');
           try {
-            const gitignore = await createFile('a.md\n', ['.gitignore']);
-            await waitForExpect(
-              () =>
-                expect(info).toHaveBeenCalledWith(askedToReloadForGitignore),
-              5000
-            );
+            let seen = watchersSee('onDidCreate', gitignore);
+            await createFile('a.md\n', ['.gitignore']);
+            await seen;
+            expect(info).toHaveBeenCalledWith(askedToReloadForGitignore);
 
             info.mockClear();
+            seen = watchersSee('onDidChange', gitignore);
             await vscode.workspace.fs.writeFile(
-              toVsCodeUri(gitignore.uri),
+              gitignore,
               new TextEncoder().encode('b.md\n')
             );
-            await waitForExpect(
-              () =>
-                expect(info).toHaveBeenCalledWith(askedToReloadForGitignore),
-              5000
-            );
+            await seen;
+            expect(info).toHaveBeenCalledWith(askedToReloadForGitignore);
 
             info.mockClear();
-            await vscode.workspace.fs.delete(toVsCodeUri(gitignore.uri));
-            await waitForExpect(
-              () =>
-                expect(info).toHaveBeenCalledWith(askedToReloadForGitignore),
-              5000
-            );
+            seen = watchersSee('onDidDelete', gitignore);
+            await vscode.workspace.fs.delete(gitignore);
+            await seen;
+            expect(info).toHaveBeenCalledWith(askedToReloadForGitignore);
           } finally {
             info.mockRestore();
           }
@@ -145,10 +181,10 @@ describe('reloading after a gitignore change', () => {
         'explorer.excludeGitIgnore',
         true,
         async () => {
+          await createThenDelete(['earlier', '.gitignore']);
           const info = vi.spyOn(vscode.window, 'showInformationMessage');
           try {
-            await createFile('*\n', ['node_modules', 'pkg', '.gitignore']);
-            await wait(1500);
+            await createThenDelete(['node_modules', 'pkg', '.gitignore']);
             expect(info).not.toHaveBeenCalledWith(askedToReloadForGitignore);
           } finally {
             info.mockRestore();
@@ -188,8 +224,7 @@ describe('reloading after a gitignore change', () => {
     await getFoamFromVSCode();
     const info = vi.spyOn(vscode.window, 'showInformationMessage');
     try {
-      await createFile('a.md\n', ['.gitignore']);
-      await wait(1500);
+      await createThenDelete(['.gitignore']);
       expect(info).not.toHaveBeenCalledWith(askedToReloadForGitignore);
     } finally {
       info.mockRestore();

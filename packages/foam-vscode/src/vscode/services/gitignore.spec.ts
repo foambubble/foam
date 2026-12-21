@@ -100,10 +100,10 @@ describe('gitignored files in the workspace', () => {
 type GitignoreEvent = 'onDidCreate' | 'onDidChange' | 'onDidDelete';
 
 /**
- * Resolves once file watchers have been told of `event` on `uri`. VS Code
- * hands each event to the extension host's watchers in the order they were
- * created, so by then the activated extension's watcher has handled it and
- * everything before it.
+ * Resolves once file watchers have been told of `event` on `uri`. The
+ * extension host hands each batch of events to all its watchers in one
+ * synchronous call, so by then the activated extension's watcher has handled
+ * it and everything before it.
  */
 function watchersSee(event: GitignoreEvent, uri: vscode.Uri): Promise<void> {
   const watcher = vscode.workspace.createFileSystemWatcher('**/.gitignore');

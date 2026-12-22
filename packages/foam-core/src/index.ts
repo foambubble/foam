@@ -12,6 +12,7 @@ export {
 } from './model/note';
 export type { ResourceParser, ResourceJson, Tag, Section } from './model/note';
 export { Task, TaskStatus } from './model/task';
+export type { DayLinks } from './model/task';
 export { FoamWorkspace } from './model/workspace';
 export { FoamGraph } from './model/graph';
 export type { Connection } from './model/graph';
@@ -117,6 +118,7 @@ export {
   dailyNoteDateMatcher,
   findPreviousDailyNote,
 } from './templates/previous-daily-note';
+export { dailyNoteDayLinks } from './templates/daily-note-day-links';
 export {
   DEFAULT_DAILY_NOTE_TEMPLATE,
   dailyNoteName,

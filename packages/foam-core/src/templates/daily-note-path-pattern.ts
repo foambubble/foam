@@ -1,3 +1,4 @@
+import dayjs from 'dayjs';
 import { SnippetParser, Text, Variable } from '../common/snippetParser';
 import { calendarDate } from '../utils/date';
 import { DEFAULT_FOAM_DATE_FORMAT } from './variable-resolver';
@@ -8,7 +9,9 @@ export type DateToken = 'YYYY' | 'YY' | 'MM' | 'M' | 'DD' | 'D';
 export type PatternPart =
   { kind: 'literal'; text: string } | { kind: 'date'; token: DateToken };
 
-type DateUnit = 'year' | 'month' | 'day';
+const DATE_UNITS = ['year', 'month', 'day'] as const;
+
+type DateUnit = (typeof DATE_UNITS)[number];
 
 const TOKEN_UNIT: Record<DateToken, DateUnit> = {
   YYYY: 'year',
@@ -89,6 +92,23 @@ export function partsFromDayjsFormat(
   return parts;
 }
 
+type FilepathPart = PatternPart | { kind: 'unreadable' };
+
+function filepathParts(filepath: string): FilepathPart[] {
+  const snippet = new SnippetParser().parse(filepath, false, false);
+  return snippet.children.flatMap((marker): FilepathPart[] => {
+    if (marker instanceof Text) {
+      return [{ kind: 'literal', text: marker.value }];
+    }
+    const expanded = marker instanceof Variable && expandVariable(marker);
+    return expanded || [{ kind: 'unreadable' }];
+  });
+}
+
+function isReadable(parts: FilepathPart[]): parts is PatternPart[] {
+  return parts.every(part => part.kind !== 'unreadable');
+}
+
 /**
  * Parses a template's `foam_template.filepath` into pattern parts, reading
  * `$FOAM_DATE_YEAR`, `${FOAM_DATE_YEAR}` and `${FOAM_DATE_FORMAT:YYYY-MM-DD}`
@@ -97,24 +117,71 @@ export function partsFromDayjsFormat(
 export function partsFromTemplateFilepath(
   filepath: string
 ): PatternPart[] | undefined {
-  const snippet = new SnippetParser().parse(filepath, false, false);
-  const parts: PatternPart[] = [];
-  for (const marker of snippet.children) {
-    if (marker instanceof Text) {
-      parts.push({ kind: 'literal', text: marker.value });
+  const parts = filepathParts(filepath);
+  return isReadable(parts) ? parts : undefined;
+}
+
+function spellsOutDay(parts: FilepathPart[]): boolean {
+  const units = parts.flatMap(part =>
+    part.kind === 'date' ? [TOKEN_UNIT[part.token]] : []
+  );
+  return DATE_UNITS.every(unit => units.includes(unit));
+}
+
+/**
+ * The shortest ending of a template's `filepath`, over whole folders, that
+ * spells out the year, month and day, without `defaultExtension`: all a link
+ * to a daily note needs to tell its day. `undefined` when no ending spells
+ * them out in numbers, or the shortest holds a variable that can't be read
+ * back; the folders before it may.
+ */
+export function namePartsFromTemplateFilepath(
+  filepath: string,
+  defaultExtension: string
+): PatternPart[] | undefined {
+  const segments: FilepathPart[][] = [[]];
+  for (const part of filepathParts(filepath)) {
+    if (part.kind !== 'literal') {
+      segments[segments.length - 1].push(part);
       continue;
     }
-    if (marker instanceof Variable) {
-      const expanded = expandVariable(marker);
-      if (!expanded) {
-        return undefined;
+    part.text.split('/').forEach((text, index) => {
+      if (index > 0) {
+        segments.push([]);
       }
-      parts.push(...expanded);
-      continue;
-    }
-    return undefined;
+      segments[segments.length - 1].push({ kind: 'literal', text });
+    });
   }
-  return parts;
+  const file = segments[segments.length - 1];
+  const end = file[file.length - 1];
+  if (end?.kind === 'literal' && end.text.endsWith(defaultExtension)) {
+    file[file.length - 1] = {
+      kind: 'literal',
+      text: end.text.slice(0, end.text.length - defaultExtension.length),
+    };
+  }
+
+  for (let start = segments.length - 1; start >= 0; start--) {
+    const name = segments
+      .slice(start)
+      .flatMap((segment, index): FilepathPart[] =>
+        index === 0 ? segment : [{ kind: 'literal', text: '/' }, ...segment]
+      )
+      .filter(part => part.kind !== 'literal' || part.text !== '');
+    if (spellsOutDay(name)) {
+      return isReadable(name) ? name : undefined;
+    }
+  }
+  return undefined;
+}
+
+/** What `parts` read for `date`, written as their variables write it. */
+export function formatPattern(parts: PatternPart[], date: Date): string {
+  return parts
+    .map(part =>
+      part.kind === 'literal' ? part.text : dayjs(date).format(part.token)
+    )
+    .join('');
 }
 
 function expandVariable(variable: Variable): PatternPart[] | undefined {
@@ -146,8 +213,7 @@ export function dailyNotePathMatcher(
     source += `(${TOKEN_REGEX[part.token]})`;
   }
 
-  const units: DateUnit[] = ['year', 'month', 'day'];
-  if (!units.every(unit => groups.some(group => group.unit === unit))) {
+  if (!spellsOutDay(parts)) {
     return undefined;
   }
 

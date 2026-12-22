@@ -79,7 +79,7 @@ export async function activate(context: ExtensionContext) {
     }
     if (Config.getExcludeGitIgnore()) {
       Logger.info(
-        'Also excluding what .gitignore files ignore (explorer.excludeGitIgnore)'
+        'Also excluding what .gitignore files ignore (foam.files.excludeGitIgnore)'
       );
     }
     context.subscriptions.push(promptReloadOnGitignoreChange());
@@ -220,7 +220,7 @@ export async function activate(context: ExtensionContext) {
             'foam.files.attachmentExtensions',
             'foam.files.noteExtensions',
             'foam.files.defaultNoteExtension',
-            'explorer.excludeGitIgnore',
+            'foam.files.excludeGitIgnore',
           ].some(setting => e.affectsConfiguration(setting))
         ) {
           window.showInformationMessage(

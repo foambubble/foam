@@ -155,16 +155,24 @@ describe('reading Foam settings from .vscode/settings.json', () => {
     expect(config.getFilesExclude()).not.toContain('**/*.md');
   });
 
-  it('does not exclude gitignored files unless explorer.excludeGitIgnore is on', () => {
+  it('does not exclude gitignored files unless foam.files.excludeGitIgnore is on', () => {
     expect(foamConfigFromVsCodeSettings({}).getExcludeGitIgnore()).toBe(false);
     expect(
       foamConfigFromVsCodeSettings({
-        'explorer.excludeGitIgnore': true,
+        'foam.files.excludeGitIgnore': true,
       }).getExcludeGitIgnore()
     ).toBe(true);
     expect(
       foamConfigFromVsCodeSettings({
-        'explorer.excludeGitIgnore': 'yes',
+        'foam.files.excludeGitIgnore': 'yes',
+      }).getExcludeGitIgnore()
+    ).toBe(false);
+  });
+
+  it('keeps gitignored files when only explorer.excludeGitIgnore is on', () => {
+    expect(
+      foamConfigFromVsCodeSettings({
+        'explorer.excludeGitIgnore': true,
       }).getExcludeGitIgnore()
     ).toBe(false);
   });

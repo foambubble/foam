@@ -40,7 +40,7 @@ async function notesOfferedAfterBrackets(foam: Foam) {
 }
 
 describe('gitignored files in the workspace', () => {
-  it('leaves them out when explorer.excludeGitIgnore is on', async () => {
+  it('leaves them out when foam.files.excludeGitIgnore is on', async () => {
     await createFile('generated/\n', ['.gitignore']);
     const hidden = await createFile('# Hidden', ['generated', 'hidden.md']);
     const visible = await createFile('# Visible\n\n[[hidden]]\n', [
@@ -50,7 +50,7 @@ describe('gitignored files in the workspace', () => {
     const visibleAttachment = await createFile('', ['visible.pdf']);
     try {
       await withModifiedConfiguration(
-        'explorer.excludeGitIgnore',
+        'foam.files.excludeGitIgnore',
         true,
         async () => {
           const foam = await loadFoam();
@@ -92,7 +92,7 @@ describe('gitignored files in the workspace', () => {
         { '**/.gitignore': true },
         () =>
           withModifiedConfiguration(
-            'explorer.excludeGitIgnore',
+            'foam.files.excludeGitIgnore',
             true,
             async () => {
               const foam = await loadFoam();
@@ -115,7 +115,7 @@ describe('gitignored files in the workspace', () => {
     chmodSync(locked.uri.toFsPath(), 0o000);
     try {
       await withModifiedConfiguration(
-        'explorer.excludeGitIgnore',
+        'foam.files.excludeGitIgnore',
         true,
         async () => {
           const foam = await loadFoam();
@@ -129,7 +129,7 @@ describe('gitignored files in the workspace', () => {
     }
   });
 
-  it('keeps them when explorer.excludeGitIgnore is off', async () => {
+  it('keeps them when foam.files.excludeGitIgnore is off', async () => {
     await createFile('generated/\n', ['.gitignore']);
     const hidden = await createFile('# Hidden', ['generated', 'hidden.md']);
     const foam = await loadFoam();
@@ -196,7 +196,7 @@ describe('reloading after a gitignore change', () => {
     try {
       await createEditAndDelete(['earlier', '.gitignore']);
       await withModifiedConfiguration(
-        'explorer.excludeGitIgnore',
+        'foam.files.excludeGitIgnore',
         true,
         async () => {
           const info = vi.spyOn(vscode.window, 'showInformationMessage');
@@ -235,7 +235,7 @@ describe('reloading after a gitignore change', () => {
     try {
       await createEditAndDelete(['earlier', '.gitignore']);
       await withModifiedConfiguration(
-        'explorer.excludeGitIgnore',
+        'foam.files.excludeGitIgnore',
         true,
         async () => {
           const info = vi.spyOn(vscode.window, 'showInformationMessage');
@@ -260,7 +260,7 @@ describe('reloading after a gitignore change', () => {
         { '**/.gitignore': true },
         () =>
           withModifiedConfiguration(
-            'explorer.excludeGitIgnore',
+            'foam.files.excludeGitIgnore',
             true,
             async () => {
               const info = vi.spyOn(vscode.window, 'showInformationMessage');
@@ -289,7 +289,7 @@ describe('reloading after a gitignore change', () => {
     await created;
     try {
       await withModifiedConfiguration(
-        'explorer.excludeGitIgnore',
+        'foam.files.excludeGitIgnore',
         true,
         async () => {
           const info = vi.spyOn(vscode.window, 'showInformationMessage');
@@ -313,12 +313,12 @@ describe('reloading after a gitignore change', () => {
     }
   });
 
-  it('asks to reload the window when explorer.excludeGitIgnore is turned on or off', async () => {
+  it('asks to reload the window when foam.files.excludeGitIgnore is turned on or off', async () => {
     await getFoamFromVSCode();
     const info = vi.spyOn(vscode.window, 'showInformationMessage');
     try {
       await withModifiedConfiguration(
-        'explorer.excludeGitIgnore',
+        'foam.files.excludeGitIgnore',
         true,
         async () => {
           await waitForExpect(
@@ -337,7 +337,7 @@ describe('reloading after a gitignore change', () => {
     }
   });
 
-  it('says nothing about a .gitignore change while explorer.excludeGitIgnore is off', async () => {
+  it('says nothing about a .gitignore change while foam.files.excludeGitIgnore is off', async () => {
     await getFoamFromVSCode();
     const info = vi.spyOn(vscode.window, 'showInformationMessage');
     try {

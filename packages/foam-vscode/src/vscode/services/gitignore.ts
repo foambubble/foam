@@ -23,7 +23,7 @@ function isInExcludedFolder(file: Uri): boolean {
 /**
  * Asks to reload the window when a `.gitignore` in the workspace is created,
  * changed or deleted, or arrives with a folder, while
- * `explorer.excludeGitIgnore` is on. One in a folder that the exclude settings
+ * `foam.files.excludeGitIgnore` is on. One in a folder that the exclude settings
  * leave out is skipped: Foam loads nothing it could ignore.
  */
 export function promptReloadOnGitignoreChange(): Disposable {

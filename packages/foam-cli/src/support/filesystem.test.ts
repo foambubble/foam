@@ -419,11 +419,11 @@ describe('loadWorkspaceFromDirectory', () => {
     );
   });
 
-  it('leaves out gitignored notes when explorer.excludeGitIgnore is on', async () => {
+  it('leaves out gitignored notes when foam.files.excludeGitIgnore is on', async () => {
     await withTmpWorkspace(
       {
         '.vscode/settings.json': JSON.stringify({
-          'explorer.excludeGitIgnore': true,
+          'foam.files.excludeGitIgnore': true,
         }),
         '.gitignore': 'generated/\n',
         'notes/.gitignore': 'draft.md\n',
@@ -442,7 +442,7 @@ describe('loadWorkspaceFromDirectory', () => {
     );
   });
 
-  it('keeps gitignored notes when explorer.excludeGitIgnore is not set', async () => {
+  it('keeps gitignored notes when foam.files.excludeGitIgnore is not set', async () => {
     await withTmpWorkspace(
       {
         '.gitignore': 'generated/\n',
@@ -459,7 +459,7 @@ describe('loadWorkspaceFromDirectory', () => {
   it('skips a .gitignore it cannot read', async () => {
     const { rootDir, cleanup } = createTmpDir({
       '.vscode/settings.json': JSON.stringify({
-        'explorer.excludeGitIgnore': true,
+        'foam.files.excludeGitIgnore': true,
       }),
       '.gitignore': 'generated/\n',
       'generated/api.md': '# API',

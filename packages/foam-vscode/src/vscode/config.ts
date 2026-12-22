@@ -28,8 +28,8 @@ export class VsCodeFoamConfig implements IFoamConfig {
 
   getExcludeGitIgnore(): boolean {
     return workspace
-      .getConfiguration('explorer')
-      .get('excludeGitIgnore', false);
+      .getConfiguration('foam')
+      .get('files.excludeGitIgnore', false);
   }
 
   getDefaultNoteExtension(): string {

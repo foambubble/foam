@@ -23,23 +23,25 @@ The `.gitignore` already lists those folders, so Foam should be able to read
 it. It can't do so for everyone: a commenter on the issue keeps personal
 notes out of git on purpose and still works on them in Foam. An earlier
 attempt ([#1413](https://github.com/foambubble/foam/pull/1413)) was put on
-hold for that reason. So this is opt-in, through VS Code's own
-`explorer.excludeGitIgnore`, which already hides gitignored entries from the
-Explorer. Foam already folds VS Code's `files.exclude` into its own
-exclusions, and following this setting in the same way means one switch
-hides gitignored files from the Explorer and from Foam together. Anyone who
-has it on today will see gitignored notes leave Foam when they update.
+hold for that reason. So this is opt-in, through a setting of Foam's own,
+`foam.files.excludeGitIgnore`, off by default.
+
+It doesn't follow VS Code's `explorer.excludeGitIgnore`, although Foam does
+fold VS Code's `files.exclude` into its own exclusions. That setting is about
+what the Explorer shows. Tidying the Explorer shouldn't make personal notes
+leave Foam, and keeping generated files out of the graph shouldn't need them
+hidden from the Explorer.
 
 A gitignored file is then treated like one `foam.files.exclude` matches: it
 is not part of Foam's workspace, and a link to it is a placeholder.
 
 ## Acceptance criteria
 
-- **AC-1**: Given `explorer.excludeGitIgnore` off (VS Code's default) and a
-  note matched by the workspace's `.gitignore`, when Foam loads, then the note
-  is in Foam's workspace, as today.
+- **AC-1**: Given `foam.files.excludeGitIgnore` off (the default) and a note
+  matched by the workspace's `.gitignore`, when Foam loads, then the note is in
+  Foam's workspace, as today, whether `explorer.excludeGitIgnore` is on or off.
   _verify: unit_
-- **AC-2**: Given `explorer.excludeGitIgnore` on and a `.gitignore` at the
+- **AC-2**: Given `foam.files.excludeGitIgnore` on and a `.gitignore` at the
   workspace root listing `generated/`, when Foam loads, then notes and
   attachments under `generated/` are not in Foam's workspace: `[[` completion
   doesn't offer them, and a wikilink to one of them is a placeholder.
@@ -70,18 +72,18 @@ is not part of Foam's workspace, and a link to it is a placeholder.
 - **AC-7**: Given the setting on, when a `.gitignore` in the workspace is
   created, changed or deleted, or a folder holding one is moved, then Foam asks
   to reload the window, as it does when `foam.files.exclude` changes. When
-  `explorer.excludeGitIgnore` itself is turned on or off, Foam asks the same.
+  `foam.files.excludeGitIgnore` itself is turned on or off, Foam asks the same.
   With the setting off, editing a `.gitignore` shows nothing.
   _verify: e2e_
 - **AC-8**: Given a workspace whose `.vscode/settings.json` sets
-  `"explorer.excludeGitIgnore": true`, when the `foam` CLI loads it (and so
+  `"foam.files.excludeGitIgnore": true`, when the `foam` CLI loads it (and so
   `foam mcp`), then gitignored notes are left out, as in AC-2 to AC-6.
   Without the setting, they are included.
   _verify: unit_
 - **AC-9**: `docs/user/recipes/notes-in-a-subfolder.md`, the page on Foam's
   file settings, tells a reader how to keep gitignored files out of Foam. It
-  says that turning on `explorer.excludeGitIgnore` also hides those files from
-  the Explorer, and that the `foam` CLI only sees the setting in the
+  says that the Explorer still shows those files, with the VS Code setting that
+  hides them there, and that the `foam` CLI only sees Foam's setting in the
   workspace's `.vscode/settings.json`.
   _verify: human_
 

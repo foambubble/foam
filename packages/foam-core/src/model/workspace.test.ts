@@ -97,6 +97,53 @@ describe('Workspace resources', () => {
   });
 });
 
+describe('Partial path identifiers', () => {
+  it('should resolve a partial path matching several notes to the first by path, as a bare name does', () => {
+    const ws = createTestWorkspace()
+      .set(createTestNote({ uri: '/w/journal/2026/12/22.md' }))
+      .set(createTestNote({ uri: '/w/archive/2026/12/22.md' }));
+
+    for (const reference of ['22', '12/22', '12/22.md', '2026/12/22']) {
+      expect(ws.listByIdentifier(reference).map(r => r.uri.path)).toEqual([
+        '/w/archive/2026/12/22.md',
+        '/w/journal/2026/12/22.md',
+      ]);
+      expect(ws.find(reference)?.uri.path).toEqual('/w/archive/2026/12/22.md');
+    }
+    expect(ws.find('journal/2026/12/22')?.uri.path).toEqual(
+      '/w/journal/2026/12/22.md'
+    );
+  });
+
+  it('should match the exact case of a partial path when several notes differ only by case', () => {
+    const ws = createTestWorkspace()
+      .set(createTestNote({ uri: '/a/Folder/note.md' }))
+      .set(createTestNote({ uri: '/b/folder/note.md' }))
+      .set(createTestNote({ uri: '/c/folder/Note.md' }));
+
+    for (const [reference, path] of [
+      ['Folder/note', '/a/Folder/note.md'],
+      ['folder/note', '/b/folder/note.md'],
+      ['folder/Note', '/c/folder/Note.md'],
+    ]) {
+      expect(ws.listByIdentifier(reference).map(r => r.uri.path)).toEqual([
+        path,
+      ]);
+    }
+    expect(ws.listByIdentifier('FOLDER/note')).toEqual([]);
+  });
+
+  it('should not confuse a folder with another one whose name starts the same', () => {
+    const car = createTestNote({ uri: '/w/car/todo.md' });
+    const cargo = createTestNote({ uri: '/w/cargo/todo.md' });
+    const ws = createTestWorkspace().set(car).set(cargo);
+
+    expect(ws.getIdentifier(car.uri)).toEqual('car/todo');
+    expect(ws.listByIdentifier('car/todo')).toEqual([car]);
+    expect(ws.listByIdentifier('cargo/todo')).toEqual([cargo]);
+  });
+});
+
 describe('URI-like objects', () => {
   it('should find a resource by a URI-like object that is not an instance of URI', () => {
     const ws = createTestWorkspace();

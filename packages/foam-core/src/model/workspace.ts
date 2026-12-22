@@ -296,10 +296,11 @@ export class FoamWorkspace implements IDisposable {
     }
 
     if (resources.length > 1) {
+      const suffix = '/' + identifier;
       resources = resources.filter(
         r =>
-          r.uri.getBasename() === identifier ||
-          r.uri.getBasename() === identifier + this.defaultExtension
+          r.uri.path.endsWith(suffix) ||
+          r.uri.path.endsWith(suffix + this.defaultExtension)
       );
     }
 

@@ -182,6 +182,77 @@ describe('GlobMatcher', () => {
   });
 });
 
+describe('GlobMatcher with .gitignore files', () => {
+  it("leaves out what a root's .gitignore ignores, and only in that root", () => {
+    const first = URI.file('/first');
+    const second = URI.file('/second');
+    const matcher = new GlobMatcher([
+      {
+        uri: first,
+        include: ['**/*'],
+        exclude: [],
+        gitignore: [
+          { uri: first.joinPath('.gitignore'), content: 'archive/\n' },
+        ],
+      },
+      { uri: second, include: ['**/*'], exclude: [] },
+    ]);
+
+    expect(matcher.isMatch(first.joinPath('archive/a.md'))).toBe(false);
+    expect(matcher.isMatch(first.joinPath('notes/a.md'))).toBe(true);
+    expect(matcher.isMatch(second.joinPath('archive/a.md'))).toBe(true);
+  });
+
+  it('leaves out a gitignored file that the include globs include', () => {
+    const matcher = new GlobMatcher([
+      {
+        uri: root,
+        include: ['notes/**'],
+        exclude: [],
+        gitignore: [
+          { uri: root.joinPath('.gitignore'), content: 'draft.md\n' },
+        ],
+      },
+    ]);
+
+    expect(matcher.isMatch(root.joinPath('notes/draft.md'))).toBe(false);
+    expect(matcher.isMatch(root.joinPath('notes/a.md'))).toBe(true);
+  });
+
+  it('keeps applying the include and exclude globs to files .gitignore does not ignore', () => {
+    const matcher = new GlobMatcher([
+      {
+        uri: root,
+        include: ['notes/**'],
+        exclude: ['**/private/**'],
+        gitignore: [{ uri: root.joinPath('.gitignore'), content: 'build/\n' }],
+      },
+    ]);
+
+    expect(matcher.isMatch(root.joinPath('notes/private/a.md'))).toBe(false);
+    expect(matcher.isMatch(root.joinPath('other/a.md'))).toBe(false);
+  });
+
+  it('does not let a ! pattern bring back a file the exclude or include globs leave out', () => {
+    const matcher = new GlobMatcher([
+      {
+        uri: root,
+        include: ['notes/**'],
+        exclude: ['**/private/**'],
+        gitignore: [
+          {
+            uri: root.joinPath('.gitignore'),
+            content: '!notes/private/a.md\n!other/a.md\n',
+          },
+        ],
+      },
+    ]);
+
+    expect(matcher.isMatch(root.joinPath('notes/private/a.md'))).toBe(false);
+    expect(matcher.isMatch(root.joinPath('other/a.md'))).toBe(false);
+  });
+});
+
 describe('PlaceholderMatcher', () => {
   it('keeps a wikilink placeholder, which lies under no root', () => {
     const matcher = new PlaceholderMatcher([{ uri: root, exclude: [] }]);

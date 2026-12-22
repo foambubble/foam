@@ -6,8 +6,6 @@ import {
   window,
   TextEditor,
   RelativePattern,
-  FileType,
-  Uri,
 } from 'vscode';
 import {
   MarkdownResourceProvider,
@@ -25,10 +23,11 @@ import { FoamFeatureResult } from './types';
 import { VsCodeOutputLogger, exposeLogger } from './vscode/services/logging';
 import { VsCodeFoamConfig } from './vscode/config';
 import { AttachmentResourceProvider } from '@foam/core';
-import { VsCodeWatcher } from './vscode/services/watcher';
+import { listFilesInFolder, VsCodeWatcher } from './vscode/services/watcher';
 import { createMarkdownParser } from '@foam/core';
 import VsCodeBasedParserCache from './vscode/services/cache';
-import { createMatcherAndDataStore } from './vscode/services/editor';
+import { createMatcherAndDataStoreFromSettings } from './vscode/services/editor';
+import { promptReloadOnGitignoreChange } from './vscode/services/gitignore';
 import { buildWorkspaceWatchGlob } from './vscode/utils/watch-glob';
 import { OllamaEmbeddingProvider } from './ai/providers/ollama/ollama-provider';
 import { initTelemetry } from './vscode/services/telemetry';
@@ -65,14 +64,12 @@ export async function activate(context: ExtensionContext) {
       })
     );
 
-    const includes = Config.getFilesInclude();
-    const excludes = Config.getFilesExclude();
     const {
       matcher,
       dataStore: rawDataStore,
       includePatterns,
       excludePatterns,
-    } = await createMatcherAndDataStore(includes, excludes);
+    } = await createMatcherAndDataStoreFromSettings();
 
     Logger.info('Loading from directories:');
     for (const folder of workspace.workspaceFolders) {
@@ -80,6 +77,12 @@ export async function activate(context: ExtensionContext) {
       Logger.info('  Include: ' + includePatterns.get(folder.name)!.join(','));
       Logger.info('  Exclude: ' + excludePatterns.get(folder.name)!.join(','));
     }
+    if (Config.getExcludeGitIgnore()) {
+      Logger.info(
+        'Also excluding what .gitignore files ignore (explorer.excludeGitIgnore)'
+      );
+    }
+    context.subscriptions.push(promptReloadOnGitignoreChange());
 
     const notesExtensions = Config.getNotesExtensions();
     const defaultExtension = Config.getDefaultNoteExtension();
@@ -107,16 +110,7 @@ export async function activate(context: ExtensionContext) {
             false
           )
         ),
-        listFilesInFolder: async (uri: Uri) => {
-          try {
-            const stat = await workspace.fs.stat(uri);
-            return stat.type & FileType.Directory
-              ? await workspace.findFiles(new RelativePattern(uri, watchGlob))
-              : [];
-          } catch {
-            return [];
-          }
-        },
+        listFilesInFolder: uri => listFilesInFolder(uri, watchGlob),
       }
     );
     context.subscriptions.push(watcher);
@@ -226,6 +220,7 @@ export async function activate(context: ExtensionContext) {
             'foam.files.attachmentExtensions',
             'foam.files.noteExtensions',
             'foam.files.defaultNoteExtension',
+            'explorer.excludeGitIgnore',
           ].some(setting => e.affectsConfiguration(setting))
         ) {
           window.showInformationMessage(

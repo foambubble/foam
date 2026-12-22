@@ -25,6 +25,7 @@ export type WikilinkDefinitionSetting =
 export interface IFoamConfig {
   getFilesInclude(): string[];
   getFilesExclude(): string[];
+  getExcludeGitIgnore(): boolean;
   getDefaultNoteExtension(): string;
   getNotesExtensions(): string[];
   getAttachmentExtensions(): string[];
@@ -85,6 +86,7 @@ export function cascadeFoamConfig(
   return {
     getFilesInclude: () => get('getFilesInclude'),
     getFilesExclude: () => get('getFilesExclude'),
+    getExcludeGitIgnore: () => get('getExcludeGitIgnore'),
     getDefaultNoteExtension: () => get('getDefaultNoteExtension'),
     getNotesExtensions: () => get('getNotesExtensions'),
     getAttachmentExtensions: () => get('getAttachmentExtensions'),
@@ -116,6 +118,9 @@ export class DefaultFoamConfig implements IFoamConfig {
   }
   getFilesExclude() {
     return [];
+  }
+  getExcludeGitIgnore() {
+    return false;
   }
   getDefaultNoteExtension() {
     return '.md';
@@ -202,6 +207,9 @@ export class Config {
   }
   static getFilesExclude(): string[] {
     return Config.defaultConfig.getFilesExclude();
+  }
+  static getExcludeGitIgnore(): boolean {
+    return Config.defaultConfig.getExcludeGitIgnore();
   }
   static getDefaultNoteExtension(): string {
     return Config.defaultConfig.getDefaultNoteExtension();

@@ -1,11 +1,12 @@
-import { GlobMatcher as CoreGlobMatcher, URI } from '@foam/core';
+import { GitignoreFile, GlobMatcher as CoreGlobMatcher, URI } from '@foam/core';
 
 export class GlobMatcher extends CoreGlobMatcher {
   constructor(
     include: string[] = ['**/*'],
     exclude: string[] = [],
-    rootDir: URI
+    rootDir: URI,
+    gitignore: GitignoreFile[] = []
   ) {
-    super([{ uri: rootDir, include, exclude }]);
+    super([{ uri: rootDir, include, exclude, gitignore }]);
   }
 }

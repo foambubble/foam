@@ -419,6 +419,63 @@ describe('loadWorkspaceFromDirectory', () => {
     );
   });
 
+  it('leaves out gitignored notes when explorer.excludeGitIgnore is on', async () => {
+    await withTmpWorkspace(
+      {
+        '.vscode/settings.json': JSON.stringify({
+          'explorer.excludeGitIgnore': true,
+        }),
+        '.gitignore': 'generated/\n',
+        'notes/.gitignore': 'draft.md\n',
+        'note.md': '# Note',
+        'generated/api.md': '# API',
+        'notes/draft.md': '# Draft',
+        'draft.md': '# Root draft',
+      },
+      async ({ rootDir, workspace }) => {
+        const notes = workspace
+          .list()
+          .map(r => path.relative(rootDir, r.uri.toFsPath()))
+          .sort();
+        expect(notes).toEqual(['draft.md', 'note.md']);
+      }
+    );
+  });
+
+  it('keeps gitignored notes when explorer.excludeGitIgnore is not set', async () => {
+    await withTmpWorkspace(
+      {
+        '.gitignore': 'generated/\n',
+        'note.md': '# Note',
+        'generated/api.md': '# API',
+      },
+      async ({ workspace }) => {
+        const uris = workspace.list().map(r => r.uri.toFsPath());
+        expect(uris.some(u => u.endsWith('api.md'))).toBe(true);
+      }
+    );
+  });
+
+  it('skips a .gitignore it cannot read', async () => {
+    const { rootDir, cleanup } = createTmpDir({
+      '.vscode/settings.json': JSON.stringify({
+        'explorer.excludeGitIgnore': true,
+      }),
+      '.gitignore': 'generated/\n',
+      'generated/api.md': '# API',
+      'notes/a.md': '# A',
+    });
+    fs.symlinkSync('missing', path.join(rootDir, 'notes', '.gitignore'));
+    try {
+      const { workspace } = await loadWorkspaceFromDirectory(rootDir);
+      expect(
+        workspace.list().map(r => path.relative(rootDir, r.uri.toFsPath()))
+      ).toEqual([path.join('notes', 'a.md')]);
+    } finally {
+      cleanup();
+    }
+  });
+
   it('respects explicitly excluded paths', async () => {
     const tempDir = mkdtempSync(path.join(tmpdir(), 'foam-filesystem-test-'));
     try {

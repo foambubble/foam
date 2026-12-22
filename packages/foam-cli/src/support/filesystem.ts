@@ -15,6 +15,8 @@ import {
   Config,
   DefaultFoamConfig,
   cascadeFoamConfig,
+  GitignoreFile,
+  Logger,
 } from '@foam/core';
 import { readFoamConfig } from './config';
 import { GlobMatcher } from './glob-matcher';
@@ -142,6 +144,29 @@ const isPresent = (fsPath: string) =>
     () => false
   );
 
+async function readGitignoreFiles(
+  rootDir: string,
+  excludedPaths: string[]
+): Promise<GitignoreFile[]> {
+  const paths: string[] = [];
+  await collectFiles(rootDir, paths, excludedPaths);
+  const files: GitignoreFile[] = [];
+  for (const file of paths) {
+    if (path.basename(file) !== '.gitignore') {
+      continue;
+    }
+    try {
+      files.push({
+        uri: URI.file(file),
+        content: await fs.readFile(file, 'utf8'),
+      });
+    } catch (err) {
+      Logger.warn(`Skipping a .gitignore that can't be read: ${err}`);
+    }
+  }
+  return files;
+}
+
 async function collectFiles(
   dir: string,
   files: string[],
@@ -196,23 +221,24 @@ export async function loadWorkspaceFromDirectory(
   );
   Config.setDefaultConfig(foamConfig);
 
+  const excludedPaths = [
+    ...new Set(
+      (options.excludedPaths ?? []).map(excludedPath =>
+        path.resolve(excludedPath)
+      )
+    ),
+  ];
+
   const matcher = new GlobMatcher(
     Config.getFilesInclude(),
     Config.getFilesExclude(),
-    rootUri
+    rootUri,
+    Config.getExcludeGitIgnore()
+      ? await readGitignoreFiles(rootDir, excludedPaths)
+      : []
   );
 
-  const dataStore = new NodeFileDataStore(
-    rootDir,
-    [
-      ...new Set(
-        (options.excludedPaths ?? []).map(excludedPath =>
-          path.resolve(excludedPath)
-        )
-      ),
-    ],
-    matcher
-  );
+  const dataStore = new NodeFileDataStore(rootDir, excludedPaths, matcher);
 
   const noteExtensions = options.noteExtensions ?? Config.getNotesExtensions();
   const parser = createMarkdownParser();

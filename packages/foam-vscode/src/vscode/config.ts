@@ -26,6 +26,12 @@ export class VsCodeFoamConfig implements IFoamConfig {
     ].flatMap(expandAlternateGroups);
   }
 
+  getExcludeGitIgnore(): boolean {
+    return workspace
+      .getConfiguration('explorer')
+      .get('excludeGitIgnore', false);
+  }
+
   getDefaultNoteExtension(): string {
     return (
       '.' +

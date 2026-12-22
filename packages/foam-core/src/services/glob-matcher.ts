@@ -1,6 +1,7 @@
 import picomatch from 'picomatch';
 import { URI } from '../model/uri';
 import { IMatcher } from './datastore';
+import { createGitignoreMatcher, GitignoreFile } from './gitignore';
 
 /**
  * A workspace root, with the include/exclude globs that apply within it.
@@ -10,6 +11,8 @@ export interface GlobMatcherRoot {
   uri: URI;
   include: string[];
   exclude: string[];
+  /** The `.gitignore` files under the root whose rules also exclude files. */
+  gitignore?: GitignoreFile[];
 }
 
 /**
@@ -61,6 +64,7 @@ export class GlobMatcher implements IMatcher {
     prefix: string;
     isIncluded: picomatch.Matcher;
     isExcluded: picomatch.Matcher;
+    isGitignored: (relativePath: string) => boolean;
   }[];
 
   constructor(roots: GlobMatcherRoot[]) {
@@ -68,6 +72,7 @@ export class GlobMatcher implements IMatcher {
       prefix: asPrefix(r.uri.path),
       isIncluded: picomatch(r.include, MATCH_OPTIONS),
       isExcluded: excludeMatcher(r.exclude),
+      isGitignored: createGitignoreMatcher(r.uri, r.gitignore ?? []),
     }));
     this.include = roots.flatMap(r => r.include);
     this.exclude = roots.flatMap(r => r.exclude);
@@ -83,7 +88,11 @@ export class GlobMatcher implements IMatcher {
       return false;
     }
     const relativePath = uri.path.slice(owner.prefix.length);
-    return owner.isIncluded(relativePath) && !owner.isExcluded(relativePath);
+    return (
+      owner.isIncluded(relativePath) &&
+      !owner.isExcluded(relativePath) &&
+      !owner.isGitignored(relativePath)
+    );
   }
 
   refresh(): Promise<void> {

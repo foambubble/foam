@@ -123,15 +123,8 @@ export {
   dailyNotePattern,
   dailyNoteRule,
   defaultDailyNotePath,
-  ignoredDailyNoteSettingsNotice,
-  legacyDailyNoteFrontmatter,
-  legacyDailyNoteTemplate,
 } from './templates/daily-note-location';
-export type {
-  DailyNoteRule,
-  IgnoredDailyNoteSettingsFix,
-  IgnoredDailyNoteSettingsNotice,
-} from './templates/daily-note-location';
+export type { DailyNoteRule } from './templates/daily-note-location';
 export { prepareDailyNote } from './templates/daily-note-creation';
 export type { DailyNoteCreation } from './templates/daily-note-creation';
 
@@ -193,7 +186,6 @@ export { createRenderContext } from './query/render-context';
 export type {
   IFoamConfig,
   IFoamConfigSource,
-  LegacyDailyNoteSettings,
   WikilinkDefinitionSetting,
 } from './config';
 export { Config, DefaultFoamConfig, cascadeFoamConfig } from './config';
@@ -206,7 +198,6 @@ export {
 export { Logger, BaseLogger, ConsoleLogger, NoOpLogger } from './utils/log';
 export type { ILogger, LogLevel, LogLevelThreshold } from './utils/log';
 export { toSlug } from './utils/slug';
-export { convertDateformatToDayjs } from './utils/date-format';
 export { calendarDate, parseIsoDate, formatIsoDate } from './utils/date';
 export { isSubsequence, foldForMatching, withFoldedForm } from './utils/string';
 export {

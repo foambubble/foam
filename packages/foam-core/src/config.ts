@@ -1,15 +1,4 @@
 /**
- * The `foam.openDailyNote.*` settings, which Foam ignores; a setting the user
- * did not set is `undefined`.
- */
-export interface LegacyDailyNoteSettings {
-  directory?: string;
-  filenameFormat?: string;
-  fileExtension?: string;
-  titleFormat?: string;
-}
-
-/**
  * What `foam.edit.linkReferenceDefinitions` asks for. Each value describes the
  * end state of the definitions Foam owns — those whose label matches one of
  * the note's wikilinks:
@@ -31,7 +20,6 @@ export interface IFoamConfig {
   getAttachmentExtensions(): string[];
   getNewNotePath(): 'root' | 'currentDir';
   getTemplatesFolder(): string;
-  getLegacyDailyNoteSettings(): LegacyDailyNoteSettings;
   getOpenDailyNoteOnStartup(): boolean;
   getDateLocale(): string;
   getDateSnippetsAfterCompletion(): 'noop' | 'createNote' | 'navigateToNote';
@@ -92,7 +80,6 @@ export function cascadeFoamConfig(
     getAttachmentExtensions: () => get('getAttachmentExtensions'),
     getNewNotePath: () => get('getNewNotePath'),
     getTemplatesFolder: () => get('getTemplatesFolder'),
-    getLegacyDailyNoteSettings: () => get('getLegacyDailyNoteSettings'),
     getOpenDailyNoteOnStartup: () => get('getOpenDailyNoteOnStartup'),
     getDateLocale: () => get('getDateLocale'),
     getDateSnippetsAfterCompletion: () => get('getDateSnippetsAfterCompletion'),
@@ -138,9 +125,6 @@ export class DefaultFoamConfig implements IFoamConfig {
   }
   getTemplatesFolder() {
     return '.foam/templates';
-  }
-  getLegacyDailyNoteSettings(): LegacyDailyNoteSettings {
-    return {};
   }
   getOpenDailyNoteOnStartup() {
     return false;
@@ -225,9 +209,6 @@ export class Config {
   }
   static getTemplatesFolder(): string {
     return Config.defaultConfig.getTemplatesFolder();
-  }
-  static getLegacyDailyNoteSettings(): LegacyDailyNoteSettings {
-    return Config.defaultConfig.getLegacyDailyNoteSettings();
   }
   static getOpenDailyNoteOnStartup(): boolean {
     return Config.defaultConfig.getOpenDailyNoteOnStartup();

@@ -3,7 +3,6 @@ import {
   ALWAYS_EXCLUDED,
   filesExcludeGlobs,
   IFoamConfig,
-  LegacyDailyNoteSettings,
   WikilinkDefinitionSetting,
 } from '@foam/core';
 import { expandAlternateGroups } from './utils/glob-expand';
@@ -76,26 +75,6 @@ export class VsCodeFoamConfig implements IFoamConfig {
     return workspace
       .getConfiguration('foam')
       .get('templates.folder', '.foam/templates');
-  }
-
-  getLegacyDailyNoteSettings(): LegacyDailyNoteSettings {
-    const config = workspace.getConfiguration('foam');
-    // Not `get`: it falls back to the default that package.json declares.
-    const userValue = (key: string) => {
-      const value = config.inspect<string | null>(`openDailyNote.${key}`);
-      return (
-        value?.workspaceFolderValue ??
-        value?.workspaceValue ??
-        value?.globalValue ??
-        undefined
-      );
-    };
-    return {
-      directory: userValue('directory'),
-      filenameFormat: userValue('filenameFormat'),
-      fileExtension: userValue('fileExtension'),
-      titleFormat: userValue('titleFormat'),
-    };
   }
 
   getOpenDailyNoteOnStartup(): boolean {

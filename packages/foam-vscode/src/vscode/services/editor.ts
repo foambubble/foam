@@ -19,9 +19,9 @@ import { isSome } from '@foam/core';
 import { fromVsCodeUri, toVsCodeUri } from '../utils/vsc-utils';
 import { asAbsoluteUri, Config, FoamWorkspace, URI } from '@foam/core';
 import { getFoamVsCodeConfig } from '../config';
-import { readGitignoreFiles } from './gitignore';
 import {
   GenericDataStore,
+  GitignoreFile,
   GlobMatcher,
   IDataStore,
   IMatcher,
@@ -342,6 +342,49 @@ export function asAbsoluteWorkspaceUri(uriOrPath: URI | string): URI {
   return asAbsoluteUri(uriOrPath, folders);
 }
 
+/**
+ * The globs that apply in each workspace folder, by folder name. A glob that
+ * starts with a folder's name applies to that folder alone, relative to it;
+ * any other applies to every folder.
+ */
+export function globsByFolder(
+  globs: string[],
+  folders: readonly WorkspaceFolder[]
+): Map<string, string[]> {
+  const byFolder = new Map<string, string[]>(folders.map(f => [f.name, []]));
+  for (const glob of globs) {
+    const [first, ...rest] = glob.split('/');
+    const ownFolderGlobs = byFolder.get(first);
+    if (ownFolderGlobs) {
+      ownFolderGlobs.push(rest.join('/'));
+    } else {
+      byFolder.forEach(folderGlobs => folderGlobs.push(glob));
+    }
+  }
+  return byFolder;
+}
+
+/**
+ * The `.gitignore` files in `folder`, whether or not a setting hides them, less
+ * those that can't be read.
+ */
+async function readGitignoreFiles(
+  folder: Uri,
+  dataStore: IDataStore
+): Promise<GitignoreFile[]> {
+  const uris = await workspace.findFiles(
+    new RelativePattern(folder, '**/.gitignore'),
+    null
+  );
+  const files = await Promise.all(
+    uris.map(fromVsCodeUri).map(async uri => ({
+      uri,
+      content: await dataStore.read(uri),
+    }))
+  );
+  return files.filter((file): file is GitignoreFile => file.content !== null);
+}
+
 export async function createMatcherAndDataStore(
   includes: string[],
   excludes: string[],
@@ -356,43 +399,8 @@ export async function createMatcherAndDataStore(
   if (folders === undefined) {
     throw new Error('An open folder or workspace is required');
   }
-  const includePatterns = new Map<string, string[]>();
-  const excludePatterns = new Map<string, string[]>();
-  folders.forEach(f => {
-    includePatterns.set(f.name, []);
-    excludePatterns.set(f.name, []);
-  });
-
-  for (const include of includes) {
-    const tokens = include.split('/');
-    const matchesFolder = folders.find(f => f.name === tokens[0]);
-    if (matchesFolder) {
-      includePatterns.get(tokens[0])!.push(tokens.slice(1).join('/'));
-    } else {
-      for (const [, value] of includePatterns.entries()) {
-        value.push(include);
-      }
-    }
-  }
-
-  for (const exclude of excludes) {
-    const tokens = exclude.split('/');
-    const matchesFolder = folders.find(f => f.name === tokens[0]);
-    if (matchesFolder) {
-      excludePatterns.get(tokens[0])!.push(tokens.slice(1).join('/'));
-    } else {
-      for (const [, value] of excludePatterns.entries()) {
-        value.push(exclude);
-      }
-    }
-  }
-
-  const excludePatternFor = (folder: WorkspaceFolder) => {
-    const folderExcludes = excludePatterns.get(folder.name)!;
-    return folderExcludes.length > 0
-      ? new RelativePattern(folder.uri, `{${folderExcludes.join(',')}}`)
-      : null;
-  };
+  const includePatterns = globsByFolder(includes, folders);
+  const excludePatterns = globsByFolder(excludes, folders);
 
   const listFiles = async () => {
     // Not `push(...uris)`: V8 overflows the call stack spreading ~125k arguments.
@@ -400,7 +408,11 @@ export async function createMatcherAndDataStore(
 
     for (const folder of folders) {
       const folderIncludes = includePatterns.get(folder.name)!;
-      const excludePattern = excludePatternFor(folder);
+      const folderExcludes = excludePatterns.get(folder.name)!;
+      const excludePattern =
+        folderExcludes.length > 0
+          ? new RelativePattern(folder.uri, `{${folderExcludes.join(',')}}`)
+          : null;
 
       if (folderIncludes.length === 0) {
         continue;
@@ -478,7 +490,7 @@ export async function createMatcherAndDataStore(
         include: includePatterns.get(folder.name)!,
         exclude: excludePatterns.get(folder.name)!,
         gitignore: excludeGitIgnore
-          ? await readGitignoreFiles(folder.uri, excludePatternFor(folder))
+          ? await readGitignoreFiles(folder.uri, dataStore)
           : [],
       }))
     )

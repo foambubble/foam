@@ -456,6 +456,26 @@ describe('loadWorkspaceFromDirectory', () => {
     );
   });
 
+  it('skips a .gitignore it cannot read', async () => {
+    const { rootDir, cleanup } = createTmpDir({
+      '.vscode/settings.json': JSON.stringify({
+        'explorer.excludeGitIgnore': true,
+      }),
+      '.gitignore': 'generated/\n',
+      'generated/api.md': '# API',
+      'notes/a.md': '# A',
+    });
+    fs.symlinkSync('missing', path.join(rootDir, 'notes', '.gitignore'));
+    try {
+      const { workspace } = await loadWorkspaceFromDirectory(rootDir);
+      expect(
+        workspace.list().map(r => path.relative(rootDir, r.uri.toFsPath()))
+      ).toEqual([path.join('notes', 'a.md')]);
+    } finally {
+      cleanup();
+    }
+  });
+
   it('respects explicitly excluded paths', async () => {
     const tempDir = mkdtempSync(path.join(tmpdir(), 'foam-filesystem-test-'));
     try {

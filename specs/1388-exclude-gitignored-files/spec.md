@@ -68,10 +68,10 @@ is not part of Foam's workspace, and a link to it is a placeholder.
   in a `.gitignore` never brings back a file those settings exclude.
   _verify: unit_
 - **AC-7**: Given the setting on, when a `.gitignore` in the workspace is
-  created, changed or deleted, then Foam asks to reload the window, as it does
-  when `foam.files.exclude` changes. When `explorer.excludeGitIgnore` itself is
-  turned on or off, Foam asks the same. With the setting off, editing a
-  `.gitignore` shows nothing.
+  created, changed or deleted, or a folder holding one is moved, then Foam asks
+  to reload the window, as it does when `foam.files.exclude` changes. When
+  `explorer.excludeGitIgnore` itself is turned on or off, Foam asks the same.
+  With the setting off, editing a `.gitignore` shows nothing.
   _verify: e2e_
 - **AC-8**: Given a workspace whose `.vscode/settings.json` sets
   `"explorer.excludeGitIgnore": true`, when the `foam` CLI loads it (and so

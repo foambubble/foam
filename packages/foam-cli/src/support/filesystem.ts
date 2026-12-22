@@ -16,6 +16,7 @@ import {
   DefaultFoamConfig,
   cascadeFoamConfig,
   GitignoreFile,
+  Logger,
 } from '@foam/core';
 import { readFoamConfig } from './config';
 import { GlobMatcher } from './glob-matcher';
@@ -147,16 +148,23 @@ async function readGitignoreFiles(
   rootDir: string,
   excludedPaths: string[]
 ): Promise<GitignoreFile[]> {
-  const files: string[] = [];
-  await collectFiles(rootDir, files, excludedPaths);
-  return Promise.all(
-    files
-      .filter(file => path.basename(file) === '.gitignore')
-      .map(async file => ({
+  const paths: string[] = [];
+  await collectFiles(rootDir, paths, excludedPaths);
+  const files: GitignoreFile[] = [];
+  for (const file of paths) {
+    if (path.basename(file) !== '.gitignore') {
+      continue;
+    }
+    try {
+      files.push({
         uri: URI.file(file),
         content: await fs.readFile(file, 'utf8'),
-      }))
-  );
+      });
+    } catch (err) {
+      Logger.warn(`Skipping a .gitignore that can't be read: ${err}`);
+    }
+  }
+  return files;
 }
 
 async function collectFiles(

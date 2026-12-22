@@ -6,8 +6,6 @@ import {
   window,
   TextEditor,
   RelativePattern,
-  FileType,
-  Uri,
 } from 'vscode';
 import {
   MarkdownResourceProvider,
@@ -25,7 +23,7 @@ import { FoamFeatureResult } from './types';
 import { VsCodeOutputLogger, exposeLogger } from './vscode/services/logging';
 import { VsCodeFoamConfig } from './vscode/config';
 import { AttachmentResourceProvider } from '@foam/core';
-import { VsCodeWatcher } from './vscode/services/watcher';
+import { listFilesInFolder, VsCodeWatcher } from './vscode/services/watcher';
 import { createMarkdownParser } from '@foam/core';
 import VsCodeBasedParserCache from './vscode/services/cache';
 import { createMatcherAndDataStoreFromSettings } from './vscode/services/editor';
@@ -84,7 +82,7 @@ export async function activate(context: ExtensionContext) {
         'Also excluding what .gitignore files ignore (explorer.excludeGitIgnore)'
       );
     }
-    context.subscriptions.push(promptReloadOnGitignoreChange(excludePatterns));
+    context.subscriptions.push(promptReloadOnGitignoreChange());
 
     const notesExtensions = Config.getNotesExtensions();
     const defaultExtension = Config.getDefaultNoteExtension();
@@ -112,16 +110,7 @@ export async function activate(context: ExtensionContext) {
             false
           )
         ),
-        listFilesInFolder: async (uri: Uri) => {
-          try {
-            const stat = await workspace.fs.stat(uri);
-            return stat.type & FileType.Directory
-              ? await workspace.findFiles(new RelativePattern(uri, watchGlob))
-              : [];
-          } catch {
-            return [];
-          }
-        },
+        listFilesInFolder: uri => listFilesInFolder(uri, watchGlob),
       }
     );
     context.subscriptions.push(watcher);

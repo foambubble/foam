@@ -2,7 +2,16 @@ import { IDisposable } from '@foam/core';
 import { Emitter } from '@foam/core';
 import { IWatcher } from '@foam/core';
 import { URI } from '@foam/core';
-import { Event, FileSystemWatcher, TextDocument, Uri } from 'vscode';
+import {
+  Event,
+  FileSystemWatcher,
+  FileType,
+  GlobPattern,
+  RelativePattern,
+  TextDocument,
+  Uri,
+  workspace,
+} from 'vscode';
 import { fromVsCodeUri } from '../utils/vsc-utils';
 
 const DEBOUNCE_MS = 100;
@@ -17,6 +26,25 @@ export interface FolderWatch {
   watchers: FileSystemWatcher[];
   /** The files to report as created under `uri`, or none if it isn't a folder */
   listFilesInFolder: (uri: Uri) => Promise<Uri[]>;
+}
+
+/**
+ * The files in the folder at `uri` that match `glob`, or none if it isn't a
+ * folder. `exclude` is as for `workspace.findFiles`.
+ */
+export async function listFilesInFolder(
+  uri: Uri,
+  glob: string,
+  exclude?: GlobPattern | null
+): Promise<Uri[]> {
+  try {
+    const stat = await workspace.fs.stat(uri);
+    return stat.type & FileType.Directory
+      ? await workspace.findFiles(new RelativePattern(uri, glob), exclude)
+      : [];
+  } catch {
+    return [];
+  }
 }
 
 export class VsCodeWatcher implements IWatcher, IDisposable {

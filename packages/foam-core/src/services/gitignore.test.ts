@@ -289,7 +289,7 @@ const patternCases: Case[] = [
     files: [
       'ab.md',
       'aab1b2.md',
-      'ba.md',
+      'b1a.md',
       'x/y/z/w.md',
       '1/x/2/y/3/y/4z/5/6/w.md',
       'x/z/w.md',
@@ -426,6 +426,31 @@ describe('createGitignoreMatcher', () => {
     const start = performance.now();
     expect(isIgnored(file)).toBe(false);
     expect(performance.now() - start).toBeLessThan(200);
+  });
+
+  it('is quick on a line with a long run of spaces', () => {
+    const root = URI.file('/workspace');
+    const start = performance.now();
+    createGitignoreMatcher(root, [
+      {
+        uri: root.joinPath('.gitignore'),
+        content: '#' + ' '.repeat(50_000) + 'a',
+      },
+    ]);
+    expect(performance.now() - start).toBeLessThan(200);
+  });
+
+  it('skips a pattern too long for a regular expression', () => {
+    const root = URI.file('/workspace');
+    const isIgnored = createGitignoreMatcher(root, [
+      {
+        uri: root.joinPath('.gitignore'),
+        content: '*a'.repeat(10_000) + '\ndraft.md\n',
+      },
+    ]);
+
+    expect(isIgnored('a.md')).toBe(false);
+    expect(isIgnored('draft.md')).toBe(true);
   });
 
   it('skips a .gitignore that is not under the root', () => {

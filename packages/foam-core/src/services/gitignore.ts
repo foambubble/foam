@@ -76,11 +76,20 @@ function toRegExpSet(members: string): string | undefined {
   return set;
 }
 
+// V8 overflows its stack on patterns from about 8,000 characters.
+const MAX_PATTERN_LENGTH = 1024;
+
 const ANY_FOLDERS = '(?:[^/]+/)*';
 const ANY_CHARACTERS = '[^/]*';
 
-/** `undefined` for a pattern git never matches, such as one with an unclosed `[`. */
+/**
+ * `undefined` for a pattern git never matches, such as one with an unclosed `[`,
+ * and for one too long to compile.
+ */
 function toRegExp(pattern: string): RegExp | undefined {
+  if (pattern.length > MAX_PATTERN_LENGTH) {
+    return undefined;
+  }
   let source = '';
   let foldersStart: number | undefined;
   let charactersStart: number | undefined;
@@ -135,8 +144,16 @@ function toRegExp(pattern: string): RegExp | undefined {
   return new RegExp(`^${source}$`, 'iu');
 }
 
+function trimUnescapedSpaces(line: string): string {
+  let end = 0;
+  for (const match of line.matchAll(/\\.|[^ ]/g)) {
+    end = match.index + match[0].length;
+  }
+  return line.slice(0, end);
+}
+
 function parseRule(line: string): Rule | undefined {
-  let pattern = line.replace(/\r$/, '').replace(/(\\.)| +$/g, '$1');
+  let pattern = trimUnescapedSpaces(line.replace(/\r$/, ''));
   if (pattern === '' || pattern.startsWith('#')) {
     return undefined;
   }

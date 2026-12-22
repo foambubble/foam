@@ -282,6 +282,31 @@ const patternCases: Case[] = [
     ignored: ['a/x1y.md', 'a/xy.md'],
   },
   {
+    name: 'several wildcards in one pattern',
+    gitignore: {
+      '.gitignore': '*a*b*.md\n**/x/**/y/*z/**/w.md\nq/**/r*/**\n',
+    },
+    files: [
+      'ab.md',
+      'aab1b2.md',
+      'ba.md',
+      'x/y/z/w.md',
+      '1/x/2/y/3/y/4z/5/6/w.md',
+      'x/z/w.md',
+      'q/1/r/2/3.md',
+      'q/r1/r2.md',
+      'q/r.md',
+    ],
+    ignored: [
+      'ab.md',
+      'aab1b2.md',
+      'x/y/z/w.md',
+      '1/x/2/y/3/y/4z/5/6/w.md',
+      'q/1/r/2/3.md',
+      'q/r1/r2.md',
+    ],
+  },
+  {
     name: '[...] never matches a slash',
     gitignore: { '.gitignore': 'a[/]b.md\nc[x/]d.md\ne[!x]f/g.md\n' },
     files: ['a/b.md', 'c/d.md', 'cxd.md', 'e/f/g.md', 'e1f/g.md'],
@@ -386,6 +411,21 @@ describe('createGitignoreMatcher', () => {
     const isIgnored = createGitignoreMatcher(URI.file('/workspace'), []);
 
     expect(isIgnored('notes/a.md')).toBe(false);
+  });
+
+  it.each([
+    ['*', '*a'.repeat(6) + 'b', 'a'.repeat(80)],
+    ['**/', '**/'.repeat(8) + 'b', 'a/'.repeat(25) + 'a'],
+    ['**/ between folders', '**/a/'.repeat(8) + 'b', 'a/'.repeat(40) + 'a'],
+  ])('is quick on a pattern with many %s', (_, pattern, file) => {
+    const root = URI.file('/workspace');
+    const isIgnored = createGitignoreMatcher(root, [
+      { uri: root.joinPath('.gitignore'), content: pattern },
+    ]);
+
+    const start = performance.now();
+    expect(isIgnored(file)).toBe(false);
+    expect(performance.now() - start).toBeLessThan(200);
   });
 
   it('skips a .gitignore that is not under the root', () => {

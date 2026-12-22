@@ -76,21 +76,50 @@ function toRegExpSet(members: string): string | undefined {
   return set;
 }
 
+const ANY_FOLDERS = '(?:[^/]+/)*';
+const ANY_CHARACTERS = '[^/]*';
+
 /** `undefined` for a pattern git never matches, such as one with an unclosed `[`. */
 function toRegExp(pattern: string): RegExp | undefined {
   let source = '';
+  let foldersStart: number | undefined;
+  let charactersStart: number | undefined;
+  let settledCount = 0;
+
+  // When the same wildcard follows, it can take up whatever this one leaves, so
+  // this one's first match is enough. Retrying it would multiply the time taken
+  // with each wildcard. JavaScript has no atomic groups to prevent that: a
+  // captured lookahead stands in.
+  const settle = (start: number | undefined, wildcard: string) => {
+    if (start !== undefined) {
+      const name = `settled${settledCount++}`;
+      const rest = source.slice(start + wildcard.length);
+      source =
+        source.slice(0, start) +
+        `(?=(?<${name}>${wildcard}?${rest}))\\k<${name}>`;
+    }
+  };
+
   for (const { groups } of pattern.matchAll(PATTERN_TOKEN)) {
     const token = groups!;
     if (token.folders !== undefined) {
-      source += '(?:[^/]+/)*';
+      settle(foldersStart, ANY_FOLDERS);
+      foldersStart = source.length;
+      charactersStart = undefined;
+      source += ANY_FOLDERS;
     } else if (token.everything !== undefined) {
       source += '[^]+';
     } else if (token.asterisks !== undefined) {
-      source += '[^/]*';
+      settle(charactersStart, ANY_CHARACTERS);
+      charactersStart = source.length;
+      source += ANY_CHARACTERS;
     } else if (token.questionMark !== undefined) {
       source += '[^/]';
     } else if (token.character !== undefined) {
       source += literal(token.character);
+      if (token.character.endsWith('/')) {
+        charactersStart = undefined;
+      }
     } else if (token.members !== undefined) {
       const set = toRegExpSet(token.members);
       if (set === undefined) {

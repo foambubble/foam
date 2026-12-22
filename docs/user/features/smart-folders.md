@@ -21,6 +21,10 @@ Click the pencil icon next to a Smart Folder in the panel, or open the YAML file
 
 For the full syntax — structured filters, sorting, links, Jexl expressions — see [[foam-queries]].
 
+## Use Smart Folders from the terminal
+
+Run `foam query list` to see your Smart Folders and `foam query run <id>` to print the notes in one of them. See [[query|foam query]].
+
 ## Delete a Smart Folder
 
 Click the trash icon next to a Smart Folder in the panel and confirm. The YAML file is removed.
@@ -33,3 +37,4 @@ In the panel title bar:
 - **Refresh** — re-run all queries on demand
 
 [foam-queries]: foam-queries.md 'Foam Queries'
+[query|foam query]: ../tools/cli/query.md 'foam query'

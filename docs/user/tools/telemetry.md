@@ -46,6 +46,7 @@ If the CLI is run non-interactively (CI, piped input, MCP launched by Claude Des
 You can change your choice at any time:
 
 - Set `FOAM_TELEMETRY=0` in your environment, or
+- Run `foam config set telemetry.enabled false` (see [[config|foam config]]), or
 - Edit `~/.config/foam/config.json` and set `"telemetry.enabled": false`
 
 ### MCP
@@ -122,3 +123,5 @@ You can disable VS Code's telemetry — and therefore everything Foam sends from
 | `mcp.session-with-tool` | First tool call in a session | none |
 | `mcp.tool-invoked` | Every tool call (sent unsampled) | `tool` (name only — arguments never recorded), `durationBucket`, `outcome` (`success` / `error`) |
 | `mcp.error` | An unhandled error during MCP dispatch. Rare in practice: tool handlers are wrapped to convert throws into structured `isError: true` results, which surface as `outcome: 'error'` on `mcp.tool-invoked`. `mcp.error` is the safety net for anything that escapes that wrapping. | `context`, `tool`, `errorType` |
+
+[config|foam config]: cli/config.md 'foam config'

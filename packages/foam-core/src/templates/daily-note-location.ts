@@ -1,6 +1,7 @@
 import dayjs from 'dayjs';
 import { LegacyDailyNoteSettings } from '../config';
 import { URI, asAbsoluteUri, findRootByName } from '../model/uri';
+import { formatIsoDate, parseIsoDate } from '../utils/date';
 import { convertDateformatToDayjs } from '../utils/date-format';
 import {
   getBasename,
@@ -11,6 +12,9 @@ import {
 } from '../utils/path';
 import {
   PatternPart,
+  dailyNotePathMatcher,
+  formatPattern,
+  namePartsFromTemplateFilepath,
   partsFromTemplateFilepath,
 } from './daily-note-path-pattern';
 import { Template } from './note-creation-types';
@@ -71,6 +75,13 @@ export function defaultDailyNotePath(date: Date): string {
   );
 }
 
+function dailyNoteFilepath(template: Template | undefined): string | undefined {
+  if (template?.type === 'javascript') {
+    return undefined;
+  }
+  return template?.metadata.get('filepath') || DEFAULT_DAILY_NOTE_FILEPATH;
+}
+
 /**
  * The pattern daily notes follow: the template's `filepath`, else the default
  * location. `undefined` when the pattern cannot be read back (see
@@ -79,12 +90,40 @@ export function defaultDailyNotePath(date: Date): string {
 export function dailyNotePattern(
   template: Template | undefined
 ): PatternPart[] | undefined {
-  if (template?.type === 'javascript') {
-    return undefined;
+  const filepath = dailyNoteFilepath(template);
+  return filepath === undefined
+    ? undefined
+    : partsFromTemplateFilepath(filepath);
+}
+
+/**
+ * How `template` names days in links to daily notes, which may not exist
+ * yet and leave out `defaultExtension`: as its `filepath`, else the default
+ * location, names daily notes (see {@link namePartsFromTemplateFilepath}),
+ * and also, when read, as `YYYY-MM-DD`. Only as `YYYY-MM-DD` when that name
+ * cannot be read back, and for a JavaScript template.
+ */
+export function dailyNoteDayNames(
+  template: Template | undefined,
+  defaultExtension: string
+): {
+  read(target: string): Date | undefined;
+  nameOf(day: Date): string;
+} {
+  const readIsoDay = (target: string) => parseIsoDate(getBasename(target));
+  const filepath = dailyNoteFilepath(template);
+  const name =
+    filepath === undefined
+      ? undefined
+      : namePartsFromTemplateFilepath(filepath, defaultExtension);
+  const match = name && dailyNotePathMatcher(name);
+  if (!name || !match) {
+    return { read: readIsoDay, nameOf: formatIsoDate };
   }
-  return partsFromTemplateFilepath(
-    template?.metadata.get('filepath') || DEFAULT_DAILY_NOTE_FILEPATH
-  );
+  return {
+    read: target => match(target) ?? readIsoDay(target),
+    nameOf: day => formatPattern(name, day),
+  };
 }
 
 /**

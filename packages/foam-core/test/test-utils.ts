@@ -8,6 +8,8 @@ import { MarkdownResourceProvider } from '../src/services/markdown-provider';
 import { Resource } from '../src/model/note';
 import { createMarkdownParser } from '../src/services/markdown-parser';
 import { IDataStore } from '../src/services/datastore';
+import { DayLinks } from '../src/model/task';
+import { dailyNoteDayLinks } from '../src/templates/daily-note-day-links';
 
 export { default as waitForExpect } from 'wait-for-expect';
 
@@ -188,6 +190,20 @@ export const createNoteFromMarkdown = (
   text: string,
   root: URI = URI.file('/')
 ): Resource => testParser.parse(root.resolve(uri), text);
+
+/**
+ * Day links by a Markdown daily-note template with `filepath`, leading to
+ * the daily notes of `workspace`.
+ */
+export const dayLinksNamedBy = (
+  filepath: string,
+  workspace: FoamWorkspace = createTestWorkspace()
+): DayLinks =>
+  dailyNoteDayLinks(workspace, {
+    type: 'markdown',
+    content: '',
+    metadata: new Map([['filepath', filepath]]),
+  });
 
 export const wait = (ms: number) =>
   new Promise(resolve => setTimeout(resolve, ms));

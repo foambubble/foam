@@ -4,6 +4,7 @@ import { extractFoamTemplateFrontmatterMetadata } from '../utils/template-frontm
 import { dailyNotePathMatcher } from './daily-note-path-pattern';
 import {
   DEFAULT_DAILY_NOTE_TEMPLATE,
+  dailyNoteDayNames,
   dailyNoteName,
   dailyNotePattern,
   dailyNoteRule,
@@ -99,6 +100,78 @@ describe('the name a daily note gets', () => {
 
   it('is the date as YYYY-MM-DD for a JavaScript template, which picks its filepath as it runs', async () => {
     expect(await dailyNoteName(OCT_7, javascriptTemplate)).toBe('2026-10-07');
+  });
+});
+
+describe('how the daily-note template names days', () => {
+  const DEC_20 = new Date(2026, 11, 20);
+  const DEC_22 = new Date(2026, 11, 22);
+  const withFilepath = (filepath: string) =>
+    markdownTemplate(`---\nfoam_template:\n  filepath: '${filepath}'\n---\n`);
+  const dash = withFilepath(
+    '/journal/${FOAM_DATE_YEAR}-${FOAM_DATE_MONTH}-${FOAM_DATE_DATE}-daily.md'
+  );
+  const folders = withFilepath(
+    '/journal/$FOAM_DATE_YEAR/$FOAM_DATE_MONTH/$FOAM_DATE_DATE.md'
+  );
+
+  it("reads a day in the template's name, or as YYYY-MM-DD, after any folder", () => {
+    const names = dailyNoteDayNames(dash, '.md');
+
+    expect(names.read('2026-12-20-daily')).toEqual(DEC_20);
+    expect(names.read('journal/2026-12-20-daily')).toEqual(DEC_20);
+    expect(names.read('2026-12-20')).toEqual(DEC_20);
+    expect(names.read('2026-12-20-weekly')).toBeUndefined();
+  });
+
+  it("names a day as the template's filepath does, without its extension", () => {
+    expect(dailyNoteDayNames(dash, '.md').nameOf(DEC_22)).toBe(
+      '2026-12-22-daily'
+    );
+  });
+
+  it('reads and names a day over as many folders as the template spells it out in', () => {
+    const names = dailyNoteDayNames(folders, '.md');
+
+    expect(names.read('2026/12/20')).toEqual(DEC_20);
+    expect(names.read('journal/2026/12/20')).toEqual(DEC_20);
+    expect(names.read('12/20')).toBeUndefined();
+    expect(names.read('20')).toBeUndefined();
+    expect(names.nameOf(DEC_22)).toBe('2026/12/22');
+  });
+
+  it('follows a template whose folders cannot be read back when its file name spells out the day', () => {
+    const names = dailyNoteDayNames(
+      withFilepath(
+        '/journal/$FOAM_DATE_YEAR/$FOAM_DATE_MONTH-$FOAM_DATE_MONTH_NAME_SHORT/$FOAM_DATE_YEAR-$FOAM_DATE_MONTH-$FOAM_DATE_DATE-daily-note.md'
+      ),
+      '.md'
+    );
+
+    expect(names.read('2026-12-20-daily-note')).toEqual(DEC_20);
+    expect(names.nameOf(DEC_22)).toBe('2026-12-22-daily-note');
+  });
+
+  it.each([
+    ['no template', undefined],
+    ['a template without filepath', markdownTemplate('# $FOAM_TITLE\n')],
+    [
+      'a template whose name does not spell out the day in numbers',
+      withFilepath('/journal/$FOAM_DATE_WEEK/$FOAM_DATE_DAY_NAME.md'),
+    ],
+    [
+      'a template whose name holds more of the date than numbers',
+      withFilepath(
+        '/journal/$FOAM_DATE_YEAR-$FOAM_DATE_MONTH-$FOAM_DATE_DATE-$FOAM_DATE_DAY_NAME_SHORT.md'
+      ),
+    ],
+    ['a JavaScript template', javascriptTemplate],
+  ])('reads and names days as YYYY-MM-DD for %s', (_, template) => {
+    const names = dailyNoteDayNames(template, '.md');
+
+    expect(names.read('2026-12-20')).toEqual(DEC_20);
+    expect(names.read('2026-12-20-daily')).toBeUndefined();
+    expect(names.nameOf(DEC_22)).toBe('2026-12-22');
   });
 });
 

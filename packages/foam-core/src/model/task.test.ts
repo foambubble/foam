@@ -1,8 +1,8 @@
-import { createNoteFromMarkdown } from '../../test/test-utils';
+import { createNoteFromMarkdown, dayLinksNamedBy } from '../../test/test-utils';
 import { TextEdit } from '../services/text-edit';
 import { parseIsoDate } from '../utils/date';
 import { Range } from './range';
-import { Task, TaskStatus } from './task';
+import { DayLinks, Task, TaskStatus } from './task';
 
 const parse = (content: string) => createNoteFromMarkdown('/note.md', content);
 
@@ -13,7 +13,12 @@ const day = (text: string) => parseIsoDate(text)!;
  * `content` moved from day `from` to day `to`, as `YYYY-MM-DD` or null, by the
  * edits for its first task.
  */
-const schedule = (content: string, from: string | null, to: string | null) => {
+const schedule = (
+  content: string,
+  from: string | null,
+  to: string | null,
+  dayLinks?: DayLinks
+) => {
   const note = parse(content);
   return TextEdit.apply(
     content,
@@ -21,10 +26,18 @@ const schedule = (content: string, from: string | null, to: string | null) => {
       note,
       note.tasks[0],
       from === null ? null : day(from),
-      to === null ? null : day(to)
+      to === null ? null : day(to),
+      dayLinks
     )
   );
 };
+
+const DASH = dayLinksNamedBy(
+  '/journal/${FOAM_DATE_YEAR}-${FOAM_DATE_MONTH}-${FOAM_DATE_DATE}-daily.md'
+);
+const FOLDERS = dayLinksNamedBy(
+  '/journal/$FOAM_DATE_YEAR/$FOAM_DATE_MONTH/$FOAM_DATE_DATE.md'
+);
 
 describe('Task.createStatusEdits', () => {
   it('marks an open task done by replacing the space between its brackets', () => {
@@ -212,6 +225,16 @@ describe('Task.createScheduleEdits', () => {
     ).toBe('- [ ] Book [[journal/2026-10-08#Log|2026-10-08]] [[2026-10-12]]');
   });
 
+  it("moves an alias that repeats the link's target", () => {
+    expect(
+      schedule(
+        '- [ ] Book [[journal/2026-10-07|journal/2026-10-07]]',
+        '2026-10-07',
+        '2026-10-08'
+      )
+    ).toBe('- [ ] Book [[journal/2026-10-08|journal/2026-10-08]]');
+  });
+
   it('leaves an alias that is more than the day as written', () => {
     expect(
       schedule(
@@ -395,5 +418,58 @@ describe('Task.createScheduleEdits with no day to move to', () => {
         '2026-10-12'
       )
     ).toBe('- [ ] [[2026-10-12]]');
+  });
+});
+
+describe('Task.createScheduleEdits by the daily-note template', () => {
+  it("appends a link to the day as the template names the day's note", () => {
+    expect(schedule('- [ ] Call Anna', null, '2026-12-22', DASH)).toBe(
+      '- [ ] Call Anna [[2026-12-22-daily]]'
+    );
+    expect(schedule('- [ ] Call Anna', null, '2026-12-22', FOLDERS)).toBe(
+      '- [ ] Call Anna [[2026/12/22]]'
+    );
+  });
+
+  it('moves a link to the target a new link to the day gets, whatever it was written as', () => {
+    const move = (content: string, dayLinks = DASH) =>
+      schedule(content, '2026-12-20', '2026-12-22', dayLinks);
+
+    expect(move('- [ ] Call Anna [[2026-12-20-daily]]')).toBe(
+      '- [ ] Call Anna [[2026-12-22-daily]]'
+    );
+    expect(move('- [ ] Call Anna [[2026-12-20]]')).toBe(
+      '- [ ] Call Anna [[2026-12-22-daily]]'
+    );
+    expect(move('- [ ] Call Anna [[journal/2026-12-20-daily#Log]]')).toBe(
+      '- [ ] Call Anna [[2026-12-22-daily#Log]]'
+    );
+    expect(move('- [ ] Call Anna [[journal/2026/12/20]]', FOLDERS)).toBe(
+      '- [ ] Call Anna [[2026/12/22]]'
+    );
+  });
+
+  it("moves an alias that is the day, as YYYY-MM-DD or as the link's target, and keeps any other", () => {
+    const move = (content: string) =>
+      schedule(content, '2026-12-20', '2026-12-22', DASH);
+
+    expect(move('- [ ] Call [[2026-12-20-daily|2026-12-20]]')).toBe(
+      '- [ ] Call [[2026-12-22-daily|2026-12-22]]'
+    );
+    expect(move('- [ ] Call [[2026-12-20-daily|2026-12-20-daily]]')).toBe(
+      '- [ ] Call [[2026-12-22-daily|2026-12-22-daily]]'
+    );
+    expect(
+      move('- [ ] Call [[journal/2026-12-20-daily|journal/2026-12-20-daily]]')
+    ).toBe('- [ ] Call [[2026-12-22-daily|2026-12-22-daily]]');
+    expect(move('- [ ] Call [[2026-12-20-daily|Sunday]]')).toBe(
+      '- [ ] Call [[2026-12-22-daily|Sunday]]'
+    );
+  });
+
+  it("removes a link in the template's name when the task leaves its day", () => {
+    expect(
+      schedule('- [ ] Call Anna [[2026-12-20-daily]]', '2026-12-20', null, DASH)
+    ).toBe('- [ ] Call Anna');
   });
 });

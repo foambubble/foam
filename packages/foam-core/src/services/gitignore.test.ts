@@ -251,6 +251,78 @@ const patternCases: Case[] = [
     files: ['a].md', 'ax.md', 'ay.md', 'b].md', 'by.md'],
     ignored: ['a].md', 'ax.md', 'by.md'],
   },
+  {
+    name: 'a line of slashes matches nothing',
+    gitignore: { '.gitignore': '//\n// Build output\n/\ndraft.md\n' },
+    files: ['draft.md', 'Build output', 'notes/a.md'],
+    ignored: ['draft.md'],
+  },
+  {
+    name: 'a leading ./ or ../ matches nothing',
+    gitignore: { '.gitignore': './build/\n./a.md\n../b.md\n' },
+    files: ['build/x.md', 'a.md', 'b.md'],
+    ignored: [],
+  },
+  {
+    name: 'a dot is a literal character',
+    gitignore: { '.gitignore': 'a.md\n' },
+    files: ['a.md', 'abmd'],
+    ignored: ['a.md'],
+  },
+  {
+    name: 'more than two asterisks between slashes match folders, as ** does',
+    gitignore: { '.gitignore': 'a/***/b.md\n***/c/d.md\n' },
+    files: ['a/b.md', 'a/x/y/b.md', 'c/d.md', 'x/y/c/d.md'],
+    ignored: ['a/b.md', 'a/x/y/b.md', 'c/d.md', 'x/y/c/d.md'],
+  },
+  {
+    name: '** next to other characters matches within one path segment',
+    gitignore: { '.gitignore': 'a/x**y.md\n' },
+    files: ['a/xy.md', 'a/x1y.md', 'a/x/y.md'],
+    ignored: ['a/x1y.md', 'a/xy.md'],
+  },
+  {
+    name: '[...] never matches a slash',
+    gitignore: { '.gitignore': 'a[/]b.md\nc[x/]d.md\ne[!x]f/g.md\n' },
+    files: ['a/b.md', 'c/d.md', 'cxd.md', 'e/f/g.md', 'e1f/g.md'],
+    ignored: ['cxd.md', 'e1f/g.md'],
+  },
+  {
+    name: 'a backwards range in [...] matches its first character only',
+    gitignore: { '.gitignore': '[z-a].md\n' },
+    files: ['z.md', 'm.md', 'a.md'],
+    ignored: ['z.md'],
+  },
+  {
+    name: '[...] takes several ranges, and a - at either end is literal',
+    gitignore: { '.gitignore': 'a[0-2x-z].md\nb[-c].md\nd[e-].md\n' },
+    files: ['a1.md', 'ay.md', 'a5.md', 'b-.md', 'bc.md', 'd-.md', 'df.md'],
+    ignored: ['a1.md', 'ay.md', 'b-.md', 'bc.md', 'd-.md'],
+  },
+  {
+    name: 'an unknown POSIX class matches nothing',
+    gitignore: { '.gitignore': 'a[[:vowel:]].md\n' },
+    files: ['aa.md', 'av.md'],
+    ignored: [],
+  },
+  {
+    name: 'a pattern that ends in a backslash matches nothing',
+    gitignore: { '.gitignore': 'draft\\\n' },
+    files: ['draft', 'draft\\'],
+    ignored: [],
+  },
+  {
+    name: 'a space after an escaped backslash is dropped',
+    gitignore: { '.gitignore': 'back\\\\ \n' },
+    files: ['back\\', 'back\\ '],
+    ignored: ['back\\'],
+  },
+  {
+    name: 'characters outside the basic plane',
+    gitignore: { '.gitignore': 'ideas \u{1F4A1}.md\n' },
+    files: ['ideas \u{1F4A1}.md', 'ideas.md'],
+    ignored: ['ideas \u{1F4A1}.md'],
+  },
 ];
 
 const nestedCases: Case[] = [

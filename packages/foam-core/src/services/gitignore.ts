@@ -1,4 +1,3 @@
-import picomatch from 'picomatch';
 import { URI } from '../model/uri';
 
 export interface GitignoreFile {
@@ -7,77 +6,108 @@ export interface GitignoreFile {
 }
 
 interface Rule {
-  matches: picomatch.Matcher;
+  regex: RegExp;
   negated: boolean;
   directoryOnly: boolean;
 }
 
-/**
- * `nocase`, as GlobMatcher matches include and exclude globs: git ignores case
- * where the file system does, by default on Windows and macOS.
- */
-const MATCH_OPTIONS: picomatch.PicomatchOptions = { dot: true, nocase: true };
+const POSIX_CLASSES = new Map([
+  ['alnum', 'a-zA-Z0-9'],
+  ['alpha', 'a-zA-Z'],
+  ['blank', '\\t '],
+  ['cntrl', '\\x00-\\x1f\\x7f'],
+  ['digit', '0-9'],
+  ['graph', '\\x21-\\x7e'],
+  ['lower', 'a-z'],
+  ['print', '\\x20-\\x7e'],
+  ['punct', '\\x21-\\x2f\\x3a-\\x40\\x5b-\\x60\\x7b-\\x7e'],
+  ['space', '\\t-\\r '],
+  ['upper', 'A-Z'],
+  ['xdigit', '0-9a-fA-F'],
+]);
 
-// Syntax to picomatch (braces, extglobs, regex groups), literal to git.
-const LITERAL_TO_GIT = /[(){}|+@!$^\]]/;
+const SET_MEMBER = String.raw`(?:\[:[^\]]*:\]|(?!\[:[^\]]*:\])[^\]\\]|\\[^])`;
 
-// picomatch reads `\d`, `\w` and the like as regex classes; git reads the letter.
-const unescapeWord = (pair: string) =>
-  /^\\[a-z0-9]$/i.test(pair) ? pair[1] : pair;
+const PATTERN_TOKEN = new RegExp(
+  [
+    String.raw`(?<=^|/)(?<folders>\*{2,}/)`,
+    String.raw`(?<=^|/)(?<everything>\*{2,})$`,
+    String.raw`(?<asterisks>\*+)`,
+    String.raw`(?<questionMark>\?)`,
+    String.raw`\[(?<negation>[!^]|(?![!^]))(?<members>(?:\]|${SET_MEMBER})${SET_MEMBER}*)\]`,
+    String.raw`(?<character>\\[^]|[^\\[])`,
+    String.raw`(?<invalid>[^])`,
+  ].join('|'),
+  'gu'
+);
 
-function setEnd(pattern: string, start: number): number {
-  let i = start + 1;
-  if (pattern[i] === '!' || pattern[i] === '^') {
-    i++;
-  }
-  if (pattern[i] === ']') {
-    i++;
-  }
-  for (; i < pattern.length; i++) {
-    if (pattern[i] === '\\') {
-      i++;
-    } else if (pattern.startsWith('[:', i)) {
-      const classEnd = pattern.indexOf(':]', i + 2);
-      if (classEnd !== -1) {
-        i = classEnd + 1;
+const SET_TOKEN = new RegExp(
+  [
+    String.raw`\[:(?<posixClass>[^\]]*):\]`,
+    String.raw`(?<from>\\[^]|[^\\])-(?<to>\\[^]|[^\\])`,
+    String.raw`(?<character>\\[^]|[^\\])`,
+  ].join('|'),
+  'gu'
+);
+
+const codePointOf = (character: string) =>
+  [...character].at(-1)!.codePointAt(0)!;
+
+const literal = (character: string) =>
+  `\\u{${codePointOf(character).toString(16)}}`;
+
+function toRegExpSet(members: string): string | undefined {
+  let set = '';
+  for (const { groups } of members.matchAll(SET_TOKEN)) {
+    const { posixClass, from, to, character } = groups!;
+    if (character !== undefined) {
+      set += literal(character);
+    } else if (from !== undefined) {
+      set += literal(from);
+      if (codePointOf(from) <= codePointOf(to)) {
+        set += '-' + literal(to);
       }
-    } else if (pattern[i] === ']') {
-      return i;
+    } else if (POSIX_CLASSES.has(posixClass)) {
+      set += POSIX_CLASSES.get(posixClass);
+    } else {
+      return undefined;
     }
   }
-  return -1;
+  return set;
 }
 
-function toGlob(pattern: string): string | undefined {
-  let glob = '';
-  for (let i = 0; i < pattern.length; i++) {
-    const c = pattern[i];
-    if (c === '\\') {
-      glob += unescapeWord(pattern.slice(i, i + 2));
-      i++;
-    } else if (c === '[') {
-      const end = setEnd(pattern, i);
-      if (end === -1) {
-        // git matches nothing with a pattern whose `[` never closes.
+/** `undefined` for a pattern git never matches, such as one with an unclosed `[`. */
+function toRegExp(pattern: string): RegExp | undefined {
+  let source = '';
+  for (const { groups } of pattern.matchAll(PATTERN_TOKEN)) {
+    const token = groups!;
+    if (token.folders !== undefined) {
+      source += '(?:[^/]+/)*';
+    } else if (token.everything !== undefined) {
+      source += '[^]+';
+    } else if (token.asterisks !== undefined) {
+      source += '[^/]*';
+    } else if (token.questionMark !== undefined) {
+      source += '[^/]';
+    } else if (token.character !== undefined) {
+      source += literal(token.character);
+    } else if (token.members !== undefined) {
+      const set = toRegExpSet(token.members);
+      if (set === undefined) {
         return undefined;
       }
-      // picomatch negates a set with `[^...]` only; git also accepts `[!...]`.
-      const set = pattern
-        .slice(i + 1, end)
-        .replace(/\\./g, unescapeWord)
-        .replace(/^!/, '^');
-      glob += '[' + set + ']';
-      i = end;
+      source += token.negation ? `[^/${set}]` : `(?!/)[${set}]`;
     } else {
-      glob += LITERAL_TO_GIT.test(c) ? '\\' + c : c;
+      return undefined;
     }
   }
-  // picomatch's `dir/**` also matches `dir` itself; git's matches only what is inside.
-  return glob.replace(/\/\*\*$/, '/**/*');
+  // Case is ignored, as GlobMatcher does for include and exclude globs: git
+  // ignores it where the file system does, by default on Windows and macOS.
+  return new RegExp(`^${source}$`, 'iu');
 }
 
 function parseRule(line: string): Rule | undefined {
-  let pattern = line.replace(/\r$/, '').replace(/(?<!\\) +$/, '');
+  let pattern = line.replace(/\r$/, '').replace(/(\\.)| +$/g, '$1');
   if (pattern === '' || pattern.startsWith('#')) {
     return undefined;
   }
@@ -89,16 +119,10 @@ function parseRule(line: string): Rule | undefined {
   if (directoryOnly) {
     pattern = pattern.slice(0, -1);
   }
-  const anchored = pattern.includes('/');
-  const glob = toGlob(pattern.replace(/^\//, ''));
-  if (glob === undefined) {
-    return undefined;
-  }
-  return {
-    matches: picomatch(anchored ? glob : `**/${glob}`, MATCH_OPTIONS),
-    negated,
-    directoryOnly,
-  };
+  const regex = toRegExp(
+    pattern.includes('/') ? pattern.replace(/^\//, '') : `**/${pattern}`
+  );
+  return regex && { regex, negated, directoryOnly };
 }
 
 function parseRules(content: string): Rule[] {
@@ -147,7 +171,7 @@ export function createGitignoreMatcher(
       for (const rule of rulesByFolder.get(folder) ?? []) {
         if (
           (isDirectory || !rule.directoryOnly) &&
-          rule.matches(relativePath)
+          rule.regex.test(relativePath)
         ) {
           ignored = !rule.negated;
         }

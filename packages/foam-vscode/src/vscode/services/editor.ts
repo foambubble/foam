@@ -502,7 +502,7 @@ export async function createMatcherAndDataStore(
 /**
  * The matcher and data store for the files Foam loads: what
  * `foam.files.include` and `foam.files.exclude` select, less what `.gitignore`
- * files ignore while `explorer.excludeGitIgnore` is on.
+ * files ignore while `foam.files.excludeGitIgnore` is on.
  */
 export function createMatcherAndDataStoreFromSettings() {
   return createMatcherAndDataStore(

@@ -759,6 +759,11 @@
           ],
           "description": "Specifies the list of globs that will be excluded by Foam (e.g. they will not be considered when creating the graph). To exclude all the content of a given folder, use `<folderName>/**/*`. This setting is combined with 'files.exclude'."
         },
+        "foam.files.excludeGitIgnore": {
+          "type": "boolean",
+          "default": false,
+          "description": "Whether to exclude from Foam the files that the workspace's .gitignore files ignore. It applies on top of 'foam.files.include', so a gitignored file is left out even if it is included there. It is independent of 'explorer.excludeGitIgnore', which only affects the Explorer."
+        },
         "foam.files.include": {
           "type": [
             "array"

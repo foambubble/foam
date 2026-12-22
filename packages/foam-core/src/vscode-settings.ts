@@ -204,7 +204,7 @@ export function foamConfigFromVsCodeSettings(settings: unknown): IFoamConfig {
   return new StaticFoamConfig({
     filesInclude: getStringArray(raw, 'foam.files.include', ['**/*']),
     filesExclude,
-    excludeGitIgnore: getBoolean(raw, 'explorer.excludeGitIgnore', false),
+    excludeGitIgnore: getBoolean(raw, 'foam.files.excludeGitIgnore', false),
     defaultNoteExtension,
     notesExtensions,
     attachmentExtensions: (

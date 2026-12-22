@@ -62,15 +62,19 @@ foam_template:
 
 ## Leave out what git ignores
 
-If you'd rather index the whole project, your `.gitignore` probably already lists the folders you don't want in Foam: build output, generated docs, caches. Turn on VS Code's **Explorer: Exclude Git Ignore** setting and Foam leaves them out too:
+If you'd rather index the whole project, your `.gitignore` probably already lists the folders you don't want in Foam: build output, generated docs, caches. Turn on `foam.files.excludeGitIgnore` and Foam leaves them out too:
 
 ```json
 {
-  "explorer.excludeGitIgnore": true
+  "foam.files.excludeGitIgnore": true
 }
 ```
 
-This also hides those files from the Explorer. Reload the window after changing the setting or a `.gitignore`; Foam will remind you. The `foam` CLI sees this setting only in the project's `.vscode/settings.json`, not in your user settings.
+It's off by default, so notes you keep out of git on purpose stay in Foam. It's also all or nothing: to leave out build output but keep a gitignored `personal/` folder, leave it off and add the build folders to `foam.files.exclude`. Your list replaces the default one, so copy over the defaults you still want.
+
+The files still show in the Explorer. To hide them there too, turn on VS Code's own `explorer.excludeGitIgnore`.
+
+Reload the window after changing the setting or a `.gitignore`; Foam will remind you. The `foam` CLI sees this setting only in the project's `.vscode/settings.json`, not in your user settings.
 
 ## Linking
 

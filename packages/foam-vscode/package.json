@@ -107,39 +107,114 @@
     },
     "viewsWelcome": [
       {
-        "view": "foam-vscode.tags-explorer",
-        "contents": "No tags found. Notes that contain tags will show up here. You may add tags to a note with a hashtag (#tag) or by adding a tag list to the front matter (tags: tag1, tag2)."
+        "view": "foam-vscode.connections",
+        "contents": "Foam is loading your notes…",
+        "when": "!foam.state"
       },
       {
         "view": "foam-vscode.connections",
-        "contents": "Nothing found for the selected resource and the current filter."
+        "contents": "Foam isn't running in this window. Open a folder to start it, or check the Foam output for errors.",
+        "when": "foam.state == 'stopped'"
+      },
+      {
+        "view": "foam-vscode.connections",
+        "contents": "Nothing found for the selected resource and the current filter.",
+        "when": "foam.state == 'ready'"
+      },
+      {
+        "view": "foam-vscode.tags-explorer",
+        "contents": "Foam is loading your notes…",
+        "when": "!foam.state"
+      },
+      {
+        "view": "foam-vscode.tags-explorer",
+        "contents": "Foam isn't running in this window. Open a folder to start it, or check the Foam output for errors.",
+        "when": "foam.state == 'stopped'"
+      },
+      {
+        "view": "foam-vscode.tags-explorer",
+        "contents": "No tags found. Notes that contain tags will show up here. You may add tags to a note with a hashtag (#tag) or by adding a tag list to the front matter (tags: tag1, tag2).",
+        "when": "foam.state == 'ready'"
+      },
+      {
+        "view": "foam-vscode.notes-explorer",
+        "contents": "Foam is loading your notes…",
+        "when": "!foam.state"
+      },
+      {
+        "view": "foam-vscode.notes-explorer",
+        "contents": "Foam isn't running in this window. Open a folder to start it, or check the Foam output for errors.",
+        "when": "foam.state == 'stopped'"
       },
       {
         "view": "foam-vscode.orphans",
-        "contents": "No orphans found. Notes that have no backlinks nor links will show up here."
+        "contents": "Foam is loading your notes…",
+        "when": "!foam.state"
+      },
+      {
+        "view": "foam-vscode.orphans",
+        "contents": "Foam isn't running in this window. Open a folder to start it, or check the Foam output for errors.",
+        "when": "foam.state == 'stopped'"
+      },
+      {
+        "view": "foam-vscode.orphans",
+        "contents": "No orphans found. Notes that have no backlinks nor links will show up here.",
+        "when": "foam.state == 'ready'"
       },
       {
         "view": "foam-vscode.placeholders",
-        "contents": "No placeholders found for selected resource or workspace."
+        "contents": "Foam is loading your notes…",
+        "when": "!foam.state"
+      },
+      {
+        "view": "foam-vscode.placeholders",
+        "contents": "Foam isn't running in this window. Open a folder to start it, or check the Foam output for errors.",
+        "when": "foam.state == 'stopped'"
+      },
+      {
+        "view": "foam-vscode.placeholders",
+        "contents": "No placeholders found for selected resource or workspace.",
+        "when": "foam.state == 'ready'"
       },
       {
         "view": "foam-vscode.smart-folders",
-        "contents": "Smart Folders are saved queries stored in `.foam/queries/`. They group your notes by tag, link, or any other criteria you can express in a query.\n[Create Smart Folder](command:foam-vscode.views.smart-folders.create)\nLearn more about [Smart Folders](https://docs.foam.md/features/smart-folders) and [Foam Queries](https://docs.foam.md/features/foam-queries)."
+        "contents": "Foam is loading your notes…",
+        "when": "!foam.state"
+      },
+      {
+        "view": "foam-vscode.smart-folders",
+        "contents": "Foam isn't running in this window. Open a folder to start it, or check the Foam output for errors.",
+        "when": "foam.state == 'stopped'"
+      },
+      {
+        "view": "foam-vscode.smart-folders",
+        "contents": "Smart Folders are saved queries stored in `.foam/queries/`. They group your notes by tag, link, or any other criteria you can express in a query.\n[Create Smart Folder](command:foam-vscode.views.smart-folders.create)\nLearn more about [Smart Folders](https://docs.foam.md/features/smart-folders) and [Foam Queries](https://docs.foam.md/features/foam-queries).",
+        "when": "foam.state == 'ready'"
+      },
+      {
+        "view": "foam-vscode.related-notes",
+        "contents": "Foam is loading your notes…",
+        "when": "!foam.state"
+      },
+      {
+        "view": "foam-vscode.related-notes",
+        "contents": "Foam isn't running in this window. Open a folder to start it, or check the Foam output for errors.",
+        "when": "foam.state == 'stopped'"
       },
       {
         "view": "foam-vscode.related-notes",
         "contents": "Open a note to see related notes.",
-        "when": "config.foam.experimental && foam.relatedNotes.state == 'no-note'"
+        "when": "foam.state == 'ready' && config.foam.experimental && foam.relatedNotes.state == 'no-note'"
       },
       {
         "view": "foam-vscode.related-notes",
         "contents": "Notes haven't been analyzed yet.\n[Analyze Notes](command:foam-vscode.build-embeddings)\nAnalyze your notes to discover similar content.",
-        "when": "config.foam.experimental && foam.relatedNotes.state == 'no-embedding'"
+        "when": "foam.state == 'ready' && config.foam.experimental && foam.relatedNotes.state == 'no-embedding'"
       },
       {
         "view": "foam-vscode.related-notes",
         "contents": "No similar notes found for the current note.",
-        "when": "config.foam.experimental && foam.relatedNotes.state == 'ready'"
+        "when": "foam.state == 'ready' && config.foam.experimental && foam.relatedNotes.state == 'ready'"
       }
     ],
     "menus": {

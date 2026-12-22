@@ -1,6 +1,7 @@
 /*global markdownit:readonly*/
 
 import {
+  commands,
   workspace,
   ExtensionContext,
   window,
@@ -35,7 +36,16 @@ import { initTelemetry } from './vscode/services/telemetry';
 declare const __FOAM_VSCODE_VERSION__: string;
 declare const __CORE_VERSION__: string;
 
+/**
+ * Tells the views' welcome messages in package.json where startup is:
+ * unset while Foam loads.
+ */
+function setFoamState(state: 'ready' | 'stopped' | undefined) {
+  return commands.executeCommand('setContext', 'foam.state', state);
+}
+
 export async function activate(context: ExtensionContext) {
+  void setFoamState(undefined);
   const logger = new VsCodeOutputLogger();
   Logger.setDefaultLogger(logger);
   exposeLogger(context, logger);
@@ -53,6 +63,7 @@ export async function activate(context: ExtensionContext) {
 
     if (workspace.workspaceFolders === undefined) {
       Logger.info('No workspace open. Foam will not start');
+      void setFoamState('stopped');
       return;
     }
 
@@ -196,6 +207,7 @@ export async function activate(context: ExtensionContext) {
         );
       }
     });
+    void setFoamState('ready');
     const feats = settled
       .filter(
         (r): r is PromiseFulfilledResult<FoamFeatureResult | void> =>
@@ -239,6 +251,7 @@ export async function activate(context: ExtensionContext) {
       foam,
     };
   } catch (e) {
+    void setFoamState('stopped');
     Logger.error('An error occurred while bootstrapping Foam', e);
     window.showErrorMessage(
       `An error occurred while bootstrapping Foam. ${e instanceof Error ? e.stack : String(e)}`

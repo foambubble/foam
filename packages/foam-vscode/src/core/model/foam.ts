@@ -30,13 +30,15 @@ export const bootstrap = async ({
     new InMemoryEmbeddingCache()
   );
 
-  if (await embeddingProvider.isAvailable()) {
-    Logger.info('Embeddings service initialized');
-  } else {
-    Logger.debug(
-      'Embedding provider not available. Semantic features will be disabled.'
-    );
-  }
+  void embeddingProvider.isAvailable().then(available => {
+    if (available) {
+      Logger.info('Embeddings service initialized');
+    } else {
+      Logger.debug(
+        'Embedding provider not available. Semantic features will be disabled.'
+      );
+    }
+  });
 
   return {
     ...core,

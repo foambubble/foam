@@ -9,6 +9,7 @@ import {
   waitForExpect,
 } from '../../test/test-utils';
 import { URI } from '@foam/core';
+import { bootstrap } from '../../core/model/foam';
 
 // Helper to create a simple mock provider
 class MockProvider implements EmbeddingProvider {
@@ -383,4 +384,25 @@ describe('FoamEmbeddings', () => {
       workspace.dispose();
     });
   });
+});
+
+describe('bootstrap', () => {
+  it('should load the workspace without waiting for the embedding provider to answer', async () => {
+    class UnresponsiveProvider extends MockProvider {
+      isAvailable(): Promise<boolean> {
+        return new Promise(() => undefined);
+      }
+    }
+    const dataStore = new InMemoryDataStore();
+    dataStore.set(URI.parse('/note.md', 'file'), '# Note');
+
+    const foam = await bootstrap({
+      roots: ROOT,
+      dataStore,
+      embeddingProvider: new UnresponsiveProvider(),
+    });
+
+    expect(foam.workspace.list().map(r => r.title)).toEqual(['Note']);
+    foam.dispose();
+  }, 2000);
 });

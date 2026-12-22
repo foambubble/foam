@@ -71,10 +71,11 @@ an earlier template. The criteria use these templates' `filepath`:
 
 - **AC-6**: Given no daily-note template, or a Markdown template without
   `filepath`, then days are named `YYYY-MM-DD`, as the default location
-  names daily notes, and written as AC-3 says. So are they given a JavaScript template, or one whose
-  name for the day isn't all numbers and fixed text, such as
+  names daily notes, and written as AC-3 says. Given a JavaScript template,
+  or one whose name for the day isn't all numbers and fixed text, such as
   `/journal/$FOAM_DATE_WEEK/$FOAM_DATE_DAY_NAME.md`, or a file name that ends
-  in the weekday.
+  in the weekday, days are named `YYYY-MM-DD` too, and written so also when a
+  note elsewhere ends the same way, as in AC-5.
   _verify: unit_
 
 - **AC-7**: Given the dash template and a task in the daily note

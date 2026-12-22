@@ -8,6 +8,8 @@ import { DayLinks, Task } from '../model/task';
 import { URI } from '../model/uri';
 import { TextEdit } from '../services/text-edit';
 import { formatIsoDate } from '../utils/date';
+import { dailyNoteDayLinks } from './daily-note-day-links';
+import { Template } from './note-creation-types';
 
 const DASH =
   '/journal/${FOAM_DATE_YEAR}-${FOAM_DATE_MONTH}-${FOAM_DATE_DATE}-daily.md';
@@ -31,20 +33,16 @@ const daysLinked = (dayLinks: DayLinks, content: string) => {
 
 describe('dailyNoteDayLinks', () => {
   it('puts a task on the day of the daily note its link leads to, however short the link', () => {
-    const line = '- [ ] a [[20]] b [[12/20]]';
-
-    expect(
-      daysLinked(
-        dayLinksNamedBy(
-          FOLDERS,
-          workspaceWith('/workspace/journal/2026/12/20.md')
-        ),
-        line
-      )
-    ).toEqual(['2026-12-20']);
-    expect(daysLinked(dayLinksNamedBy(FOLDERS, workspaceWith()), line)).toEqual(
-      []
+    const withNote = dayLinksNamedBy(
+      FOLDERS,
+      workspaceWith('/workspace/journal/2026/12/20.md')
     );
+    const withoutNote = dayLinksNamedBy(FOLDERS, workspaceWith());
+
+    for (const task of ['- [ ] a [[20]]', '- [ ] a [[12/20]]']) {
+      expect(daysLinked(withNote, task)).toEqual(['2026-12-20']);
+      expect(daysLinked(withoutNote, task)).toEqual([]);
+    }
   });
 
   it("puts a task on a day whose note doesn't exist yet when its link names it as the template does, or as YYYY-MM-DD", () => {
@@ -86,6 +84,48 @@ describe('dailyNoteDayLinks', () => {
         )
       ).targetOf(DEC_22)
     ).toBe('journal/2026/12/22');
+  });
+
+  it.each<[string, Template | undefined]>([
+    ['no template', undefined],
+    [
+      'a template without filepath',
+      { type: 'markdown', content: '', metadata: new Map() },
+    ],
+  ])(
+    "links a day as YYYY-MM-DD, or by its note's identifier when that is longer, for %s",
+    (_, template) => {
+      expect(
+        dailyNoteDayLinks(workspaceWith(), template).targetOf(DEC_22)
+      ).toBe('2026-12-22');
+      expect(
+        dailyNoteDayLinks(
+          workspaceWith(
+            '/workspace/journal/2026-12-22.md',
+            '/workspace/archive/2026-12-22.md'
+          ),
+          template
+        ).targetOf(DEC_22)
+      ).toBe('journal/2026-12-22');
+    }
+  );
+
+  it('links a day as YYYY-MM-DD, whatever notes end the same way, when the template does not tell how it names days', () => {
+    const workspace = workspaceWith(
+      '/workspace/journal/2026-12-22.md',
+      '/workspace/archive/2026-12-22.md'
+    );
+    const javascript = dailyNoteDayLinks(workspace, {
+      type: 'javascript',
+      createNote: async () => ({ filepath: 'anywhere.md', content: '' }),
+    });
+    const weekday = dayLinksNamedBy(
+      '/journal/$FOAM_DATE_WEEK/$FOAM_DATE_DAY_NAME.md',
+      workspace
+    );
+
+    expect(javascript.targetOf(DEC_22)).toBe('2026-12-22');
+    expect(weekday.targetOf(DEC_22)).toBe('2026-12-22');
   });
 
   it('links a day as the template names it when the template places notes where Foam cannot tell they are daily notes', () => {

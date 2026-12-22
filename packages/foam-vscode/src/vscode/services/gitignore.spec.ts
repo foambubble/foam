@@ -166,10 +166,11 @@ function watchersSee(event: GitignoreEvent, uri: vscode.Uri): Promise<void> {
 }
 
 /**
- * Waits for the creation to reach the watchers before deleting: VS Code drops
- * both events when a create and a delete of one file arrive together.
+ * Waits for each event to reach the watchers before the next step: VS Code
+ * merges events on one file that arrive together, and drops a create and a
+ * delete altogether.
  */
-async function createThenDelete(path: string[]): Promise<void> {
+async function createEditAndDelete(path: string[]): Promise<void> {
   const uri = vscode.Uri.joinPath(
     vscode.workspace.workspaceFolders![0].uri,
     ...path
@@ -177,6 +178,9 @@ async function createThenDelete(path: string[]): Promise<void> {
   const created = watchersSee('onDidCreate', uri);
   await createFile('*\n', path);
   await created;
+  const changed = watchersSee('onDidChange', uri);
+  await vscode.workspace.fs.writeFile(uri, new TextEncoder().encode('a\n'));
+  await changed;
   const deleted = watchersSee('onDidDelete', uri);
   await vscode.workspace.fs.delete(uri);
   await deleted;
@@ -190,7 +194,7 @@ describe('reloading after a gitignore change', () => {
       '.gitignore'
     );
     try {
-      await createThenDelete(['earlier', '.gitignore']);
+      await createEditAndDelete(['earlier', '.gitignore']);
       await withModifiedConfiguration(
         'explorer.excludeGitIgnore',
         true,
@@ -229,14 +233,14 @@ describe('reloading after a gitignore change', () => {
   it('says nothing about a .gitignore in a folder foam.files.exclude leaves out', async () => {
     await getFoamFromVSCode();
     try {
-      await createThenDelete(['earlier', '.gitignore']);
+      await createEditAndDelete(['earlier', '.gitignore']);
       await withModifiedConfiguration(
         'explorer.excludeGitIgnore',
         true,
         async () => {
           const info = vi.spyOn(vscode.window, 'showInformationMessage');
           try {
-            await createThenDelete(['node_modules', 'pkg', '.gitignore']);
+            await createEditAndDelete(['node_modules', 'pkg', '.gitignore']);
             expect(info).not.toHaveBeenCalledWith(askedToReloadForGitignore);
           } finally {
             info.mockRestore();
@@ -261,7 +265,7 @@ describe('reloading after a gitignore change', () => {
             async () => {
               const info = vi.spyOn(vscode.window, 'showInformationMessage');
               try {
-                await createThenDelete(['.gitignore']);
+                await createEditAndDelete(['.gitignore']);
                 expect(info).toHaveBeenCalledWith(askedToReloadForGitignore);
               } finally {
                 info.mockRestore();
@@ -337,7 +341,7 @@ describe('reloading after a gitignore change', () => {
     await getFoamFromVSCode();
     const info = vi.spyOn(vscode.window, 'showInformationMessage');
     try {
-      await createThenDelete(['.gitignore']);
+      await createEditAndDelete(['.gitignore']);
       expect(info).not.toHaveBeenCalledWith(askedToReloadForGitignore);
     } finally {
       info.mockRestore();

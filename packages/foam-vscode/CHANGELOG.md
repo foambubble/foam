@@ -59,7 +59,7 @@
 
 - A heading with a wikilink, such as `## See [[note]]`, shows its full text in the Outline view (#1810).
 - A note's link to itself, such as `[[#my-section]]`, appears once in the Connections view instead of twice (#1801).
-- In a virtual or browser workspace, Related Notes (AI) opens the right notes, and `foam-vscode.create-note` with a relative `notePath` creates the note in the workspace.
+- In a virtual or browser workspace, `foam-vscode.create-note` with a relative `notePath` creates the note in the workspace.
 
 ## 0.50.0
 
@@ -156,7 +156,7 @@
 
   In `@foam/core`, `prepareDailyNote` and `dailyNoteRule` are exported. `getLegacyDailyNoteSettings` replaces `partsFromDailyNoteSettings` and the `getDailyNote*` config getters, and `resolveDailyNote` takes those settings as an argument.
 
-- Notes open in the editor you associated with Markdown in `workbench.editorAssociations`, such as VS Code's Markdown Editor (#1742). Open Daily Note, Open Random Note and Show Similar Notes used to open the text editor regardless.
+- Notes open in the editor you associated with Markdown in `workbench.editorAssociations`, such as VS Code's Markdown Editor (#1742). Open Daily Note and Open Random Note used to open the text editor regardless.
 
   Foam now requires VS Code 1.136 or later.
 
@@ -220,8 +220,7 @@ Thank you to @Sherlock290 for the embed fixes in this release, including math re
   extension, such as Markdown Footnotes or Markdown Extended, already handles
   footnotes: the preview no longer renders a second, empty footnotes section, and
   Foam's footnote hover, go-to-definition and highlighting are turned off. The
-  preview picks up the change after a window reload. The HTML export always keeps
-  footnotes.
+  preview picks up the change after a window reload.
 - a4f170e: New `FOAM_PREVIOUS_DAILY_NOTE` template variable: in a daily note template it
   expands to the identifier of the most recent daily note that exists before the
   one being created, skipping gaps like weekends, so
@@ -257,9 +256,9 @@ Thank you to @Sherlock290 for the embed fixes in this release, including math re
   renders with KaTeX, like it does in the note itself, instead of showing the
   formula source (#1717). This relies on VS Code's built-in Markdown Math
   extension; with it disabled, embeds render as before.
-- Exported notes no longer repeat their title or leak frontmatter (#1719). Both
-  the HTML report and `foam export` to Starlight now drop the note's first H1
-  when it is the title, including a setext H1 or one below a comment, and keep it
+- Exported notes no longer repeat their title or leak frontmatter (#1719). `foam export`
+  to Starlight now drops the note's first H1
+  when it is the title, including a setext H1 or one below a comment, and keeps it
   when a different frontmatter `title` replaces it. The Starlight homepage no
   longer gets two frontmatter blocks, and notes with CRLF line endings or a `...`
   frontmatter closer are handled.
@@ -528,7 +527,7 @@ Thank you to @rfreytag for reporting the security issues resolved in this releas
 
 ### Patch Changes
 
-- Improved heuristic for detecting the active editor so features like related notes, placeholders, and the graph webview track the right note more reliably ([#1635](https://github.com/foambubble/foam/issues/1635))
+- Improved heuristic for detecting the active editor so features like placeholders and the graph webview track the right note more reliably ([#1635](https://github.com/foambubble/foam/issues/1635))
 
 - JavaScript code in templates and queries now requires a trusted context (e.g. a trusted workspace) — the previous sandbox did not actually isolate execution and has been removed
 

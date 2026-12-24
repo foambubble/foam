@@ -143,9 +143,9 @@
   In `@foam/core`, `Section` gains a `headingRange` covering just the heading
   lines, and `stripFrontMatterAndTitle` is exported.
 
-- Exported notes no longer repeat their title or leak frontmatter (#1719). Both
-  the HTML report and `foam export` to Starlight now drop the note's first H1
-  when it is the title, including a setext H1 or one below a comment, and keep it
+- Exported notes no longer repeat their title or leak frontmatter (#1719). `foam export`
+  to Starlight now drops the note's first H1
+  when it is the title, including a setext H1 or one below a comment, and keeps it
   when a different frontmatter `title` replaces it. The Starlight homepage no
   longer gets two frontmatter blocks, and notes with CRLF line endings or a `...`
   frontmatter closer are handled.

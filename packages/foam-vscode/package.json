@@ -754,7 +754,7 @@
         "foam.experimental": {
           "type": "boolean",
           "default": false,
-          "description": "Enable experimental features (AI-powered similar/related notes, export to HTML page). Experimental features may change or be removed at any time."
+          "description": "Enable experimental features. They may change or be removed at any time."
         },
         "foam.supportedLanguages": {
           "type": "array",

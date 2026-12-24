@@ -158,6 +158,8 @@ Things you won't infer quickly from reading:
 
 Written for people new to Foam who may not be technical. Show how to use a feature, not how it works internally. Lead with the most common use case, use concrete examples, and keep it short — users won't read verbose docs, and every sentence must convey something new. Explain what a reader wouldn't expect, such as a limit or a case that behaves differently; what works as they'd expect gets a passing mention at most.
 
+Nothing behind `foam.experimental` is documented, and neither is the flag: not here, nor in READMEs, changelogs, CLI help or setting descriptions.
+
 ## Pointers
 
 - Extension settings (`foam.*` namespace): `packages/foam-vscode/package.json`

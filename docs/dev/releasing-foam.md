@@ -28,6 +28,7 @@ No, for:
 - test-only commits — the change they cover carries the fragment
 - refactors with no user-visible effect and no public API change
 - build and tooling changes that don't alter what ships
+- anything only available with `foam.experimental` on, which stays undocumented
 
 ### Which bump?
 

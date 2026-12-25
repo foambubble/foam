@@ -183,7 +183,7 @@ const posix = {
 export function fromFsPath(path: string): [string, string | undefined] {
   let authority: string | undefined;
   if (isUNCShare(path)) {
-    [path, authority] = parseUNCShare(path);
+    [authority, path] = parseUNCShare(path);
   } else if (hasDrive(path)) {
     path = '/' + path[0].toUpperCase() + path.substring(1);
   } else if (path[0] === '/' && hasDrive(path, 1)) {
@@ -198,7 +198,8 @@ export function fromFsPath(path: string): [string, string | undefined] {
 /**
  * Converts a POSIX path to a filesystem path: a drive path such as /C:/d/f
  * becomes C:\d\f, prefixed by `\\authority` when one is given; any other path
- * is returned as it is.
+ * with an authority becomes a UNC path, such as \\server\share\f for /share/f
+ * and `server`; a path without one is returned as it is.
  */
 export function toFsPath(path: string, authority?: string): string {
   if (path[0] === '/' && hasDrive(path, 1)) {
@@ -206,6 +207,8 @@ export function toFsPath(path: string, authority?: string): string {
     if (authority) {
       path = `\\\\${authority}${path}`;
     }
+  } else if (authority) {
+    path = `\\\\${authority}${path.replace(/\//g, '\\')}`;
   }
   return path;
 }

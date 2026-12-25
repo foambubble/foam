@@ -36,6 +36,13 @@ describe('Foam URI', () => {
       expect(lowerCase.toFsPath()).toEqual('C:\\this\\is\\a\\Path');
     });
 
+    it('keeps a UNC path through URI.file and toFsPath', () => {
+      const uri = URI.file('\\\\server\\share\\notes\\file.md');
+      expect(uri.authority).toEqual('server');
+      expect(uri.path).toEqual('/share/notes/file.md');
+      expect(uri.toFsPath()).toEqual('\\\\server\\share\\notes\\file.md');
+    });
+
     it('consistently parses file paths', () => {
       const win1 = URI.file('c:\\this\\is\\a\\path');
       const win2 = URI.parse('c:\\this\\is\\a\\path', 'file');

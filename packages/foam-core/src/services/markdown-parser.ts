@@ -389,9 +389,13 @@ function getPropertiesInfoFromYAML(yamlText: string): {
 
 const TAG_LABEL_CHAR = /[\p{L}\p{Extended_Pictographic}\p{N}/_-]/u;
 
-const findTagColumnInLine = (line: string, tag: string): number => {
+const findTagColumnInLine = (
+  line: string,
+  tag: string,
+  fromIndex = 0
+): number => {
   for (
-    let idx = line.indexOf(tag);
+    let idx = line.indexOf(tag, fromIndex);
     idx >= 0;
     idx = line.indexOf(tag, idx + 1)
   ) {
@@ -417,23 +421,27 @@ const tagsPlugin: ParserPlugin = {
       const tagPropertyStartLine =
         node.position!.start.line + tagPropertyInfo.line;
       const tagPropertyLines = tagPropertyInfo.text.split('\n');
+      const valueStartOnFirstLine = tagPropertyLines[0].indexOf(':') + 1;
       const yamlTags = extractTagsFromProp(props.tags);
       for (const tag of yamlTags) {
-        const tagLine = tagPropertyLines.findIndex(
-          l => findTagColumnInLine(l, tag) >= 0
-        );
-        if (tagLine < 0) {
-          continue;
+        for (let i = 0; i < tagPropertyLines.length; i++) {
+          const charStart = findTagColumnInLine(
+            tagPropertyLines[i],
+            tag,
+            i === 0 ? valueStartOnFirstLine : 0
+          );
+          if (charStart >= 0) {
+            const line = tagPropertyStartLine + i;
+            note.tags.push({
+              label: tag,
+              range: Range.createFromPosition(
+                Position.create(line, charStart),
+                Position.create(line, charStart + tag.length)
+              ),
+            });
+            break;
+          }
         }
-        const line = tagPropertyStartLine + tagLine;
-        const charStart = findTagColumnInLine(tagPropertyLines[tagLine], tag);
-        note.tags.push({
-          label: tag,
-          range: Range.createFromPosition(
-            Position.create(line, charStart),
-            Position.create(line, charStart + tag.length)
-          ),
-        });
       }
     }
   },

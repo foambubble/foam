@@ -11,8 +11,11 @@ import { Logger } from '../utils/log';
 import { URI } from '../model/uri';
 import { Range } from '../model/range';
 import { TaskStatus } from '../model/task';
-import { getRandomURI } from '../../test/test-utils';
+import { createTestWorkspace, getRandomURI } from '../../test/test-utils';
 import { Position } from '../model/position';
+import { FoamTags } from '../model/tags';
+import { TagEdit } from './tag-edit';
+import { TextEdit } from './text-edit';
 
 Logger.setLevel('error');
 
@@ -680,6 +683,76 @@ content`);
         { label: 'hello', range: Range.create(1, 6, 1, 11) },
         { label: 'world', range: Range.create(1, 12, 1, 17) },
       ]);
+    });
+
+    it('skips the tags key when computing the range of a frontmatter tag named tags', () => {
+      const multiline = createNoteFromMarkdown(`---
+tags:
+  - tags
+  - work
+---
+content`);
+      expect(multiline.tags).toEqual([
+        { label: 'tags', range: Range.create(2, 4, 2, 8) },
+        { label: 'work', range: Range.create(3, 4, 3, 8) },
+      ]);
+
+      const inlineArray = createNoteFromMarkdown(`---
+tags: [tags, work]
+---
+content`);
+      expect(inlineArray.tags).toEqual([
+        { label: 'tags', range: Range.create(1, 7, 1, 11) },
+        { label: 'work', range: Range.create(1, 13, 1, 17) },
+      ]);
+
+      const singleLine = createNoteFromMarkdown(`---
+tags: tags,work
+---
+content`);
+      expect(singleLine.tags).toEqual([
+        { label: 'tags', range: Range.create(1, 6, 1, 10) },
+        { label: 'work', range: Range.create(1, 11, 1, 15) },
+      ]);
+
+      const quotedInline = createNoteFromMarkdown(`---
+"tags": [tags]
+---
+content`);
+      expect(quotedInline.tags).toEqual([
+        { label: 'tags', range: Range.create(1, 9, 1, 13) },
+      ]);
+
+      const quotedMultiline = createNoteFromMarkdown(`---
+'tags':
+  - tags
+---
+content`);
+      expect(quotedMultiline.tags).toEqual([
+        { label: 'tags', range: Range.create(2, 4, 2, 8) },
+      ]);
+    });
+
+    it('renames a frontmatter tag named tags without overwriting the tags key', () => {
+      const content = `---
+tags:
+  - tags
+  - work
+---
+content`;
+      const note = createNoteFromMarkdown(content, '/note.md');
+      const ws = createTestWorkspace();
+      ws.set(note);
+      const foamTags = FoamTags.fromWorkspace(ws);
+      const { edits } = TagEdit.createRenameTagEdits(foamTags, 'tags', 'meta');
+
+      expect(edits).toHaveLength(1);
+      expect(TextEdit.apply(content, edits[0].edit)).toEqual(`---
+tags:
+  - meta
+  - work
+---
+content`);
     });
 
     it('reads no tag from a frontmatter value that is a number, without an error', () => {

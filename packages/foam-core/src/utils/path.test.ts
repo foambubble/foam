@@ -37,6 +37,22 @@ describe('path utils', () => {
       const [path] = fromFsPath('C:\\workspace\\file.md');
       expect(path).toBe('/C:/workspace/file.md');
     });
+
+    it('takes the server of a UNC path as the authority', () => {
+      expect(fromFsPath('\\\\server\\share\\notes\\file.md')).toEqual([
+        '/share/notes/file.md',
+        'server',
+      ]);
+      expect(fromFsPath('\\\\server')).toEqual(['/', 'server']);
+    });
+  });
+
+  describe('toFsPath', () => {
+    it('turns a path with an authority into a UNC path', () => {
+      expect(toFsPath('/share/notes/file.md', 'server')).toBe(
+        '\\\\server\\share\\notes\\file.md'
+      );
+    });
   });
 
   describe('asAbsolutePaths', () => {

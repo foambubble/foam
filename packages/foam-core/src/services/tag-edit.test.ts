@@ -58,6 +58,36 @@ describe('TagEdit', () => {
       });
     });
 
+    it('should add no # to a tag written one character longer in quotes', () => {
+      const ws = createTestWorkspace();
+      const page = createTestNote({ uri: '/page.md', tags: ["don't"] });
+      // tags: ['don''t']
+      page.tags[0].range = Range.create(1, 8, 1, 14);
+      ws.set(page);
+
+      const foamTags = FoamTags.fromWorkspace(ws);
+      const result = TagEdit.createRenameTagEdits(foamTags, "don't", 'dont');
+
+      expect(result.edits.map(e => e.edit.newText)).toEqual(['dont']);
+    });
+
+    it('should keep the escapes of a child tag in quotes', () => {
+      const ws = createTestWorkspace();
+      const page = createTestNote({ uri: '/page.md', tags: ["foo/don't"] });
+      // tags: ['foo/don''t']
+      page.tags[0].range = Range.create(1, 8, 1, 18);
+      ws.set(page);
+
+      const foamTags = FoamTags.fromWorkspace(ws);
+      const result = TagEdit.createHierarchicalRenameEdits(
+        foamTags,
+        'foo',
+        'bar'
+      );
+
+      expect(result.edits.map(e => e.edit.newText)).toEqual(["bar/don''t"]);
+    });
+
     it('should return empty result when tag does not exist', () => {
       const ws = createTestWorkspace();
       const foamTags = FoamTags.fromWorkspace(ws);
@@ -253,6 +283,19 @@ describe('TagEdit', () => {
       expect(result.message).toContain('merge');
       expect(result.message).toContain('oldtag');
       expect(result.message).toContain('existingtag');
+    });
+
+    it('should reject tag names that only the frontmatter can hold', () => {
+      const ws = createTestWorkspace();
+      ws.set(createTestNote({ uri: '/page.md', tags: ['c++'] }));
+      const foamTags = FoamTags.fromWorkspace(ws);
+
+      expect(TagEdit.validateTagRename(foamTags, 'c++', 'c#').isValid).toBe(
+        false
+      );
+      expect(TagEdit.validateTagRename(foamTags, 'c++', 'cpp').isValid).toBe(
+        true
+      );
     });
 
     it('should reject tag names with spaces', () => {

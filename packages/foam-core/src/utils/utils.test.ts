@@ -142,6 +142,25 @@ describe('tags from the tags property', () => {
     ]);
   });
 
+  it('keeps every character of a tag but whitespace and commas', () => {
+    expect(extractTagsFromProp(['AI-(computing)', 'foo-(bar)-baz'])).toEqual([
+      'AI-(computing)',
+      'foo-(bar)-baz',
+    ]);
+    expect(extractTagsFromProp("c++, c#, .net, node.js, don't")).toEqual([
+      'c++',
+      'c#',
+      '.net',
+      'node.js',
+      "don't",
+    ]);
+  });
+
+  it('reads no tag from a word with no letter, or from one after a #', () => {
+    expect(extractTagsFromProp('q & a, 2024, 1.2')).toEqual(['q', 'a']);
+    expect(extractTagsFromProp(['#hello', 'world'])).toEqual(['world']);
+  });
+
   it('reads no tag from a value that is not text, and keeps the others', () => {
     expect(extractTagsFromProp(2024)).toEqual([]);
     expect(extractTagsFromProp(true)).toEqual([]);

@@ -3,7 +3,7 @@ import unified from 'unified';
 import markdownParse from 'remark-parse';
 import wikiLinkPlugin from 'remark-wiki-link';
 import frontmatterPlugin from 'remark-frontmatter';
-import { parse as parseYAML } from 'yaml';
+import { isScalar, isSeq, parse as parseYAML, parseDocument } from 'yaml';
 import visit from 'unist-util-visit';
 import {
   BlockType,
@@ -17,6 +17,7 @@ import { Position } from '../model/position';
 import { Range } from '../model/range';
 import { TaskStatus } from '../model/task';
 import { extractHashtags, extractTagsFromProp, hash, isSome } from '../utils';
+import { yamlSpellings } from '../utils/hashtags';
 import { Logger } from '../utils/log';
 import { getYAMLKey } from '../utils/md';
 import { URI } from '../model/uri';
@@ -387,21 +388,30 @@ function getPropertiesInfoFromYAML(yamlText: string): {
   return result;
 }
 
-const TAG_LABEL_CHAR = /[\p{L}\p{Extended_Pictographic}\p{N}/_-]/u;
-
-const findTagColumnInLine = (line: string, tag: string): number => {
-  for (
-    let idx = line.indexOf(tag);
-    idx >= 0;
-    idx = line.indexOf(tag, idx + 1)
-  ) {
-    const before = idx > 0 ? line[idx - 1] : '';
-    const after = idx + tag.length < line.length ? line[idx + tag.length] : '';
-    if (!TAG_LABEL_CHAR.test(before) && !TAG_LABEL_CHAR.test(after)) {
-      return idx;
+/** The tags the YAML of a `tags` property holds, and where in it. */
+const findTagsInYAML = (
+  yaml: string
+): Array<{ label: string; start: number; end: number }> => {
+  const value = parseDocument(yaml).get('tags', true);
+  return (isSeq(value) ? value.items : [value]).flatMap(item => {
+    if (!isScalar(item) || !isSome(item.range)) {
+      return [];
     }
-  }
-  return -1;
+    const [from, to] = item.range;
+    const quote = item.type?.startsWith('QUOTE_') ? 1 : 0;
+    const source = yaml.slice(from + quote, to - quote);
+    const words = source.matchAll(/[^\s,]+/g);
+    return extractTagsFromProp(item.value).flatMap(label => {
+      const written = yamlSpellings(label);
+      for (const word of words) {
+        if (written.includes(word[0])) {
+          const start = from + quote + word.index!;
+          return [{ label, start, end: start + word[0].length }];
+        }
+      }
+      return [];
+    });
+  });
 };
 
 const tagsPlugin: ParserPlugin = {
@@ -416,23 +426,15 @@ const tagsPlugin: ParserPlugin = {
       }
       const tagPropertyStartLine =
         node.position!.start.line + tagPropertyInfo.line;
-      const tagPropertyLines = tagPropertyInfo.text.split('\n');
-      const yamlTags = extractTagsFromProp(props.tags);
-      for (const tag of yamlTags) {
-        const tagLine = tagPropertyLines.findIndex(
-          l => findTagColumnInLine(l, tag) >= 0
-        );
-        if (tagLine < 0) {
-          continue;
-        }
-        const line = tagPropertyStartLine + tagLine;
-        const charStart = findTagColumnInLine(tagPropertyLines[tagLine], tag);
+      for (const { label, start, end } of findTagsInYAML(
+        tagPropertyInfo.text
+      )) {
+        const before = tagPropertyInfo.text.slice(0, start).split('\n');
+        const line = tagPropertyStartLine + before.length - 1;
+        const character = before[before.length - 1].length;
         note.tags.push({
-          label: tag,
-          range: Range.createFromPosition(
-            Position.create(line, charStart),
-            Position.create(line, charStart + tag.length)
-          ),
+          label,
+          range: Range.create(line, character, line, character + end - start),
         });
       }
     }

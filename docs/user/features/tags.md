@@ -26,6 +26,8 @@ tags: [machine-learning, data-science, algorithms, beginner]
 ---
 ```
 
+A tag here can hold any character except spaces and commas, such as `c++` or `node.js`. An inline tag holds only letters, numbers, emoji, `/`, `_` and `-`.
+
 ### Hierarchical Tags
 
 Create tag hierarchies using forward slashes:

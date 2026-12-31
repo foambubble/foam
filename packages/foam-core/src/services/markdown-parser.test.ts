@@ -682,6 +682,84 @@ content`);
       ]);
     });
 
+    it('#1240 - keeps the whole of a frontmatter tag with other characters', () => {
+      const flow = createNoteFromMarkdown(`---
+tags: [AI-(computing), "foo-(bar)-baz"]
+---
+content`);
+      expect(flow.tags).toEqual([
+        { label: 'AI-(computing)', range: Range.create(1, 7, 1, 21) },
+        { label: 'foo-(bar)-baz', range: Range.create(1, 24, 1, 37) },
+      ]);
+      const list = createNoteFromMarkdown(`---
+tags:
+  - c++
+  - 'a]b'
+  - .net
+---
+content`);
+      expect(list.tags).toEqual([
+        { label: 'c++', range: Range.create(2, 4, 2, 7) },
+        { label: 'a]b', range: Range.create(3, 5, 3, 8) },
+        { label: '.net', range: Range.create(4, 4, 4, 8) },
+      ]);
+    });
+
+    it('finds a frontmatter tag written with escapes in quotes', () => {
+      const noteA = createNoteFromMarkdown(`---
+tags: ['don''t', "6\\"-pipe"]
+---
+content`);
+      expect(noteA.tags).toEqual([
+        { label: "don't", range: Range.create(1, 8, 1, 14) },
+        { label: '6"-pipe', range: Range.create(1, 18, 1, 26) },
+      ]);
+    });
+
+    it('finds the tags of frontmatter written as JSON', () => {
+      const noteA = createNoteFromMarkdown(`---
+{
+"tags": ["a", "b"], "title": "x"
+}
+---
+content`);
+      expect(noteA.tags.map(t => t.label)).toEqual(['a', 'b']);
+      const noteB = createNoteFromMarkdown(`---
+{ "title": "x",
+"tags": ["a", "b"]}
+---
+content`);
+      expect(noteB.tags.map(t => t.label)).toEqual(['a', 'b']);
+    });
+
+    it('finds the tags of a frontmatter value in a YAML block', () => {
+      const noteA = createNoteFromMarkdown(`---
+tags: >-
+  hello
+  node.js
+---
+content`);
+      expect(noteA.tags).toEqual([
+        { label: 'hello', range: Range.create(2, 2, 2, 7) },
+        { label: 'node.js', range: Range.create(3, 2, 3, 9) },
+      ]);
+    });
+
+    it('computes the range of a frontmatter tag that another one contains', () => {
+      const noteA = createNoteFromMarkdown(`---
+tags: [c++, node.js, "x[js]", don't, c, js, t, dogs', dogs, tags]
+---
+content`);
+      expect(noteA.tags.slice(4)).toEqual([
+        { label: 'c', range: Range.create(1, 37, 1, 38) },
+        { label: 'js', range: Range.create(1, 40, 1, 42) },
+        { label: 't', range: Range.create(1, 44, 1, 45) },
+        { label: "dogs'", range: Range.create(1, 47, 1, 52) },
+        { label: 'dogs', range: Range.create(1, 54, 1, 58) },
+        { label: 'tags', range: Range.create(1, 60, 1, 64) },
+      ]);
+    });
+
     it('reads no tag from a frontmatter value that is a number, without an error', () => {
       const warn = vi.spyOn(Logger, 'warn');
       try {

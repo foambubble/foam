@@ -214,6 +214,8 @@ export { isSubsequence, foldForMatching, withFoldedForm } from './utils/string';
 export {
   extractHashtags,
   extractTagsFromProp,
+  isHashtagLabel,
+  isPlainYAMLTag,
   HASHTAG_REGEX,
 } from './utils/hashtags';
 export {

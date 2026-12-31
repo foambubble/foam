@@ -62,22 +62,18 @@ describe('search-tag command', () => {
 
     it('escapes question marks', () => {
       const pattern = generateTagSearchPattern('tag?');
-      expect(pattern).toBe(
-        '#tag\\?\\b|tags:.*?\\btag\\?\\b|^\\s*-\\s+tag\\?\\b\\s*$'
-      );
+      expect(pattern).toBe('#tag\\?|tags:.*?\\btag\\?|^\\s*-\\s+tag\\?\\s*$');
     });
 
     it('escapes dollar signs', () => {
       const pattern = generateTagSearchPattern('tag$');
-      expect(pattern).toBe(
-        '#tag\\$\\b|tags:.*?\\btag\\$\\b|^\\s*-\\s+tag\\$\\b\\s*$'
-      );
+      expect(pattern).toBe('#tag\\$|tags:.*?\\btag\\$|^\\s*-\\s+tag\\$\\s*$');
     });
 
     it('escapes caret', () => {
       const pattern = generateTagSearchPattern('^tag');
       expect(pattern).toBe(
-        '#\\^tag\\b|tags:.*?\\b\\^tag\\b|^\\s*-\\s+\\^tag\\b\\s*$'
+        '#\\^tag\\b|tags:.*?\\^tag\\b|^\\s*-\\s+\\^tag\\b\\s*$'
       );
     });
 
@@ -114,6 +110,17 @@ describe('search-tag command', () => {
       expect(regex.test('tags: [test-tag]')).toBe(true);
       expect(regex.test('tags: [other, test-tag]')).toBe(true);
       expect(regex.test('tags: test-tag')).toBe(true);
+    });
+
+    it('#1240 - pattern should match tags that start or end with a symbol', () => {
+      for (const tag of ['c++', '.net', '(draft)']) {
+        const regex = new RegExp(generateTagSearchPattern(tag), 'm');
+
+        expect(regex.test(`tags: [${tag}, other]`)).toBe(true);
+        expect(regex.test(`tags: other, ${tag}`)).toBe(true);
+        expect(regex.test(`  - ${tag}`)).toBe(true);
+        expect(regex.test(`  - ${tag} and more`)).toBe(false);
+      }
     });
 
     it('pattern should match YAML list format with tag right after dash', () => {

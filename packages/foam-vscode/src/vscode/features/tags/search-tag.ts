@@ -14,7 +14,11 @@ export const SEARCH_TAG_COMMAND = {
 export function generateTagSearchPattern(tagLabel: string): string {
   const escapedTag = tagLabel.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
-  return `#${escapedTag}\\b|tags:.*?\\b${escapedTag}\\b|^\\s*-\\s+${escapedTag}\\b\\s*$`;
+  // `\b` only holds next to a word character
+  const start = /^[\p{L}\p{N}_]/u.test(tagLabel) ? '\\b' : '';
+  const end = /[\p{L}\p{N}_]$/u.test(tagLabel) ? '\\b' : '';
+
+  return `#${escapedTag}${end}|tags:.*?${start}${escapedTag}${end}|^\\s*-\\s+${escapedTag}${end}\\s*$`;
 }
 
 export default async function activate(

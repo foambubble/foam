@@ -205,6 +205,14 @@ describe('AC-6: a tag being typed in the frontmatter tags', () => {
 
   it('holds the characters core accepts in a tag', () => {
     expect(at('---\ntags: pkm/‸')).toEqual(tag('pkm/', 10));
+    expect(at('---\ntags: c++‸')).toEqual(tag('c++', 10));
+    expect(at('---\ntags: [AI-(co‸')).toEqual(tag('AI-(co', 11));
+    expect(at('---\ntags: c#‸')).toEqual(tag('c#', 10));
+    expect(at("---\ntags: don't‸")).toEqual(tag("don't", 10));
+  });
+
+  it('is nothing right after a list in brackets', () => {
+    expect(at('---\ntags: [pkm]‸')).toBeNull();
   });
 
   it('starts at a # typed before it', () => {

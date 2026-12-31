@@ -24,7 +24,7 @@ export type CompletionContext =
       frontmatter: boolean;
     };
 
-const YAML_TAG = /(?:^|[\s,["'])(#?)([^\s,["'#]*)$/;
+const YAML_TAG = /(?:^|[\s,]|(?:^|[\s:])\[)["']?(#?)(?![["'])([^\s,\]]*)$/;
 
 /**
  * What is being typed at `offset` in `text`: a wikilink, section, block
@@ -90,8 +90,10 @@ function frontMatterTagAt(
   lineStart: number
 ): CompletionContext | null {
   // Below its key, a value goes on indented lines and list items; a `-`
-  // alone opens a list item, whose value starts after its space
-  const inValue = getYAMLKey(line) !== undefined || /^(\s|-\s)/.test(line);
+  // alone opens a list item, whose value starts after its space, as the
+  // value of a key does
+  const inValue =
+    getYAMLKey(line) !== undefined ? /:\s/.test(line) : /^(\s|-\s)/.test(line);
   if (!inValue || /^\s*-$/.test(line) || !isOnYAMLKeywordLine(before, 'tags')) {
     return null;
   }

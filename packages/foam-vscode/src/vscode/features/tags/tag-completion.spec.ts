@@ -385,6 +385,58 @@ tags: prim`);
   });
 });
 
+describe('Tag completion of a tag only the frontmatter can hold', () => {
+  it('suggests it in the frontmatter, and not after a # in the text', async () => {
+    const workspace = new FoamWorkspace().set(
+      createTestNote({ uri: '/note.md', tags: ['c++', 'code', '@home'] })
+    );
+    const tags = FoamTags.fromWorkspace(workspace);
+    const { uri } = await createFile('---\ntags: c\n---\n#c');
+    const { doc } = await showInEditor(uri);
+    const provider = new TagCompletionProvider(tags);
+    const labelsAt = async (line: number, character: number) =>
+      (await provider.provideCompletionItems(
+        doc,
+        new vscode.Position(line, character)
+      ))!.items.map(i => i.label);
+
+    expect(await labelsAt(1, 7)).toEqual(['c++', 'code']);
+    expect(await labelsAt(3, 2)).toEqual(['code']);
+
+    tags.dispose();
+    workspace.dispose();
+  });
+});
+
+describe('The text a tag suggestion replaces', () => {
+  it('is all that was typed of the tag, without its #', async () => {
+    const workspace = new FoamWorkspace().set(
+      createTestNote({ uri: '/note.md', tags: ['node.js', 'a/b'] })
+    );
+    const tags = FoamTags.fromWorkspace(workspace);
+    const { uri } = await createFile('---\ntags: [x, node.j]\n---\n#a/b');
+    const { doc } = await showInEditor(uri);
+    const provider = new TagCompletionProvider(tags);
+    const rangeAt = async (line: number, character: number) =>
+      (await provider.provideCompletionItems(
+        doc,
+        new vscode.Position(line, character)
+      ))!.items[0].range;
+
+    expect(await rangeAt(1, 16)).toEqual({
+      inserting: new vscode.Range(1, 10, 1, 16),
+      replacing: new vscode.Range(1, 10, 1, 16),
+    });
+    expect(await rangeAt(3, 3)).toEqual({
+      inserting: new vscode.Range(3, 1, 3, 3),
+      replacing: new vscode.Range(3, 1, 3, 4),
+    });
+
+    tags.dispose();
+    workspace.dispose();
+  });
+});
+
 describe('Tag completion typed without accents', () => {
   it('finds a tag typed without accents and inserts it with its accents', async () => {
     const workspace = new FoamWorkspace().set(

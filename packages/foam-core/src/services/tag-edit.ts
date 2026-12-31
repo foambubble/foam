@@ -5,7 +5,7 @@ import { Tag } from '../model/note';
 import { URI } from '../model/uri';
 import { Range } from '../model/range';
 import { Position } from '../model/position';
-import { WORD_REGEX } from '../utils/hashtags';
+import { isHashtagLabel, yamlSpellings } from '../utils/hashtags';
 
 export interface TagEditResult {
   edits: WorkspaceTextEdit[];
@@ -51,9 +51,15 @@ export abstract class TagEdit {
     const range = location.range;
     const rangeLength = range.end.character - range.start.character;
 
-    const isHashtag = rangeLength === oldTagLabel.length + 1;
+    const isHashtag =
+      isHashtagLabel(oldTagLabel) && rangeLength === oldTagLabel.length + 1;
 
-    const newText = isHashtag ? `#${newTagLabel}` : newTagLabel;
+    const spelling = yamlSpellings(oldTagLabel).findIndex(
+      written => written.length === rangeLength
+    );
+    const newText = isHashtag
+      ? `#${newTagLabel}`
+      : (yamlSpellings(newTagLabel)[spelling] ?? newTagLabel);
 
     return {
       range: location.range,
@@ -101,8 +107,7 @@ export abstract class TagEdit {
       };
     }
 
-    const match = cleanNewLabel.match(WORD_REGEX);
-    if (!match || match[0] !== cleanNewLabel) {
+    if (!isHashtagLabel(cleanNewLabel)) {
       return {
         isValid: false,
         isMerge: false,

@@ -214,6 +214,58 @@ This is a [reference-style link][ref1] and another [link][ref2].
       expect(definition2.url).toEqual('target2.md');
     });
 
+    it('should match reference-style links case-insensitively with collapsed whitespace', () => {
+      const note = createNoteFromMarkdown(`
+See [My Note] and [docs][DOCS] and [guide][my   guide].
+
+[My Note]: my-note.md "My Note"
+[docs]: docs.md "Docs"
+[My Guide]: guide.md "Guide"
+      `);
+
+      expect(note.links).toHaveLength(3);
+      expect(note.links.map(l => l.rawText)).toEqual([
+        '[My Note]',
+        '[docs][DOCS]',
+        '[guide][my   guide]',
+      ]);
+      const definitions = note.links.map(
+        l => l.definition as NoteLinkDefinition
+      );
+      expect(definitions.map(d => ({ label: d.label, url: d.url }))).toEqual([
+        { label: 'My Note', url: 'my-note.md' },
+        { label: 'docs', url: 'docs.md' },
+        { label: 'My Guide', url: 'guide.md' },
+      ]);
+    });
+
+    it('should keep the first definition when labels differ only in case', () => {
+      const note = createNoteFromMarkdown(`
+See [docs][DOCS].
+
+[docs]: first.md
+[DOCS]: second.md
+      `);
+
+      expect(note.links).toHaveLength(1);
+      const definition = note.links[0].definition as NoteLinkDefinition;
+      expect(definition.url).toEqual('first.md');
+    });
+
+    it('should detect external reference-style links with uppercase labels', () => {
+      const note = createNoteFromMarkdown(`
+Visit [Example][EXT].
+
+[EXT]: https://example.com
+      `);
+
+      expect(note.links).toHaveLength(1);
+      expect(note.links[0].type).toEqual('external');
+      const definition = note.links[0].definition as NoteLinkDefinition;
+      expect(definition.label).toEqual('EXT');
+      expect(definition.url).toEqual('https://example.com');
+    });
+
     it('should handle reference-style links without matching definitions', () => {
       const note = createNoteFromMarkdown(`
 This is a [reference-style link][missing-ref].

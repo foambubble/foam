@@ -758,6 +758,21 @@ I also want a [[doc1]].
     expect(generateFor(withLegacyBlock, 'off')).toEqual([]);
   });
 
+  it('keeps author reference-style definitions whose label contains uppercase letters', () => {
+    const workspace = createTestWorkspace([URI.file('/')]);
+    const input = textForNote(`
+See [My Note] and [docs][DOCS].
+
+[My Note]: my-note.md "My Note"
+[docs]: docs.md "Docs"
+`);
+    const note = parser.parse(URI.file('/note.md'), input);
+
+    expect(
+      generateLinkReferences(note, input, EOL, workspace, 'withoutExtensions')
+    ).toEqual([]);
+  });
+
   // VS Code refuses a set of edits with overlapping ranges, so the whole
   // update would fail
   it('returns edits that do not overlap', () => {

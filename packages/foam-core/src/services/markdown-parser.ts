@@ -174,7 +174,11 @@ export function createMarkdownParser(
         tasks: [],
       };
 
-      const localDefinitions: NoteLinkDefinition[] = [];
+      const localDefinitionsByLabel = new Map<string, NoteLinkDefinition>();
+      const localDefinitionsByIdentifier = new Map<
+        string,
+        NoteLinkDefinition
+      >();
 
       for (const plugin of plugins) {
         try {
@@ -210,12 +214,19 @@ export function createMarkdownParser(
             // nodes by remark-parse
             return;
           }
-          localDefinitions.push({
-            label: (node as any).label,
+          const definition: NoteLinkDefinition = {
+            label,
             url: (node as any).url,
             title: (node as any).title,
             range: astPositionToFoamRange(node.position!),
-          });
+          };
+          if (!localDefinitionsByLabel.has(label)) {
+            localDefinitionsByLabel.set(label, definition);
+          }
+          const identifier: string = (node as any).identifier ?? label;
+          if (!localDefinitionsByIdentifier.has(identifier)) {
+            localDefinitionsByIdentifier.set(identifier, definition);
+          }
         }
 
         for (const plugin of plugins) {
@@ -237,9 +248,10 @@ export function createMarkdownParser(
       note.links.forEach(link => {
         if (ResourceLink.isUnresolvedReference(link)) {
           const referenceId = link.definition;
-          const definition = localDefinitions.find(
-            def => def.label === referenceId
-          );
+          const definition =
+            link.type === 'wikilink'
+              ? localDefinitionsByLabel.get(referenceId)
+              : localDefinitionsByIdentifier.get(referenceId);
 
           (link as any).definition = definition || referenceId;
 
